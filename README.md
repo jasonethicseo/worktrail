@@ -1,77 +1,126 @@
 # Worktrail
 
-[한국어](README.ko.md)
+**Did I actually approve that, or did my coding agent just suggest it?**
 
-[![jasonethicseo/worktrail MCP server](https://glama.ai/mcp/servers/jasonethicseo/worktrail/badges/score.svg)](https://glama.ai/mcp/servers/jasonethicseo/worktrail)
+Ask Claude Code or Codex to check Worktrail. This Python MCP server lets the agent find a thread by topic, trace a decision to its source, and tell you what’s still open.
 
-**A record of what an AI coding agent did, kept so the next session does not have to guess from the code.**
+[**Replay the missing button →**](https://casebook-api.syncflo.cloud/demo/en/) · [Try two sessions](#try-two-sessions) · [Install locally](#install) · [한국어](README.ko.md)
 
-Worktrail is an MCP server and a small local window. While Claude Code or Codex works in your repository, it records the work as *threads*: what the thread is for, what was decided and what it was decided from, what is still open, and what comes next. The next session, another agent, or you picks up from that record instead of re-reading the diff.
+## The missing button
 
-- **Demo** (read-only, a fictional team): https://casebook-api.syncflo.cloud/demo/en/ · [Korean](https://casebook-api.syncflo.cloud/demo/)
-- **Request access** to the hosted server: https://casebook-api.syncflo.cloud/join (Google sign-in; a handful of seats, first come)
-- **Feedback**: [GitHub Issues](https://github.com/jasonethicseo/worktrail/issues)
+I built a scheduling app that could recommend postponing a campaign. The first screen had two buttons. **Confirm. Cancel.** No Postpone.
+
+Three days after signing off on the design, I asked my agent to look up what I'd actually approved.
+
+| What it found | Where it came from |
+| --- | --- |
+| I had approved the two-button flow. Changing the date belonged to a later review. | My decision in the design thread |
+| The first recommendation could already be to postpone. There was no way to pick it. | The agent’s observation in a review thread |
+| Had I agreed to live with that limitation? | No decision found at that point |
+
+<details>
+<summary><strong>What changed 29 minutes later?</strong></summary>
+
+I decided to keep the feature freeze and document the limitation. The UI stayed exactly the same. The answer to “Did I approve that?” changed.
+
+This is an edited account of the maintainer’s work on a simulated scheduling problem. The [interactive replay](https://casebook-api.syncflo.cloud/demo/en/) shows both moments without exposing private project data.
+
+</details>
+
+## Try two sessions
+
+After [setup](#install), start in a scratch repository. Use a new session for the second prompt. Give it the same repository and no thread ID.
+
+**1 · Record a decision**
+
+```text
+Record my decision to log failed deliveries.
+Suggest a retry policy and record it as a proposal.
+Leave retries undecided.
+```
+
+**2 · Ask what you decided**
+
+```text
+Check Worktrail. What did we decide about delivery failures?
+Show me the source and what’s still open.
+```
+
+**Check the answer.** Logging failures was your decision. The retry policy should still be open. If the agent describes a specific retry interval as approved, ask it to show the approval.
+
+[Inspect a sample answer](https://casebook-api.syncflo.cloud/demo/en/#retry) · [Browse a fictional team's workspace](https://casebook-api.syncflo.cloud/demo/en/#/threads) · [Korean demo](https://casebook-api.syncflo.cloud/demo/)
 
 ## What gets recorded
 
-Every thread keeps four kinds of things apart, because they are overturned by different things:
+A thread follows one question across sessions. It keeps the goal, decisions and constraints, evidence, the agent's notes, open questions, and who acts next. A replacement decision can supersede the original while keeping it available for review.
 
-- **Focus** — what this thread is for and what would finish it.
-- **Decisions and constraints** — choices the work follows from now on, with the reason and who made them (you or the agent). They are superseded, never edited.
-- **Evidence** — what the machine or you actually said, byte-exact: a test result, an error, a diff. Never paraphrased.
-- **Notes** — what the agent observed and concluded at each step, and **next**: whose turn it is and what happens next.
+| Ask your agent | What to inspect |
+| --- | --- |
+| “What were we working on?” | Search by topic with `find`, then load the thread with `resume`. |
+| “Was that my call?” | Use `trail` and `inspect` to check the recorded decision maker, the source, and any later change. |
+| “Did we verify it?” | Compare the agent's conclusion with the saved output or original words it cites. |
 
-The screen shows a thread as three lines a person can read without opening anything: how far it got, what is next, and why. The rules behind that are enforced by the server rather than by the agent's memory: a thread needs a topic, a *next* needs an owner, the first line of everything is a title (at most 120 columns, no record numbers in it), and evidence is cited by number instead of being pasted into prose.
+Worktrail relies on what gets recorded. An agent can miss a thread or misinterpret a message. A missing approval means you still need to check. Prompt hooks can save your words verbatim. Use sample data first, review the hooks, and check the storage mode before connecting a work project.
 
 ## Hosts
 
-- **Claude Code** — with session hooks, your open threads appear when a session starts.
-- **Codex CLI** — registered with `codex mcp add`; say "show my open Worktrail threads" once when you start.
-- **claude.ai** — as a connector, signed in with OAuth (hosted server only).
+- **Claude Code** can show open threads at session start with hooks.
+- **Codex CLI** can list the open threads when asked.
+- **claude.ai** connects over OAuth to the hosted server.
 
-Works on **macOS, Linux and WSL**. On Windows, use the hosted server: paste the instructions the sign-up page gives you (`windows.md`) into your coding agent, and it does the install. Keeping records only on your machine needs WSL, because the installer and the launcher are `sh` scripts.
+Use macOS, Linux, or WSL for local setup. On native Windows, see the instructions after [requesting hosted access](https://casebook-api.syncflo.cloud/join).
 
 ## Install
 
+The MCP server is registered as **`casebook`**, its original name. A fresh local setup uses SQLite and needs no Worktrail account. Existing configuration can point to a hosted server. Check `CASEBOOK_MODE`, `~/.casebook/mode`, and any configured remote URL before switching.
+
 ### Claude Code plugin
 
-- Claude Code users can install it as a plugin.
+Run one command at a time in Claude Code. You'll need Python 3.11+ or uv.
 
-```
+```text
 /plugin marketplace add jasonethicseo/worktrail
 /plugin install worktrail@worktrail
 ```
 
-- On macOS and Linux it needs Python 3.11 or newer, or uv. (Windows: follow the existing instructions)
-- To get new versions automatically, turn on auto-update.
-- If you already installed it with the install line, installing the plugin cleans up the old registration and hooks automatically.
-
-### Install line
-
-The easy way is the hosted server. Sign in at https://casebook-api.syncflo.cloud/join, read the data notice, and paste the one install line it gives you into a terminal. That line installs the client, registers the MCP server with whichever agents it finds, and installs the hooks. Afterwards `casebook-ui` opens the window and `casebook-login` signs you in from a terminal.
-
-Two things worth knowing:
-
-- The MCP server is registered under the name **`casebook`**. That is its original name, kept so that nothing already installed breaks. Say "casebook" to your agent.
-- The installer asks where records live: on the hosted server, or only on your machine. During the test period the hosted server is recommended — fixes reach you without reinstalling, and the author can see what breaks. What is stored, who can read it, and how to delete it is written on the sign-up page.
+Open a new session and [try the prompts](#try-two-sessions). The plugin includes hooks. If you previously used the install line, installing the plugin cleans up the old registration and hooks. Enable auto-update if you want future releases automatically.
 
 ### From source (records stay on your machine)
+
+For a fresh local install with Git and Python 3.11+, run the following in a terminal. If you already use hosted Worktrail, check the storage settings above first.
 
 ```bash
 git clone https://github.com/jasonethicseo/worktrail.git && cd worktrail
 python3 -m venv .venv && .venv/bin/pip install -e ".[mcp]"
-mkdir -p ~/.casebook && echo local > ~/.casebook/mode      # records in a local sqlite file, no server
-
-# Claude Code
-claude mcp add casebook -s user -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy
-sh tools/hooks/install_claude_hooks.sh          # optional: session-start and post-commit hooks
-
-# Codex CLI
-codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy
-sh tools/hooks/install_codex_hooks.sh           # prompt hook: keeps your words verbatim; Codex asks you to trust it once
-
-.venv/bin/python -m casebook.adapters.ui_server  # the window
 ```
+
+**Codex CLI**
+
+```bash
+codex mcp add casebook -- "$PWD/.venv/bin/python" -m casebook.adapters.mcp_proxy
+```
+
+To keep original prompts, review [the Codex hook installer](tools/hooks/install_codex_hooks.sh), run `sh tools/hooks/install_codex_hooks.sh` and approve the hook in Codex.
+
+**Claude Code from source**
+
+```bash
+claude mcp add casebook -s user -- "$PWD/.venv/bin/python" -m casebook.adapters.mcp_proxy
+```
+
+Review [the Claude Code hook installer](tools/hooks/install_claude_hooks.sh) before optionally running `sh tools/hooks/install_claude_hooks.sh`.
+
+**Open the local window**
+
+```bash
+.venv/bin/python -m casebook.adapters.ui_server
+```
+
+### Install line
+
+[Request hosted access](https://casebook-api.syncflo.cloud/join) with Google sign-in. Read the data notice for storage, access and deletion details before running the provided installer. Choose where to keep the records during setup.
+
+[GitHub Issues](https://github.com/jasonethicseo/worktrail/issues) · Please leave private prompts, code, and logs out of public issues.
 
 ## Layout
 
@@ -83,4 +132,6 @@ sh tools/hooks/install_codex_hooks.sh           # prompt hook: keeps your words 
 
 ## License
 
-[Functional Source License 1.1, Apache 2.0 Future License](LICENSE) (FSL-1.1-ALv2, the license Sentry uses). You may use, copy, modify and redistribute it for any purpose except a competing product or service. Two years after each version is released, that version becomes Apache 2.0. GitHub lists it as "Other" because it is source-available rather than open source.
+[Functional Source License 1.1, Apache 2.0 Future License](LICENSE) (FSL-1.1-ALv2). Worktrail is source-available. Review the license for the restriction on competing uses and the change to Apache 2.0 two years after each version is released.
+
+[![jasonethicseo/worktrail MCP server](https://glama.ai/mcp/servers/jasonethicseo/worktrail/badges/score.svg)](https://glama.ai/mcp/servers/jasonethicseo/worktrail)
