@@ -4,7 +4,9 @@
 
 Ask Claude Code or Codex to check Worktrail. This Python MCP server lets the agent find a thread by topic, trace a decision to its source, and tell you what’s still open.
 
-[**Replay the missing button →**](https://casebook-api.syncflo.cloud/demo/en/) · [Try two sessions](#try-two-sessions) · [Install locally](#install) · [한국어](README.ko.md)
+[**Replay the missing button →**](https://casebook-api.syncflo.cloud/demo/en/) · [Search the evidence](https://casebook-api.syncflo.cloud/demo/en/workspace.html#/find/Postpone) · [Try without hooks](#isolated-trial) · [Install](#install) · [한국어](README.ko.md)
+
+I built Worktrail for my own work. From Sep 4 to Dec 20, 2026 (KST), my account recorded **312 threads**. I went back to **78** of them at least a week after creation, including **33** after 30 days. Of 704 decisions recorded as mine, 92 explicitly replaced an earlier decision. These counts include agent calls. [How I counted](https://casebook-api.syncflo.cloud/demo/en/guide.html#usage) · [Handoff experiments and limits](https://casebook-api.syncflo.cloud/demo/en/guide.html#measure)
 
 ## The missing button
 
@@ -26,6 +28,23 @@ I decided to keep the feature freeze and document the limitation. The UI stayed 
 This is an edited account of the maintainer’s work on a simulated scheduling problem. The [interactive replay](https://casebook-api.syncflo.cloud/demo/en/) shows both moments without exposing private project data.
 
 </details>
+
+[Search **Postpone** in the read-only workspace](https://casebook-api.syncflo.cloud/demo/en/workspace.html#/find/Postpone). Compare the earlier screen design, the agent’s finding and the later decision. Use **View evidence** to open the sample wording behind each record. The scheduling records are edited reconstructions.
+
+## Isolated trial
+
+Try the real MCP server without configuring a coding agent. Review [the script](tools/try_worktrail.py) and dependencies first. Use a new folder on macOS, Linux or WSL with Git and Python 3.11+. Cloning and installing require network access.
+
+```bash
+git clone https://github.com/jasonethicseo/worktrail.git && cd worktrail &&
+python3 -m venv .venv &&
+.venv/bin/python -m pip install -e ".[mcp]" &&
+.venv/bin/python tools/try_worktrail.py
+```
+
+One process saves a synthetic instruction and changes topics. A fresh process searches for delivery failures without a thread ID. Look for **PASS**, the logging decision, its exact source and the open retry policy. The script chooses the tools. It registers no server or hooks and calls no model. On normal exit it removes the temporary SQLite store. To clean up, leave the checkout and discard only the practice clone and its virtual environment.
+
+[Inspect the same scenario online](https://casebook-api.syncflo.cloud/demo/en/workspace.html#/find/delivery%20failures) · [Guide to everyday prompts](https://casebook-api.syncflo.cloud/demo/en/guide.html#daily)
 
 ## Try two sessions
 
@@ -74,6 +93,8 @@ Use macOS, Linux, or WSL for local setup. On native Windows, see the instruction
 
 The MCP server is registered as **`casebook`**, its original name. A fresh local setup uses SQLite and needs no Worktrail account. Existing configuration can point to a hosted server. Check `CASEBOOK_MODE`, `~/.casebook/mode`, and any configured remote URL before switching.
 
+**Before connecting a work project**, review [storage, hook scope and removal](https://casebook-api.syncflo.cloud/demo/en/guide.html#remove). A scratch repo alone does not limit user-level hooks. Where enabled, the prompt hook can save prompts across projects. A fresh local installation defaults to `~/.casebook/casebook.db` and stages prompts under `~/.casebook/capture/spool`. Removing a registration leaves records in place.
+
 ### Claude Code plugin
 
 Run one command at a time in Claude Code. You'll need Python 3.11+ or uv.
@@ -115,6 +136,16 @@ Review [the Claude Code hook installer](tools/hooks/install_claude_hooks.sh) bef
 ```bash
 .venv/bin/python -m casebook.adapters.ui_server
 ```
+
+### Disconnect a test installation
+
+Close active sessions. Use only the command matching the registration you created and confirm its scope first.
+
+- Codex CLI · `codex mcp remove casebook`
+- Claude Code plugin (user scope) · `claude plugin uninstall worktrail@worktrail`
+- Claude Code from source (user scope) · `claude mcp remove casebook -s user`
+
+For separately installed hooks, back up the settings and remove only the entries pointing to this checkout’s `tools/hooks/casebook_hook.py` in `~/.codex/hooks.json` or `~/.claude/settings.json`. Restart the client and verify. [Pause capture and clean up test data](https://casebook-api.syncflo.cloud/demo/en/guide.html#remove).
 
 ### Install line
 
