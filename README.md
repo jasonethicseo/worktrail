@@ -1,6 +1,10 @@
 # Worktrail
 
-**Did I actually approve that, or did my coding agent just suggest it?**
+**“Why didn’t we use that idea?” “We did.”**
+
+I remembered a forum comment from two months ago. I’d forgotten the name of the idea and that I’d already used it. Claude found the original comment and two decisions in Worktrail.
+
+[**Read the story →**](https://casebook-api.syncflo.cloud/demo/en/handoff.html) · [Watch the 30-second video](https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days-en.mp4)
 
 Ask Claude Code or Codex to check Worktrail. This Python MCP server lets the agent find a thread by topic, trace a decision to its source, and tell you what’s still open.
 
