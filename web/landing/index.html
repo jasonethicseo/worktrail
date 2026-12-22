@@ -566,12 +566,10 @@
           <h3>Codex CLI</h3>
           <div class="way">
             <span class="where">이 컴퓨터에만</span>
-            <p>플러그인이 없으므로 소스에서 깔고 직접 등록합니다. 신청은 필요 없습니다.</p>
-            <div class="cmd"><pre id="cmdSrc">git clone https://github.com/jasonethicseo/worktrail.git &amp;&amp; cd worktrail
-python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[mcp]"
-mkdir -p ~/.casebook &amp;&amp; echo local &gt; ~/.casebook/mode
-codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy</pre><button type="button" data-copy="cmdSrc" aria-label="Codex 설치 명령 복사">복사</button></div>
-            <p class="tip">기록은 <code>~/.casebook/casebook.db</code>에 남습니다. 자리를 옮기려면 <code>CASEBOOK_DB</code>를 줍니다.</p>
+            <p>터미널에서 두 줄이면 됩니다. 신청은 필요 없고, uv가 있으면 됩니다.</p>
+            <div class="cmd"><pre id="cmdSrc">uv tool install worktrail
+codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre><button type="button" data-copy="cmdSrc" aria-label="Codex 설치 명령 복사">복사</button></div>
+            <p class="tip">기록은 <code>~/.casebook/casebook.db</code>에 남습니다. 자리를 옮기려면 <code>CASEBOOK_DB</code>를 줍니다. 프롬프트 훅과 창을 쓰려면 <a href="docs/#/install">소스 설치</a>를 봅니다.</p>
           </div>
           <div class="way">
             <span class="where">서버에</span>

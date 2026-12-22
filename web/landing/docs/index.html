@@ -324,10 +324,8 @@
 /plugin install worktrail@worktrail</pre></div>
           </div>
           <div role="tabpanel" hidden>
-            <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>git clone https://github.com/jasonethicseo/worktrail.git &amp;&amp; cd worktrail
-python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[mcp]"
-mkdir -p ~/.casebook &amp;&amp; echo local &gt; ~/.casebook/mode
-codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy</pre></div>
+            <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>uv tool install worktrail
+codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre></div>
           </div>
         </div>
       </li>

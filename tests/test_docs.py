@@ -33,11 +33,13 @@ def test_도구_목록은_서버에_등록된_그대로다():
 
 def test_설치_명령은_소개와_같은_줄이다():
     for 줄 in ("/plugin marketplace add jasonethicseo/worktrail\n/plugin install worktrail@worktrail",
-               'python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[mcp]"',
-               "mkdir -p ~/.casebook &amp;&amp; echo local &gt; ~/.casebook/mode",
-               "codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy",
+               'uv tool install worktrail\ncodex mcp add casebook -- "$(uv tool dir --bin)/worktrail"',
                "curl -fsSL &lt;받은 URL&gt;/install.sh | sh -s -- --server"):
         assert 줄 in DOCS and 줄 in LANDING, 줄                                   # (3)
+    for 줄 in ('python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[mcp]"',
+               "mkdir -p ~/.casebook &amp;&amp; echo local &gt; ~/.casebook/mode",
+               "codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy"):
+        assert 줄 in DOCS, 줄                                                     # 소스 설치는 문서에만 있다
     assert (ROOT / "tools/hooks/install_git_hook.sh").is_file()
     assert (ROOT / "bin/casebook-ui").is_file()
 

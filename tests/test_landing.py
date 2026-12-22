@@ -69,12 +69,12 @@ def test_설치_명령은_실제_플러그인_이름이다():
 
 
 def test_Codex_길은_실제로_되는_것만_적는다():
-    """플러그인은 Claude Code 전용이고, Codex 는 설치 한 줄(신청)이나 소스에서 직접 등록한다.
-    소스 카드가 환경변수 없이 붙는다고 적었으니 로컬 기본값이 실제로 있어야 한다."""
-    from casebook.core.clientmode import DEFAULT_DB, LOCAL, MODE_FILE
-    assert "플러그인이 없으므로 소스에서 깔고 직접 등록합니다" in LANDING     # 플러그인은 Claude Code 것이다
-    assert "codex mcp add casebook" in LANDING and "casebook.adapters.mcp_proxy" in LANDING
-    assert f"echo {LOCAL} &gt; {MODE_FILE}" in LANDING                  # 모드 파일과 그 값
+    """플러그인은 Claude Code 전용이고, Codex 는 PyPI 패키지나 설치 한 줄(신청)로 등록한다.
+    설치 카드의 명령과 기록 위치는 패키지가 실제로 내는 것과 같아야 한다."""
+    from casebook.core.clientmode import DEFAULT_DB
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'name = "worktrail"' in pyproject and 'worktrail = "casebook.adapters.mcp_proxy:main"' in pyproject
+    assert 'uv tool install worktrail\ncodex mcp add casebook -- "$(uv tool dir --bin)/worktrail"' in LANDING
     assert f"<code>{DEFAULT_DB}</code>" in LANDING                     # 환경변수를 안 줄 때 기록이 가는 자리
     # 설치 한 줄이 두 에이전트에 등록한다는 말은 설치기가 실제로 하는 일이다
     installer = (ROOT / "casebook/adapters/client_dist.py").read_text(encoding="utf-8")

@@ -51,6 +51,19 @@ Worktrail 은 MCP 서버와 작은 로컬 창이다. Claude Code 나 Codex 가 �
 - 새 버전을 자동으로 받으려면 auto-update를 켭니다.
 - 설치 명령으로 이미 깐 사람은 플러그인을 깔면 기존 등록과 훅이 자동으로 정리됩니다.
 
+### Codex CLI
+
+- [uv](https://docs.astral.sh/uv/)가 필요합니다. 터미널에서 두 줄을 실행합니다.
+
+```bash
+uv tool install worktrail
+codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"
+```
+
+- 계정이 필요 없고 기록은 내 컴퓨터에 남습니다.
+- MCP 서버만 등록합니다. 프롬프트 훅이나 로컬 창을 쓰려면 아래 소스 설치를 봅니다.
+- 새 버전은 `uv tool upgrade worktrail`로 받습니다.
+
 ### 설치 한 줄
 
 쉬운 길은 호스팅 서버다. https://casebook-api.syncflo.cloud/join 에서 구글로 로그인하고 데이터 안내문을 읽으면 설치 한 줄을 준다. 그 줄을 터미널에 붙여 넣으면 클라이언트 설치, 찾은 에이전트에 MCP 서버 등록, 훅 설치까지 한 번에 끝난다. 그 뒤 `casebook-ui` 가 창을 열고 `casebook-login` 이 터미널에서 로그인한다.

@@ -369,14 +369,14 @@ $('proof').onclick=()=>details(proof());
 $('details').addEventListener('click',e=>{const r=$('details').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('details').close()});
 const cmds=[
   '/plugin marketplace add jasonethicseo/worktrail\n/plugin install worktrail@worktrail',
-  'git clone https://github.com/jasonethicseo/worktrail.git && cd worktrail &&\npython3 -m venv .venv &&\n.venv/bin/pip install -e ".[mcp]" &&\ncodex mcp add casebook -- "$PWD/.venv/bin/python" -m casebook.adapters.mcp_proxy'
+  'uv tool install worktrail\ncodex mcp add casebook -- "$(uv tool dir --bin)/worktrail"'
 ];
 function setup(){
   for(const b of $('clients').children)b.setAttribute('aria-pressed',Number(b.dataset.client)===client);
   $('commandLabel').textContent=client?t('Terminal · Fresh setup','터미널 · 신규 설치'):t('Claude Code · One at a time','Claude Code · 한 줄씩');
   $('commands').textContent=cmds[client];
-  $('prereqs').textContent=client?t('Use Python 3.11+ and Git on macOS, Linux or WSL. This registers an MCP server named casebook.','macOS, Linux, WSL에서 Python 3.11 이상과 Git이 필요합니다. casebook이라는 이름으로 MCP 서버를 등록합니다.'):t('Run each line in Claude Code. Use Python 3.11+ or uv on macOS, Linux or WSL. The plugin includes hooks.','macOS, Linux, WSL에서 Python 3.11 이상 또는 uv가 필요합니다. Claude Code에서 한 줄씩 실행하세요. 훅이 포함됩니다.');
-  $('after').textContent=client?t('For verbatim prompt capture, review tools/hooks/install_codex_hooks.sh before running it and approve the hook in Codex. Then open a new session.','입력 원문을 보존하려면 tools/hooks/install_codex_hooks.sh를 검토한 뒤 실행하고 Codex에서 훅을 승인하세요. 새 세션에서 시작하세요.'):t('Start a new session. Worktrail uses the MCP name casebook. Check existing registrations before switching from another install.','새 세션을 여세요. MCP 등록명은 casebook입니다. 다른 설치 방식에서 전환할 때에는 기존 등록을 먼저 확인하세요.');
+  $('prereqs').textContent=client?t('Use uv on macOS, Linux or WSL. This registers an MCP server named casebook.','macOS, Linux, WSL에서 uv가 필요합니다. casebook이라는 이름으로 MCP 서버를 등록합니다.'):t('Run each line in Claude Code. Use Python 3.11+ or uv on macOS, Linux or WSL. The plugin includes hooks.','macOS, Linux, WSL에서 Python 3.11 이상 또는 uv가 필요합니다. Claude Code에서 한 줄씩 실행하세요. 훅이 포함됩니다.');
+  $('after').textContent=client?t('Open a new session. Prompt hooks and the local window need the source install on GitHub.','새 세션을 여세요. 프롬프트 훅과 로컬 창을 쓰려면 GitHub의 소스 설치를 보세요.'):t('Start a new session. Worktrail uses the MCP name casebook. Check existing registrations before switching from another install.','새 세션을 여세요. MCP 등록명은 casebook입니다. 다른 설치 방식에서 전환할 때에는 기존 등록을 먼저 확인하세요.');
 }
 for(const b of $('clients').children)b.onclick=()=>{client=Number(b.dataset.client);setup()};
 function clearButton(b){b.innerHTML=icon('copy',15)+t('Copy','복사')}

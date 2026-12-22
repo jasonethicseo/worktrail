@@ -112,7 +112,20 @@ Run one command at a time in Claude Code. You'll need Python 3.11+ or uv.
 
 Open a new session and [try the prompts](#try-two-sessions). The plugin includes hooks. If you previously used the install line, installing the plugin cleans up the old registration and hooks. Enable auto-update if you want future releases automatically.
 
-### From source (records stay on your machine)
+### Codex CLI
+
+You'll need [uv](https://docs.astral.sh/uv/). Run both lines in a terminal.
+
+```bash
+uv tool install worktrail
+codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"
+```
+
+Open a new session and [try the prompts](#try-two-sessions). Records stay on your machine and you don't need an account. This registers the MCP server only. For prompt hooks or the local window, use the source install below. To update, run `uv tool upgrade worktrail`.
+
+For another MCP client, install the same package and set its command to the full path printed by `echo "$(uv tool dir --bin)/worktrail"`.
+
+### From source (hooks and the local window)
 
 For a fresh local install with Git and Python 3.11+, run the following in a terminal. If you already use hosted Worktrail, check the storage settings above first.
 
