@@ -57,6 +57,16 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/bin/worktrail-hook choice",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worktrail — What did we decide?</title>
+<meta name="description" content="Find a past decision by topic in Claude Code or Codex. Check who made it, see the evidence, and pick up the questions you left open.">
+<meta name="theme-color" content="#f7f9f5">
+<script>
+  // Keep existing links to the snapshot router working, including query strings.
+  function openOldRoute() {
+    if (location.protocol !== 'file:' && location.hash.startsWith('#/'))
+      location.replace('workspace.html' + location.search + location.hash);
+  }
+  openOldRoute();
+  addEventListener('hashchange', openOldRoute);
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f2b;--muted:#506661;--green:#05694d;--line:#d6dfd9;--soft:#f6f8f4;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.54 var(--sans);-webkit-font-smoothing:antialiased}
+button,a,summary{touch-action:manipulation}
+button{padding:0;background:none;border:0;color:inherit;line-height:inherit;font:inherit;cursor:pointer}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1686ce;outline-offset:4px}
+svg{vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p,blockquote,pre{margin:0}
+[hidden],:lang(en).ko,:lang(ko).en{display:none!important}
+html[lang=ko] body{word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(1170px,89%);margin:auto;position:relative}
+.top{background:#f7f9f5;position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:29px;height:82px;border-bottom:1px solid #d9e2db;font-size:14px;font-weight:550}
+nav a,footer a{color:inherit;text-decoration:none}
+nav a:hover,footer a:hover,nav button:hover{color:var(--green);text-decoration:underline}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-right:auto;font-size:24px;font-weight:720;letter-spacing:-1.1px}
+.brand:hover{text-decoration:none}
+.brand svg{width:36px;height:36px}
+.git,.lang,.smallLink,.act,.plain,.switch button,.storybar,.row,.show,.demoFooter,.kicker,.installTab,.fieldhead,.meta{display:flex;align-items:center;gap:8px}
+.lang{font-size:13px;border-left:1px solid #cbd6ce;padding-left:23px}
+.hero{display:grid;grid-template-columns:0.94fr 1.06fr;gap:5%;align-items:center;padding:68px 0 80px;min-height:635px}
+.kicker,.tag,.meta,.fieldhead{font:600 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:1.12px;color:var(--green)}
+.kicker:before{content:'';width:21px;height:2px;background:currentColor}
+.intro{position:relative;padding-bottom:14px}
+h1{font-size:clamp(51px,5.78vw,77px);letter-spacing:-.055em;line-height:1.02;margin:23px 0 25px;font-weight:635}
+h1 em{display:block;color:var(--green);font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.055em;font-size:1.04em;white-space:nowrap}
+.intro p{font-size:clamp(17px,1.36vw,20px);line-height:1.58;max-width:455px;color:#384f49;letter-spacing:-.22px}
+.intro p b{font-weight:640;color:#183b32}
+.actions{display:flex;align-items:center;gap:23px;margin-top:29px;flex-wrap:wrap}
+.act,.plain{justify-content:center;font-size:15px;line-height:1.4;font-weight:600;text-decoration:none;gap:10px}
+.act{padding:15px 21px;background:var(--green);color:white;border-radius:9px;box-shadow:0 2px 3px #10382e14}
+.act:hover{background:#03553f}
+.plain{padding:10px 0;color:var(--ink)}
+.plain:hover,.smallLink:hover{text-decoration:underline}
+.map{position:absolute;z-index:-1;bottom:-78px;left:0;width:100%;height:255px;mask-image:linear-gradient(transparent 2%,#000 56%);pointer-events:none}
+.demo{position:relative;min-width:0}
+.panel{background:white;border:1px solid #cad6cf;border-radius:18px;box-shadow:0 26px 56px -24px #193f3230,0 6px 15px -9px #052e2220;overflow:hidden}
+.storybar{background:#123931;color:white;padding:16px 22px;justify-content:space-between}
+.storybar strong{font-size:14px;display:flex;align-items:center;gap:10px;letter-spacing:-.2px}
+.storybar .tag{color:#c3ded3;font-weight:500;font-size:10px}
+.switch{display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #e1e8e3}
+.switch button{position:relative;font-size:14px;min-height:51px;color:#63736e;font-weight:500;justify-content:center}
+.switch button[aria-pressed=true]{color:var(--green);font-weight:650}
+.switch button[aria-pressed=true]:after{content:"";background:currentColor;height:3px;border-radius:3px;position:absolute;bottom:-1px;left:0;right:0}
+.switch button:hover{color:var(--green)}
+.paper{padding:21px 24px 10px}
+.ask{background:#eef3ee;border-radius:6px 14px 14px 14px;padding:14px 16px;display:flex;align-items:flex-start;font-size:16px;line-height:1.43;gap:10px;letter-spacing:-.18px;font-weight:500}
+.ask svg{color:var(--green);margin-top:2px}
+.meta{justify-content:space-between;font-size:11px;letter-spacing:.7px;color:#50645d;margin:18px 0 8px}
+.meta button{display:flex;align-items:center;gap:5px;text-transform:none;font:500 12px var(--sans);color:var(--green)}
+.meta button:hover{text-decoration:underline}
+.row{width:100%;position:relative;text-align:left;align-items:flex-start;padding:9px 2px 10px 0;gap:13px;border-radius:9px}
+.row:hover{background:#f5f8f6}
+.row:not(:last-child):before{position:absolute;content:"";top:37px;bottom:-11px;left:16px;border-left:1.6px dashed #c3d2cc}
+.node{display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:50%;color:var(--fg);background:var(--bg);position:relative}
+.human{--bg:#daf4e6;--fg:#046242}
+.agent{--bg:#eeeafe;--fg:#6649ab}
+.pending{--bg:#fff0d3;--fg:#855108}
+.fact{--bg:#e3effc;--fg:#245987}
+.row b{display:block;font-size:13px;color:var(--fg);font-weight:650;margin-bottom:1px}
+.row .description{font-size:14px;line-height:1.46;color:#233c36;display:block}
+.row>.chev{color:#758a80;margin:11px 1px 0 auto}
+.demoFooter{justify-content:space-between;border-top:1px solid #e1e8e3;margin:0 24px;padding:15px 0;gap:14px}
+.demoFooter .show{border-radius:8px;background:#e2f4ea;color:#075940;padding:10px 13px;font-size:14px;font-weight:620}
+.show:hover{background:#c9ecda}
+.stamp{display:flex;align-items:center;gap:7px;color:var(--muted);font:12px var(--mono)}
+.caption{font-weight:500;font-size:12px;text-align:center;color:#536860;margin-top:13px}
+.flash{animation:arrive .26s ease-out}
+@keyframes arrive{from{opacity:.45;transform:translateY(4px)}}
+.section{padding:78px 0 82px}
+h2{font-size:clamp(36px,4vw,54px);line-height:1.1;letter-spacing:-.043em;margin:16px 0 14px;font-weight:620}
+h2+p,.lead{color:var(--muted);font-size:17px;max-width:690px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:32px 0 22px}
+.task{padding:24px;border:1px solid var(--line);border-radius:14px;position:relative}
+.task blockquote{margin:17px 0 0;line-height:1.52;font-size:18px;letter-spacing:-.2px}
+.fieldhead{justify-content:space-between;gap:14px}
+.copy{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:7px 11px;font:550 13px var(--sans);color:var(--ink);background:white;min-height:32px}
+.copy:hover{background:var(--soft)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;max-width:1000px;color:#364f49}
+.check svg{color:var(--green);margin-top:2px}
+.trialMore{display:flex;gap:25px;align-items:center;flex-wrap:wrap;margin-top:19px;font-size:14px;font-weight:600}
+.trialMore button{text-decoration:underline;color:var(--green);text-underline-offset:4px}
+.setup{background:var(--soft);border-block:1px solid var(--line)}
+.setup .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:7%;align-items:start}
+.setup p{font-size:16px;line-height:1.6;color:var(--muted);margin-bottom:18px}
+.setup .panel{box-shadow:none;min-width:0;border-radius:13px}
+.setup .paper{padding:22px}
+pre{font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#11382f;color:#e0f6ed;border-radius:9px;padding:16px;margin:13px 0 17px}
+code{font-family:var(--mono);font-size:.9em}
+.setup .paper p{font-size:14px;margin:11px 0}
+.setup .paper a{font-size:14px;font-weight:560}
+footer{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-size:14px;padding:32px 0;color:var(--muted)}
+footer .brand{font-size:19px;color:var(--ink)}
+footer .brand svg{width:29px;height:29px}
+dialog{border:1px solid #cad7d0;border-radius:18px;background:#fff;color:var(--ink);padding:29px;max-width:min(510px,91vw);max-height:88vh;box-shadow:0 16px 80px #102c2150}
+dialog::backdrop{background:#092d2590}
+dialog h3{font-size:24px;line-height:1.26;letter-spacing:-.7px;margin:14px 30px 16px 0}
+dialog p{font-size:15px;margin:12px 0;color:#42574f}
+dialog blockquote{border-left:3px solid var(--green);background:var(--soft);padding:13px 16px;font-size:16px}
+dialog form{position:absolute;right:17px;top:17px}
+dialog form button{height:34px;width:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+html[lang=ko] h1{font-size:clamp(51px,5.1vw,72px);letter-spacing:-.065em;line-height:1.18}
+html[lang=ko] h1 em{white-space:normal;font-family:inherit;font-style:normal;font-weight:650;letter-spacing:inherit;font-size:inherit}
+html[lang=ko] h2{font-size:clamp(32px,3.3vw,46px);line-height:1.24}
+html[lang=ko] .tag,html[lang=ko] .meta,html[lang=ko] .kicker,html[lang=ko] .fieldhead{letter-spacing:.25px}
+@media(max-width:1060px){
+ .wrap{width:92%}.hero{gap:3.8%;grid-template-columns:.9fr 1.1fr}.paper{padding:17px 18px 9px}.demoFooter{margin:0 18px}.switch{padding:0 17px}.intro p{font-size:17px}.actions{gap:13px}.act,.plain{font-size:14px}.setup .wrap{gap:4%}.map{height:225px}
+}
+@media(max-width:880px){
+ .wrap{width:min(90%,620px)}nav{height:68px;gap:20px}.hero,.setup .wrap{display:block}.intro{padding:0}.hero{padding:42px 0 32px}.intro p{max-width:525px}h1,html[lang=ko] h1{font-size:clamp(42px,11.9vw,67px);margin:16px 0}.demo{margin-top:30px}.section{padding:49px 0}.setup .panel{margin-top:24px}.grid{grid-template-columns:1fr;gap:14px}.map{height:225px;bottom:-66px;width:155%}.actions{margin-top:20px;gap:20px}.brand{font-size:22px}.navExtra{display:none}
+}
+@media(max-width:530px){
+ .wrap{width:91%}nav{gap:13px}.brand{font-size:20px;gap:7px}.brand svg{width:30px;height:30px}.lang{padding-left:12px}.git span{display:none}.hero{padding-top:33px}.intro p{font-size:16px}.kicker{font-size:10px;letter-spacing:.8px}.act{padding:12px 14px}.actions{gap:14px}.actions a{font-size:13px}.switch{gap:18px;padding:0 14px}.switch button{font-size:13px;gap:6px;min-height:46px}.storybar{padding:13px 15px}.storybar strong{font-size:13px}.storybar .tag{font-size:9px}.paper,.setup .paper{padding:14px 14px 9px}.ask{font-size:15px;padding:12px;gap:7px}.row{gap:9px}.meta{font-size:10px;letter-spacing:.35px}.demoFooter{margin:0 14px}.stamp{font-size:11px}.demoFooter .show{font-size:13px;padding:10px}.row .description{font-size:14px}.task{padding:17px}.task blockquote{font-size:16px}footer{gap:18px}footer .brand{width:100%}.setup .paper{padding-bottom:17px}.trialMore{gap:12px}.storybar .tag{letter-spacing:.6px}
+}
+@media(max-width:360px){.storybar .tag,.switch svg,.lang svg,.stamp svg{display:none}.actions{gap:11px}.act,.plain{gap:4px}.act{padding:12px 10px}.demoFooter{flex-wrap:wrap;gap:7px}.setup .switch{gap:12px}h1,html[lang=ko] h1{font-size:38px}.switch button{font-size:12px}.meta{flex-wrap:wrap}.task .fieldhead{letter-spacing:.2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.intro{container-type:inline-size}
+@supports(font-size:1cqw){h1.en{font-size:min(15cqw,78px)}}
+.under{font-size:14px;display:inline-flex;gap:6px;align-items:center}
+#details::backdrop{cursor:pointer}
+@media(max-width:530px){h1.en{font-size:min(13.5cqw,55px)}.caption{font-size:11px}}
+nav .guideLink{color:var(--green);font-weight:650}
+@media(max-width:600px){nav .git{display:none}}
+@media(max-width:420px){nav a[href="#install"]{display:none}}
+#lookup{padding-inline:18px}
+#lookup svg{margin-top:-1px}
+#inspectLink{display:inline-block;margin-top:9px;font-size:14px;font-weight:600}
+.usage{border-bottom:1px solid var(--line);padding:29px 0 31px}
+.usage .wrap{display:grid;grid-template-columns:1.28fr 1fr 1fr 1fr;align-items:center;gap:22px}
+.usage b{display:block;color:var(--green);font-size:32px;line-height:1.15;letter-spacing:-1.3px;font-weight:620;font-variant-numeric:tabular-nums}
+.usage .stat{border-left:1px solid var(--line);padding-left:23px;font-size:14px;line-height:1.44;color:#405851}
+.usage .stat span{display:block;margin-top:5px}
+.usage strong{font-size:17px;letter-spacing:-.35px}
+.usage small{display:block;margin:3px 0;color:var(--muted);font-size:13px}
+.usage a,.safeLinks{font-size:14px;font-weight:600}
+.safeLinks{display:grid;gap:9px;margin:16px 0}
+@media(max-width:880px){.usage .wrap{grid-template-columns:1fr 1fr;gap:23px 10px}.usage .stat:nth-child(3){border:0;padding:0}.usage .stat{padding-left:15px}.usage .stat span{font-size:13px}}
+@media(max-width:400px){#lookup{padding-inline:10px}.usage strong{font-size:15px}.usage a,.usage small{font-size:12px}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path d="M9 22v-3.5c-4.5 1.5-4-2.1-6-2.6m12 6.1v-3.4c0-1-.3-1.7-.8-2.2 3.1-.4 6.6-1.5 6.6-7a5.3 5.3 0 0 0-1.4-3.6 5 5 0 0 0-.2-3.7s-1.2-.4-4 1.3a14 14 0 0 0-6.4 0C6 1.7 4.8 2.1 4.8 2.1a5 5 0 0 0-.2 3.7 5.3 5.3 0 0 0-1.4 3.6c0 5.5 3.5 6.6 6.6 7-.5.5-.8 1.2-.8 2.2"/></symbol>
+<symbol id="human" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21v-2q0-4 7-4t7 4v2"/></symbol>
+<symbol id="agent" viewBox="0 0 24 24"><path d="M10 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-5M8 10v3m5-3v3M18 1l1.4 4L23 6.5 19.4 8 18 12l-1.4-4L13 6.5 16.6 5z"/></symbol>
+<symbol id="pending" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></symbol>
+<symbol id="fact" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 9h6m-6 5h6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15.5 15.5l5 5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM15 5V3H3v13h2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8 8 0 1 1 1 8"/></symbol>
+<symbol id="terminal" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></symbol>
+<symbol id="mark" viewBox="0 0 40 40">
+<rect width="40" height="40" rx="11" fill="#096749"/>
+<path d="M8 11l6 18 6-14 5.5 14L32 10" stroke="#f1fff7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="31.5" cy="10" r="4" fill="#c8f487" stroke="#096749" stroke-width="1.3"/></symbol>
+</defs></svg>
+<main><div id="home" class="top">
+<svg class="map" aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="none" fill="none">
+<g id="contours" stroke="#9bbfae" stroke-width="1" opacity=".35"></g>
+<path d="M-20 226 Q110 248 226 188 T466 185 Q583 238 717 158 T980 192 T1247 194 T1483 123" stroke="#369774" stroke-width="1.7" stroke-dasharray="5 7"/>
+<g stroke="#f7f9f5" stroke-width="4" fill="#107c57"><circle cx="226" cy="188" r="7"/><circle cx="466" cy="185" r="7"/><circle cx="1247" cy="194" r="7"/></g>
+</svg>
+<nav class="wrap">
+<a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Worktrail</a>
+<a class="guideLink" href="guide.html"><span class="en">Guide</span><span class="ko">가이드</span></a>
+<a class="navExtra" href="#try"><span class="en">Two-session test</span><span class="ko">두 세션 실습</span></a>
+<a href="#install"><span class="en">Install</span><span class="ko">설치</span></a>
+<a class="git" href="https://github.com/jasonethicseo/worktrail" aria-label="GitHub"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#github"/></svg><span>GitHub</span></a>
+<button class="lang" id="language"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#globe"/></svg><span class="en">한국어</span><span class="ko">English</span></button>
+</nav>
+<div class="wrap hero">
+<section class="intro">
+<div class="kicker">MCP · Claude Code &amp; Codex</div>
+<h1 class="en">Did I actually<em>approve that?</em></h1>
+<h1 class="ko">이것까지 내가<em>승인했었나?</em></h1>
+<p class="en">Ask your coding agent to <b>check Worktrail.</b> See what you decided, what the agent suggested, and what’s still open. Search the sample workspace by topic and open the evidence.</p>
+<p class="ko">코딩 에이전트에게 <b>“Worktrail 확인해 줘”</b>라고 해 보세요. 주제로 작업 기록을 찾아 내가 결정한 것, 에이전트가 제안한 것, 아직 정하지 않은 일을 구분해 보여 줍니다.</p>
+<div class="actions">
+<a href="workspace.html#/find/Postpone" class="act" id="lookup"></a>
+<a href="#install" class="plain"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치</span> ↓</a>
+</div>
+<p style="margin-top:18px;font-size:15px"><a class="en" href="handoff.html">“Why didn’t we use that idea?” A true story in 30 seconds →</a><a class="ko" href="handoff.html?lang=ko">“그때 그거 왜 안 썼지?” 62일 뒤의 실제 대화 보기 →</a></p>
+</section>
+<section class="demo">
+<div class="panel">
+<div class="storybar"><strong><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#terminal"/></svg><span class="en">New session</span><span class="ko">새 세션</span></strong><span class="tag en">Interactive replay</span><span class="tag ko">기록 다시 보기</span></div>
+<div class="switch" id="stories">
+<button data-story="0" aria-pressed="true"><span class="en">The missing button</span><span class="ko">빠진 버튼</span></button>
+<button data-story="1" aria-pressed="false"><span class="en">Retry policy</span><span class="ko">재시도 정책</span></button>
+</div>
+<div class="paper">
+<div class="ask"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#search"/></svg><span id="question"></span></div>
+<div class="meta"><span id="matches"></span><button id="trace"><span class="en">How it was found</span><span class="ko">어떻게 찾았나요?</span><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#chev"/></svg></button></div>
+<div id="records" aria-live="polite"></div>
+</div>
+<div class="demoFooter"><span class="stamp"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#pending"/></svg><span id="date"></span></span><button id="next" class="show"></button></div>
+</div>
+<p class="caption" id="caption"></p>
+</section>
+</div>
+</div>
+<section class="usage"><div class="wrap">
+<div><strong><span class="en">One maintainer’s use</span><span class="ko">제작자 한 명의 사용 기록</span></strong>
+<small><span class="en">Sep 4 – Dec 20, 2026 · KST</span><span class="ko">2026. 9. 4 – 12. 20 · 한국 시간</span></small><a class="guideLink" href="guide.html#usage"><span class="en">How I counted</span><span class="ko">집계 방법 보기</span> →</a></div>
+<div class="stat"><b>312</b><span class="en">threads created</span><span class="ko">생성한 스레드</span></div>
+<div class="stat"><b>78</b><span class="en">threads resumed after 7+ days</span><span class="ko">생성 7일 이후 다시 불러온 스레드</span></div>
+<div class="stat"><b>92</b><span class="en">user decisions that replaced earlier ones</span><span class="ko">앞선 결정을 대체한 사용자 결정</span></div>
+</div></section>
+<section id="try" class="wrap section">
+<div class="kicker en">A test you can run</div><div class="kicker ko">직접 확인하기</div>
+<h2 class="en">What did we decide about retries?</h2><h2 class="ko">재시도는 어떻게 하기로 했지?</h2>
+<p class="en">Connect Worktrail to a scratch repo. Use these prompts in two separate sessions, without a thread ID or a handoff summary.</p>
+<p class="ko">연습용 저장소에 Worktrail을 연결하세요. 스레드 번호나 인계 요약을 넘기지 말고 새 세션에서 두 번째 질문을 해 보세요.</p>
+<div class="grid">
+<article class="task">
+<div class="fieldhead"><span class="en">Session 01 · Record</span><span class="ko">세션 01 · 기록</span><button class="copy" data-copy="p1"></button></div>
+<blockquote id="p1"></blockquote></article><article class="task">
+<div class="fieldhead"><span class="en">Session 02 · Recall</span><span class="ko">세션 02 · 다시 찾기</span><button class="copy" data-copy="p2"></button></div>
+<blockquote id="p2"></blockquote></article>
+</div>
+<div class="check"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#check"/></svg><p class="en"><b>What to check</b> &nbsp;Logging failures was your call. The retry policy should still be open. Ask to see the wording behind each answer.</p><p class="ko"><b>확인할 점</b>　전송 실패를 기록하기로 한 건 내 결정입니다. 재시도 정책은 여전히 미정이어야 합니다. 각 답변의 근거가 된 문장을 확인해 보세요.</p></div>
+<div class="trialMore"><a data-workspace href="workspace.html#/find/delivery%20failures"><span class="en">Search delivery failures</span><span class="ko">전송 실패 검색</span> →</a>
+<a href="blog/two-decisions.html"><span class="en">Engineering blog · One suggestion, two decisions</span><span class="ko">영문 기술 블로그 · 한 제안에서 나온 두 결정</span> →</a>
+<button id="sample"><span class="en">Inspect the sample result</span><span class="ko">실습 결과 보기</span></button><button id="proof"><span class="en">What we verified</span><span class="ko">검증 범위 확인</span></button><a class="guideLink" href="guide.html#measure"><span class="en">Compare handoff results →</span><span class="ko">인계 실험 결과 비교 →</span></a></div>
+</section>
+<section class="setup section" id="install">
+<div class="wrap">
+<div>
+<div class="kicker en">Get started</div><div class="kicker ko">시작하기</div>
+<h2 class="en">Try it locally.</h2><h2 class="ko">로컬에서 시작하세요.</h2>
+<p class="en">A fresh local setup stores Worktrail records in SQLite on your machine. No Worktrail account required.</p>
+<p class="ko">처음 로컬로 설치하면 기록은 내 기기의 SQLite에 저장됩니다. Worktrail 계정이 필요 없습니다.</p>
+<p class="en">Prompt hooks can save your exact words. Start with test data and check your existing storage settings and team policy before using a work repo.</p>
+<p class="ko">프롬프트 훅은 입력한 말을 원문 그대로 저장할 수 있습니다. 연습 데이터로 먼저 실습하고 회사 저장소에 연결하기 전에 기존 저장 설정과 팀 정책을 확인하세요.</p>
+<div class="safeLinks"><a class="guideLink" href="guide.html#practice"><span class="en">Try without connecting your agent</span><span class="ko">에이전트 연결 없이 실습</span> →</a><a class="guideLink" href="guide.html#remove"><span class="en">Storage, hooks & removal</span><span class="ko">저장 범위와 훅, 제거 방법</span> →</a></div>
+<a class="smallLink" href="https://github.com/jasonethicseo/worktrail#install"><span class="en">Full installation guide</span><span class="ko">전체 설치 안내</span><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#out"/></svg></a>
+</div>
+<div class="panel">
+<div class="switch" id="clients"><button data-client="0" aria-pressed="true">Claude Code</button><button data-client="1" aria-pressed="false">Codex CLI</button></div>
+<div class="paper">
+<div class="fieldhead"><span id="commandLabel"></span><button class="copy" data-copy="commands"></button></div>
+<pre id="commands"></pre>
+<p id="prereqs"></p>
+<p id="after"></p>
+<a href="#try"><span class="en">Go to the two prompts ↑</span><span class="ko">실습 질문 두 개로 이동 ↑</span></a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Worktrail</a>
+<a class="guideLink" href="guide.html#daily"><span class="en">Everyday prompts</span><span class="ko">평소 쓰는 말</span></a>
+<a href="workspace.html" id="full" class="under"><span class="en">Explore sample workspace</span><span class="ko">샘플 작업 공간 열기</span><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#out"/></svg></a>
+<a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a>
+<a href="https://github.com/jasonethicseo/worktrail/blob/master/LICENSE">FSL-1.1-ALv2 ↗</a>
+<a href="https://casebook-api.syncflo.cloud/join?from=demo"><span class="en">Hosted access ↗</span><span class="ko">서버 이용 신청 ↗</span></a>
+</footer>
+<dialog id="details" aria-labelledby="heading">
+<form method="dialog"><button aria-label="Close"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#close"/></svg></button></form>
+<div class="tag" id="category"></div><h3 id="heading"></h3><div id="detailText"></div><a href="workspace.html#/find/Postpone" id="inspectLink"></a>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const icon = (name, size=17) => '<svg aria-hidden="true" class="'+name+'-icon" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#'+name+'"/></svg>';
+const preview = location.protocol === 'file:';
+if(preview){
+  for(const a of document.querySelectorAll('#full,[data-workspace]'))
+    a.href='https://casebook-api.syncflo.cloud/demo/en/workspace.html'+a.hash;
+}
+let ko = new URLSearchParams(location.search).get('lang')==='ko';
+let story = location.hash==='#retry'?1:0, later=false, client=0;
+const t=(en,kr)=>ko?kr:en;
+const prompt1=()=>t('Record my decision to log failed deliveries. Suggest a retry policy and record it as a proposal. Leave retries undecided.','전송 실패를 로그에 남긴다는 내 결정을 기록해 줘. 재시도 정책은 네가 제안하고 제안으로 기록해 줘. 재시도는 미정으로 남겨 둬.');
+const prompt2=()=>t('Check Worktrail. What did we decide about delivery failures? Show me the source and what’s still open.','Worktrail 확인해 줘. 전송 실패에 대해 우리 뭐 정했었지? 원문 근거랑 아직 정하지 않은 것도 보여 줘.');
+function example(){
+  const choice=['human',t('Your decision','내 결정'),t('Show Confirm and Cancel on the first screen.','첫 화면에는 확정과 취소를 둔다.'),t('Nov 10 · Screen design','11월 10일 · 화면 설계'),t('The approved flow put schedule changes in a later review, triggered by a change to the delivery date.','승인한 화면 설계에서는 입고일이 바뀌어 재검토할 때 일정 변경을 선택할 수 있었다.'),t('The approval covered the layout. It did not explicitly address a recommendation to postpone on the very first screen.','이 배치에 동의했다. 첫 화면부터 연기가 추천되는 상황을 명시적으로 다루지는 않았다.')];
+  const observation=['agent',t('Agent observation','에이전트의 관찰'),t('The app can recommend postponing a campaign, but there’s no Postpone button.','앱이 연기를 추천해도 첫 화면에서는 연기를 고를 수 없다.'),t('Nov 13 · Review notes','11월 13일 · 검토 메모'),t('If a delay is known early, the first recommendation can change while the buttons stay the same.','공급 확인 전에 지연이 확정되면 처음부터 다른 안이 추천돼도 버튼은 그대로다.'),t('This was an edge case the agent identified. The standard demo still recommended going ahead.','에이전트가 찾아낸 예외다. 기본 시연 데이터에서는 계획대로 진행하는 안이 1순위였다.')];
+  const unresolved=['pending',t('Still open','미결 사항'),t('No record found of you accepting that limitation.','이 한계까지 받아들이겠다고 한 기록은 찾지 못했다.'),t('Nov 13 · 16:45 · Decision check','11월 13일 16:45 · 결정 대조'),t('The design, approval rules and review notes back up different claims.','화면 설계와 승인 규칙, 발견 메모는 각각 다른 사실을 뒷받침한다.'),t('The agent could verify the flow. Whether to fix the gap or document it was still your call.','승인된 절차는 확인됐다. 이 예외를 고칠지 한계로 남길지는 사용자가 결정할 일이었다.')];
+  const result=['human',t('Your follow-up decision','내가 나중에 내린 결정'),t('Keep the feature freeze. Document the missing option.','기능은 동결하고, 이 한계와 이유를 문서에 남긴다.'),t('Nov 13 · 17:14 · Follow-up','11월 13일 17:14 · 후속 결정'),t('Keep the feature freeze. I need to understand why, so put the limitation in the design explanation.','기능은 동결한다. 이유는 알고 있어야 하니 한계를 설계 설명에 적는다.'),t('Paraphrased from the maintainer’s decision. The limitation appears in the design draft. The screen itself stayed the same.','제작자의 결정을 요약한 문장이다. 설계 설명 초안에 한계가 들어갔다. 화면은 그대로였다.')];
+  if(!story) return {
+    question:t('Check Worktrail. Did I approve leaving out the Postpone button?','Worktrail 확인해 줘. 연기 버튼을 뺀 것까지 내가 승인했었나?'),
+    found:t('2 threads · 3 records shown','스레드 2개 · 기록 3개 표시'),
+    items:[choice,observation,later?result:unresolved],
+    date:later?t('Nov 13 · 17:14','11월 13일 17:14'):t('Nov 13 · 16:45','11월 13일 16:45'),
+    action:later?t('Replay','처음으로'):t('See what I decided','이후 결정 보기'),
+    detail:[t('How it was found','찾은 과정'),t('One topic, two threads','한 주제에 얽힌 두 스레드'),t('Three days after approving the flow, the maintainer asked the agent to check for a decision. It compared the screen design with a later review and related approval rules.','화면 흐름을 승인한 사흘 뒤, 제작자가 결정 기록을 확인해 달라고 했다. 에이전트가 설계와 후속 검토, 관련 승인 규칙을 대조했다.'),t('When we checked again, a search for “when the delivery date changes” in Korean surfaced both the original design and the later decision. The timestamps show which came first.','다시 확인할 때는 “입고가 바뀌어”라고 검색해 최초 설계와 후속 결정을 모두 찾았다. 기록 시각을 보면 어떤 결정이 먼저였는지 알 수 있다.'),t('This is an edited reconstruction of real development work on a simulated business case. The wording is paraphrased. No live model is running here.','가상 업무 앱을 실제로 개발하며 남긴 기록을 요약해 재구성했다. 이 화면에서는 모델을 실시간으로 호출하지 않는다.')],
+    caption:later?t('Same screen. Now there’s a decision to keep it that way.','화면은 그대로입니다. 이제 그 상태를 유지하기로 한 결정이 남았습니다.'):t('Edited reconstruction · KST. Search Postpone to check the evidence.','실제 기록 재구성 · 한국 시간. Postpone을 검색해 근거를 확인하세요.')
+  };
+  return {question:prompt2(),found:t('1 thread · 3 records shown','스레드 1개 · 기록 3개 표시'),
+    items:[
+      ['human',t('Your decision','내 결정'),t('Log failed deliveries.','전송 실패를 로그에 남긴다.'),t('Source · Sample instruction','출처 · 실습 지시문'),prompt1(),t('Only logging was approved.','실패 기록만 확정됐다.')],
+      ['agent',t('Agent proposal','에이전트의 제안'),t('Retry once after a minute.','1분 뒤 한 번 재시도한다.'),t('Sample note · Proposal','실습 메모 · 제안'),t('Proposal for delivery failures: retry once after a minute','전송 실패에 대한 제안은 1분 뒤 한 번 재시도하는 것이다.'),t('This is a sample agent note. Another agent could suggest a different policy.','예시에 넣은 메모다. 실제 에이전트는 다른 정책을 제안할 수 있다.')],
+      ['pending',t('Still open · Your turn','미결 · 내 차례'),t('Decide whether to retry at all.','재시도 자체를 할지 아직 정하지 않았다.'),t('Next step · Human review','다음 단계 · 사용자 검토'),t('Retry policy is undecided.','재시도 정책은 미정이다.'),t('A proposal is recorded. No approval follows it.','제안은 있지만 그 제안에 대한 승인은 없다.')]
+    ],date:t('Session 02','세션 02'),action:t('Try this test','직접 실습하기'),caption:t('Synthetic exercise. Search delivery failures to inspect the source.','가상 실습입니다. delivery failures를 검색해 근거를 확인하세요.'),detail:proof()};
+}
+function proof(){return [t('Local verification','로컬 검증'),t('What the second process found','두 번째 프로세스가 찾은 것'),t('We wrote a sample user instruction, decision, proposal and open question to a temporary SQLite database through Worktrail’s MCP tools. We also created an unrelated topic.','MCP 도구로 임시 SQLite에 가상의 사용자 지시문과 결정, 제안, 미결 질문을 저장했다. 관련 없는 다른 주제도 만들었다.'),t('A second MCP process searched for “delivery failures” without a thread ID. It found one thread. The decision still linked to the instruction, the proposal was a note, and the policy was open.','새 MCP 프로세스가 번호 없이 “delivery failures”로 검색해 스레드 하나를 찾았다. 결정에는 지시문이 연결됐고 제안은 메모, 재시도 정책은 미정으로 남았다.'),t('This checks storage and retrieval. The script supplied the sample text and selected the tools. Your agent’s choices and wording may vary.','저장과 조회 동작을 확인했다. 실습 문장과 도구 호출 순서는 스크립트가 지정했다. 실제 에이전트의 도구 선택과 답변은 달라질 수 있다.')]}
+function details([category,title,...paragraphs]){
+  $('category').textContent=category;
+  $('heading').textContent=title;
+  $('detailText').replaceChildren(...paragraphs.map((text,i)=>{
+    const el=document.createElement(i===0?'blockquote':'p'); el.textContent=text;return el;
+  }));
+  $('inspectLink').hidden=title===proof()[1] && !story;
+  $('details').showModal();
+}
+function renderStory(){
+  const data=example();
+  const query=story?'delivery failures':'Postpone';
+  const searchPath='workspace.html#/find/'+encodeURIComponent(query);
+  const searchText=t('Search “'+query+'”','“'+query+'” 검색');
+  $('lookup').innerHTML=icon('search')+searchText;
+  $('lookup').href=$('inspectLink').href=(preview?'https://casebook-api.syncflo.cloud/demo/en/':'')+searchPath;
+  $('inspectLink').textContent=t('Open matching records in Worktrail →','Worktrail에서 관련 기록 열기 →');
+  document.querySelector('h1.en').innerHTML=story?'Did we agree<em>to retry?</em>':'Did I actually<em>approve that?</em>';
+  document.querySelector('h1.ko').innerHTML=story?'우리 재시도<em>하기로 했었나?</em>':'이것까지 내가<em>승인했었나?</em>';
+  for(const b of $('stories').children)b.setAttribute('aria-pressed',Number(b.dataset.story)===story);
+  for(const [id,key] of Object.entries({question:'question',date:'date',caption:'caption',matches:'found'})) $(id).textContent=data[key];
+  $('trace').onclick=()=>details(data.detail);
+  $('records').replaceChildren(...data.items.map(([kind,label,desc,src,excerpt,note],i)=>{
+    const el=document.createElement('button');
+    el.className='row '+kind+(i===2?' flash':'');
+    el.innerHTML='<span class="node">'+icon(kind,18)+'</span><span><b>'+label+'</b><span class="description">'+desc+'</span></span><span class="chev">'+icon('chev',15)+'</span>';
+    el.setAttribute('aria-haspopup','dialog');
+    el.onclick=()=>details([src,label,excerpt,note]);
+    return el;
+  }));
+  $('next').innerHTML=data.action+icon(later?'back':story?'down':'arrow');
+}
+function selectStory(n){
+  story=n;later=false;renderStory();
+}
+addEventListener('hashchange',()=>{
+  if(location.hash==='#retry'){selectStory(1);document.querySelector('.demo').scrollIntoView({block:'center'})}
+  if(location.hash==='#home'||!location.hash)selectStory(0);
+});
+for(const b of $('stories').children)b.onclick=()=>selectStory(Number(b.dataset.story));
+$('next').onclick=()=>{if(story){location.hash='try';return}later=!later;renderStory()};
+$('sample').onclick=()=>{selectStory(1);$('stories').children[1].focus({preventScroll:true});document.querySelector('.demo').scrollIntoView({block:'center'})};
+$('proof').onclick=()=>details(proof());
+$('details').addEventListener('click',e=>{const r=$('details').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('details').close()});
+const cmds=[
+  '/plugin marketplace add jasonethicseo/worktrail\n/plugin install worktrail@worktrail',
+  'git clone https://github.com/jasonethicseo/worktrail.git && cd worktrail &&\npython3 -m venv .venv &&\n.venv/bin/pip install -e ".[mcp]" &&\ncodex mcp add casebook -- "$PWD/.venv/bin/python" -m casebook.adapters.mcp_proxy'
+];
+function setup(){
+  for(const b of $('clients').children)b.setAttribute('aria-pressed',Number(b.dataset.client)===client);
+  $('commandLabel').textContent=client?t('Terminal · Fresh setup','터미널 · 신규 설치'):t('Claude Code · One at a time','Claude Code · 한 줄씩');
+  $('commands').textContent=cmds[client];
+  $('prereqs').textContent=client?t('Use Python 3.11+ and Git on macOS, Linux or WSL. This registers an MCP server named casebook.','macOS, Linux, WSL에서 Python 3.11 이상과 Git이 필요합니다. casebook이라는 이름으로 MCP 서버를 등록합니다.'):t('Run each line in Claude Code. Use Python 3.11+ or uv on macOS, Linux or WSL. The plugin includes hooks.','macOS, Linux, WSL에서 Python 3.11 이상 또는 uv가 필요합니다. Claude Code에서 한 줄씩 실행하세요. 훅이 포함됩니다.');
+  $('after').textContent=client?t('For verbatim prompt capture, review tools/hooks/install_codex_hooks.sh before running it and approve the hook in Codex. Then open a new session.','입력 원문을 보존하려면 tools/hooks/install_codex_hooks.sh를 검토한 뒤 실행하고 Codex에서 훅을 승인하세요. 새 세션에서 시작하세요.'):t('Start a new session. Worktrail uses the MCP name casebook. Check existing registrations before switching from another install.','새 세션을 여세요. MCP 등록명은 casebook입니다. 다른 설치 방식에서 전환할 때에는 기존 등록을 먼저 확인하세요.');
+}
+for(const b of $('clients').children)b.onclick=()=>{client=Number(b.dataset.client);setup()};
+function clearButton(b){b.innerHTML=icon('copy',15)+t('Copy','복사')}
+for(const b of document.querySelectorAll('.copy')){
+  b.setAttribute('aria-live','polite');
+  b.onclick=async()=>{
+    const source=$(b.dataset.copy);
+    try{
+      await navigator.clipboard.writeText(source.textContent);
+      b.innerHTML=icon('check',15)+t('Copied','복사됨');
+    }catch{
+      const r=document.createRange();r.selectNodeContents(source);getSelection().removeAllRanges();getSelection().addRange(r);
+      b.textContent=t('Copy selection','선택 영역 복사');
+    }
+    setTimeout(()=>clearButton(b),2500);
+  };
+}
+function render(){
+  document.documentElement.lang=ko?'ko':'en';
+  for(const link of document.querySelectorAll('.guideLink')){
+    const guide=preview?t('Worktrail-Guide.html','Worktrail-Guide-KO.html'):'guide.html';
+    link.href=guide+t('','?lang=ko')+link.hash;
+  }
+  document.title=t('Worktrail — What did we decide?','Worktrail — 우리 뭐 정했었지?');
+  $('p1').textContent=prompt1();$('p2').textContent=prompt2();
+  $('details').querySelector('button').setAttribute('aria-label',t('Close','닫기'));
+  document.querySelectorAll('.copy').forEach(clearButton);
+  setup();renderStory();
+}
+$('language').onclick=()=>{ko=!ko;render()};
+for(let n=0;n<21;n++){
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const y=59+n*8;
+  p.setAttribute('d','M-40 '+y+' C130 '+(y+137)+' 267 '+(y-62+n*3)+' 450 '+(y+12)+' S740 '+(y+104)+' 920 '+(y+34)+' S1260 '+(y+106)+' 1480 '+(y-54+n*2));
+  $('contours').append(p);
+}
+render();
+</script>
+</body>
+</html>

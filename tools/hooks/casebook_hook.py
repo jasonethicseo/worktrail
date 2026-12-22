@@ -6,7 +6,16 @@
     python tools/hooks/casebook_hook.py post-commit     # PostToolUse(Bash, async) + git post-commit: HEAD 를 현재 스레드의 change 로 (멱등)
     python tools/hooks/casebook_hook.py checkpoint WHY  # PreCompact · SessionEnd: 현재 스레드에 branch/HEAD/dirty 관찰을 남긴다
     python tools/hooks/casebook_hook.py prompt [codex]  # UserPromptSubmit: 사람이 친 원문을 spool 에 쓰고 source_ref 를 알린다
-    python tools/hooks/casebook_hook.py upload          # one-shot 업로더 — prompt·session-start 가 띄운다(확장 157호)
+    python tools/hooks/casebook_hook.py choice          # PostToolUse(AskUserQuestion): 선택 답변의 source_ref 를 알린다
+    python tools/hooks/casebook_hook.py upload          # one-shot 업로더 — prompt·choice·session-start 가 띄운다(확장 157호)
+    python tools/hooks/casebook_hook.py stop antigravity  # Antigravity Stop: 열린 턴 표지를 지운다(capture.end_turn)
+
+마지막 인자가 호스트 열쇠(capture.HOSTS 의 값)면 그 호스트의 입력·출력 모양을 쓴다 — 없으면 Claude Code.
+  gemini-cli   ~/.gemini/settings.json. 입력·출력이 Claude Code 와 같은 모양이다(BeforeAgent 의 prompt, cwd,
+               hookSpecificOutput.additionalContext). 도구 뒤 훅에 async 칸이 없어 post-commit 은 떼어 돌린다.
+  antigravity  ~/.gemini/config/hooks.json. 입력은 camelCase(lastUserInput, conversationId, workspacePaths)이고
+               맥락 주입은 injectSteps 의 systemMessage 하나뿐이다. 사람에게만 보이는 줄(systemMessage)은 stderr 로.
+               프롬프트 훅은 PreInvocation 에 걸고 한 턴에 한 번만 남긴다(capture.capture_invocation).
 
 확장 29호: 본문 렌더링은 casebook/core/hookctx.py 에 있다(원격 `hook` 도구와 공유). 모드가 server 면
 sqlite 를 열지 않고 원격 문을 부른다 — git 사실만 여기서 읽어 실어 보낸다. 모드 판정은 core/clientmode.py.
@@ -155,13 +164,72 @@ def _lang() -> str:
         return "en"
 
 
-def _prompt() -> dict:
-    """확장 157호 — UserPromptSubmit. 네트워크를 타지 않는다: spool 에 쓰고 ref 를 돌려준 뒤 업로더를 띄운다."""
+def _host() -> str:
+    """훅을 건 호스트 — 설치기가 마지막 인자로 붙인다(prompt codex · checkpoint session-end gemini-cli)."""
     from casebook.adapters import capture
-    host = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in capture.HOSTS.values() else capture.DEFAULT_HOST
-    out = capture.capture_prompt(HOOK_INPUT, _lang(), host=host)
+    return next((a for a in sys.argv[2:] if a in capture.HOSTS.values()), capture.DEFAULT_HOST)
+
+
+def _args(host: str) -> list[str]:
+    """호스트 열쇠를 뺀 나머지 인자(checkpoint 의 WHY)."""
+    return [a for a in sys.argv[2:] if a != host]
+
+
+def _normalize(host: str) -> None:
+    """Antigravity 는 cwd 를 주지 않는다. run_command 뒤라면 그 명령의 작업 폴더(toolCall.args.Cwd)가, 아니면 작업
+    공간의 첫 폴더(workspacePaths)가 훅이 보는 worktree 다 — 커밋은 명령이 돈 폴더에서 일어난다."""
+    if host != "antigravity" or isinstance(HOOK_INPUT.get("cwd"), str):
+        return
+    call = HOOK_INPUT.get("toolCall")
+    args = call.get("args") if isinstance(call, dict) else None
+    paths = HOOK_INPUT.get("workspacePaths")
+    for c in [args.get("Cwd") if isinstance(args, dict) else None, *(paths if isinstance(paths, list) else [])]:
+        if isinstance(c, str) and c and os.path.isdir(c):
+            HOOK_INPUT["cwd"] = c
+            return
+
+
+def _antigravity(out: dict, cmd: str) -> dict:
+    """Claude Code 모양의 출력을 Antigravity 모양으로. session-start 의 맥락만 injectSteps 로 넘기고, 사람에게
+    보이라고 쓴 줄은 stderr 로 보낸다 — Antigravity 에서 사람에게만 보이는 자리를 아직 확인하지 못했다."""
+    if out.get("systemMessage"):
+        print(out["systemMessage"], file=sys.stderr)
+    ctx = (out.get("hookSpecificOutput") or {}).get("additionalContext")
+    if cmd == "session-start" and ctx:
+        return {"injectSteps": [{"systemMessage": {"systemMessage": ctx}}]}
+    return {}
+
+
+def _detach() -> None:
+    """빈 답을 먼저 내고 자식이 이어서 한다. Antigravity PostToolUse·Gemini CLI AfterTool 에는 Claude Code 의 async 같은
+    칸이 없어, 서버 모드에서 원격 문을 부르는 동안 명령 하나마다 에이전트가 멈춘다."""
+    print("{}", flush=True)
+    if os.fork() > 0:
+        os._exit(0)
+    os.setsid()
+    fd = os.open(os.devnull, os.O_RDWR)
+    for n in (0, 1, 2):
+        os.dup2(fd, n)
+
+
+def _prompt(host: str, choice: bool = False) -> dict:
+    """UserPromptSubmit 또는 AskUserQuestion. 네트워크를 타지 않는다: spool 에 쓰고 ref 를 돌려준 뒤 업로더를 띄운다."""
+    from casebook.adapters import capture
+    if choice:
+        out = capture.capture_choice(HOOK_INPUT)
+        if not out:
+            return {}
+    elif host == "antigravity":
+        out = capture.capture_invocation(HOOK_INPUT, host=host)
+    else:
+        out = capture.capture_prompt(HOOK_INPUT, _lang(), host=host)
     capture.spawn_upload(str(pathlib.Path(__file__).resolve()))
     return out
+
+
+def _stop() -> dict:
+    from casebook.adapters import capture
+    return capture.end_turn(HOOK_INPUT)
 
 
 def _upload() -> dict:
@@ -190,13 +258,27 @@ def main() -> None:
         HOOK_INPUT.update(json.loads(raw) if raw.strip() else {})
     except Exception:  # noqa: BLE001
         pass
-    if cmd in ("prompt", "upload"):
+    try:
+        host = _host()
+    except Exception:  # noqa: BLE001 — 패키지를 못 읽어도 아래가 같은 실패를 알린다
+        host = "claude-code"
+    _normalize(host)
+    if cmd in ("prompt", "choice", "upload", "stop"):
         try:
-            out = _prompt() if cmd == "prompt" else _upload()
+            if cmd in ("prompt", "choice"):
+                out = _prompt(host, choice=cmd == "choice")
+            else:
+                out = _stop() if cmd == "stop" else _upload()
         except Exception as exc:  # noqa: BLE001 — 원문 수집 실패가 입력을 막으면 안 된다
-            out = {} if cmd == "upload" else {"systemMessage": f"casebook hook (prompt) skipped: {exc}"}
-        print(json.dumps(out if cmd == "prompt" else {}, ensure_ascii=False))
+            out = {}
+            if cmd == "prompt" and host != "antigravity":
+                out = {"systemMessage": f"casebook hook (prompt) skipped: {exc}"}
+            else:
+                print(f"casebook hook ({cmd}) skipped: {exc}", file=sys.stderr)
+        print(json.dumps(out if cmd != "upload" else {}, ensure_ascii=False))
         return
+    if cmd == "post-commit" and host in ("antigravity", "gemini-cli"):
+        _detach()
     if cmd == "session-start":
         try:                     # 지난 세션에서 못 올린 원문을 다시 보낸다 — 기다리지 않는다
             from casebook.adapters import capture
@@ -206,7 +288,7 @@ def main() -> None:
     try:
         if cmd not in ("session-start", "post-compact", "post-commit", "checkpoint"):
             raise KeyError(cmd)
-        why = sys.argv[2] if (cmd == "checkpoint" and len(sys.argv) > 2) else ""
+        why = next(iter(_args(host)), "") if cmd == "checkpoint" else ""
         reason = ("compact" if cmd == "post-compact" else
                   str(HOOK_INPUT.get("startup_reason") or HOOK_INPUT.get("source") or "startup"))
         wt = _worktree()
@@ -226,6 +308,8 @@ def main() -> None:
         note = plugin_setup.on_session_start()
         if note:
             out["systemMessage"] = "\n".join(m for m in (out.get("systemMessage"), note) if m)
+    if host == "antigravity":
+        out = _antigravity(out, cmd)
     print(json.dumps(out, ensure_ascii=False))
 
 

@@ -1,7 +1,7 @@
 """확장 16호 — durable continuity. 보장할 것:
 (1) decide/constrain 의 scope 기본은 thread 이고 repo scope 는 스레드가 아닌 케이스에서는 거부된다
 (2) repo scope 항목은 같은 저장소의 다른 스레드 resume 에 repo_state 로 보이고, 다른 저장소에는 안 보인다
-(3) repo scope 의 supersede 는 다른 스레드에서도 되고, thread scope 는 자기 스레드 안에서만 된다
+(3) 같은 저장소에서는 scope 와 관계없이 다른 스레드의 기록을 대체할 수 있다
 (4) thread 와 repo 가 충돌해도 둘 다 그대로 보인다 — 우선순위를 정해 주지 않는다
 (5) open · next 선언이 resume 에 provenance 와 함께 실린다
 (6) anchor 는 live git 이고, 다른 저장소의 worktree 를 주면 mismatch 로 표시된다
@@ -12,6 +12,8 @@ import subprocess
 
 import pytest
 
+from casebook.adapters.mcp_server import Tools
+from casebook.core import handoff, hookctx
 from casebook.core.errors import InputError, NotFoundError
 from tests.conftest import PLACEHOLDER_INPUT
 from tests.drive import USER, CASE
@@ -56,8 +58,106 @@ def test_repo_scope_의_supersede_는_스레드를_넘는다(app, tmp_path):
     c2 = app.constrain(USER, t2, "schema migrations must be backwards compatible", scope="repo", supersedes=c1)["constraint_id"]
     assert [x["constraint_id"] for x in app.resume(USER, t1)["repo_state"]["constraints"]] == [c2]
     d1 = app.decide(USER, t1, "thread-local choice")["decision_id"]
-    with pytest.raises(NotFoundError, match="not found in this thread"):
-        app.decide(USER, t2, "override from elsewhere", supersedes=d1)         # thread scope 는 자기 스레드 안에서만
+    d2 = app.decide(USER, t2, "override from elsewhere", supersedes=d1)["decision_id"]
+    assert app.resume(USER, t1)["decisions"] == []
+    assert [d["decision_id"] for d in app.resume(USER, t2)["decisions"]] == [d2]
+
+
+@pytest.mark.parametrize("method,prefix,key,extra", [
+    ("decide", "D", "decisions", ()), ("constrain", "C", "constraints", ()), ("define", "T", "terms", ("meaning",)),
+])
+def test_cross_thread_replacement(app, tmp_path, method, prefix, key, extra):
+    wt = _git_repo(tmp_path / "w")
+    a, b, c = [app.open_thread(USER, title, wt)["case_id"] for title in ("first", "second", "third")]
+    tools = Tools(app, USER)
+    app.declare(USER, a, "open", "pending")
+    app.declare(USER, a, "next", "continue", owner="user")
+    app.decide(USER, a, "keep this")
+    before = app.resume(USER, a)
+    write = getattr(app, method)
+    ident = key[:-1] + "_id"
+    old = write(USER, a, "old pagination" + ("" if extra else "\n\nbody"), *extra)[ident]
+    opts = {"next": "verify", "owner": "user"} if method == "decide" else {}
+    msg = getattr(tools, method)(b, "new pagination", *extra, supersedes=old, **opts)
+    assert f"case {a}" in msg and "old pagination" in msg and "body" not in msg
+    new = app.resume(USER, b)[key][0][ident]
+    r = tools.resume(a, worktree=wt)
+    assert r["replaced_elsewhere"] == [{"old_ref": f"{prefix}{old}", "old_title": "old pagination",
+                                        "new_ref": f"{prefix}{new}", "new_title": "new pagination", "case_id": b}]
+    for field in ("decisions", "constraints", "terms", "focus", "open", "next"):
+        assert r[field] == before[field]
+    assert "replaced_elsewhere" not in app.resume(USER, a, "fresh")
+    assert "replaced_elsewhere" not in app.resume(USER, b)
+    assert tools.inspect(ref=f"{prefix}{old}")["superseded_by"]["ref"] == f"{prefix}{new}"
+    assert tools.inspect(ref=f"{prefix}{new}")["status"] == "in force"
+    if method == "decide":
+        hits = {x["ref"]: x for x in tools.find("pagination")["records"]}
+        assert hits[f"D{old}"]["superseded_by"] == f"D{new}"
+        assert "old pagination" not in handoff.build(app.db, USER, a, "first", app.resume(USER, a), "en")
+        assert "new pagination" in handoff.build(app.db, USER, b, "second", app.resume(USER, b), "en")
+        assert not hits[f"D{new}"].get("superseded_by")
+        assert hookctx._thread_block(app, USER, a, wt)[1]["decisions"] == before["decisions"]
+        assert hookctx._thread_block(app, USER, b, wt)[1]["decisions"][0]["decision_id"] == new
+    last = write(USER, c, "final pagination", *extra, scope="repo", supersedes=new)[ident]
+    assert "replaced_elsewhere" not in app.resume(USER, b)
+    for cid in (a, b, c):
+        state = app.resume(USER, cid)
+        assert state[key] == (before[key] if cid == a else [])
+        assert [x[ident] for x in state["repo_state"][key]] == [last]
+    if method == "decide":
+        app.switch_thread(USER, a, wt)
+        ctx = hookctx.session_start(app, USER, wt)["hookSpecificOutput"]["additionalContext"]
+        assert "final pagination" in ctx and "old pagination" not in ctx and "new pagination" not in ctx
+
+
+@pytest.mark.parametrize("path, pointed", [
+    ("bC", None),       # 저장소 공통으로 끝나면 repo_state 에 보인다
+    ("bc", "c"),        # 중간 b 가 아니라 마지막 c 를 가리킨다
+    ("ba", None),       # 되돌아왔으면 이 스레드의 decisions 에 보인다
+    ("Bc", "c"),        # 저장소 공통을 거쳐 다른 스레드로 갔다
+])
+def test_replaced_elsewhere_는_사슬의_마지막을_가리킨다(app, tmp_path, path, pointed):
+    """소문자는 thread scope, 대문자는 repo scope."""
+    wt = _git_repo(tmp_path / "w")
+    ids = {k: app.open_thread(USER, k, wt)["case_id"] for k in "abc"}
+    old = last = app.decide(USER, ids["a"], "step 0")["decision_id"]
+    for i, k in enumerate(path, 1):
+        last = app.decide(USER, ids[k.lower()], f"step {i}", supersedes=last,
+                          scope="repo" if k.isupper() else "thread")["decision_id"]
+    r = app.resume(USER, ids["a"])
+    want = pointed and [{"old_ref": f"D{old}", "old_title": "step 0", "new_ref": f"D{last}",
+                         "new_title": "step 2", "case_id": ids[pointed]}]
+    assert r.get("replaced_elsewhere") == want
+
+
+def test_repo_to_thread_replacement(app, tmp_path):
+    wt = _git_repo(tmp_path / "w")
+    a, b = [app.open_thread(USER, title, wt)["case_id"] for title in ("first", "second")]
+    old = app.decide(USER, a, "shared", scope="repo")["decision_id"]
+    app.decide(USER, b, "local", supersedes=old)
+    r = app.resume(USER, a)
+    assert not r["repo_state"]["decisions"]
+    assert r["replaced_elsewhere"][0]["new_title"] == "local"
+
+
+def test_invalid_supersedes_is_private_and_atomic(app, tmp_path):
+    wt = _git_repo(tmp_path / "w")
+    other = _git_repo(tmp_path / "o", remote="git@github.com:acme/other.git")
+    a = app.open_thread(USER, "first", wt)["case_id"]
+    b = app.open_thread(USER, "second", other)["case_id"]
+    uid = app.db.add("user", {"name": "other", "email": "other@example.test", "password": "x"})["id"]
+    c = app.open_thread(uid, "private", wt)["case_id"]
+    targets = [999999, app.decide(uid, c, "secret")["decision_id"], app.decide(USER, b, "other")["decision_id"],
+               app.constrain(USER, a, "wrong kind")["constraint_id"]]
+    before = app.db.query("ledger")
+    errors = []
+    for target in targets:
+        with pytest.raises(NotFoundError) as exc:
+            app.decide(USER, a, "invalid", supersedes=target)
+        errors.append(str(exc.value))
+        assert app.db.query("ledger") == before
+    assert errors[0] == errors[1]
+    assert all("Check the ID" in e and "without supersedes" in e for e in errors)
 
 
 def test_충돌은_그대로_보인다(app, tmp_path):

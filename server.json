@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jasonethicseo/worktrail",
+  "title": "Worktrail",
+  "description": "Trace decisions and their sources across Claude Code and Codex sessions.",
+  "version": "0.1.4",
+  "repository": {
+    "url": "https://github.com/jasonethicseo/worktrail",
+    "source": "github"
+  },
+  "websiteUrl": "https://casebook-api.syncflo.cloud/demo/en/",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "worktrail",
+      "version": "0.1.4",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worktrail guide · Recover a decision</title>
+<meta name="description" content="Pick up a coding session by topic. Trace what you decided, what your agent observed, and what still needs a call. Includes prompts and two handoff experiments.">
+<script>if(new URLSearchParams(location.search).get('lang')==='ko')document.documentElement.lang='ko'</script>
+<style>*{box-sizing:border-box}
+:root{--ink:#112f2b;--text:#344e48;--muted:#536c63;--line:#dae4dc;--green:#086848;--wash:#f5f8f3;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;scroll-padding-top:102px}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+:lang(en).ko,:lang(ko).en,[hidden]{display:none!important}
+html[lang=ko] body{word-break:keep-all}
+button,a,input,summary{touch-action:manipulation;cursor:pointer}
+button{background:none;border:0;padding:0;font:inherit;color:inherit}
+a{color:var(--green);text-underline-offset:4px}
+a:hover,button:hover,summary:hover{color:#064e33;text-decoration:underline}
+:focus-visible{outline:3px solid #2681cd;outline-offset:3px}
+.skip{position:fixed;left:12px;top:-90px;background:white;z-index:10}
+.skip:focus{top:12px}
+header{position:sticky;top:0;background:#f7f9f5;z-index:5;border-bottom:1px solid var(--line)}
+.bar,.layout{margin:auto;width:min(1110px,90%)}
+.bar,.brand,.options,.stripe,.links,.barrow,.prompt,.checklist label{display:flex;align-items:center}
+.bar{height:74px;gap:23px;font-size:14px;font-weight:600}
+.bar a{text-decoration:none}
+.brand{color:var(--ink);font-weight:720;font-size:23px;letter-spacing:-1.1px;gap:9px}
+.brand svg{height:35px;width:35px}
+.badge{font-size:15px;color:var(--muted);font-weight:500;border-left:1px solid #bbcfc5;padding-left:18px;margin-left:-5px;margin-right:auto}
+#language{border:1px solid #c6d6cc;border-radius:7px;padding:5px 12px;font-size:13px}
+.layout{display:grid;grid-template-columns:232px minmax(0,740px);gap:clamp(38px,7vw,100px);align-items:start}
+nav{position:sticky;top:95px;max-height:calc(100dvh - 110px);overflow:auto;font-size:14px;padding:0 0 24px}
+#menu{display:none}
+.label,.eyebrow,.stripe,.log small{font:600 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.label{margin:27px 12px 9px;color:var(--muted);font-size:11px}
+#contents a{display:flex;gap:12px;align-items:center;padding:9px 12px;margin:2px 0;border-radius:7px;color:var(--text);text-decoration:none;line-height:1.45;font-weight:500}
+#contents small{font:12px var(--mono);color:var(--muted)}
+#contents a:hover{background:var(--wash)}
+#contents a[aria-current]{background:#e4f3e9;color:#005c3d;font-weight:650}
+.aux{border-top:1px solid var(--line);padding-top:14px;margin-top:22px;font-size:13px}
+#contents .aux a{color:var(--green);padding:6px 12px}
+section{padding:59px 0;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:50px}
+section:last-child{border:0;padding-bottom:120px}
+.eyebrow{color:var(--green);margin-bottom:18px}
+.eyebrow:before{content:"";display:inline-block;width:24px;height:2px;margin-right:10px;vertical-align:middle;background:currentColor}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.042em;text-wrap:balance}
+h1{font-size:clamp(44px,4.65vw,64px);font-weight:650}
+h1 em{color:var(--green);font-family:Georgia,serif;font-weight:400;white-space:nowrap}
+:lang(ko) h1 em{font:inherit}
+h2{font-size:clamp(32px,3.1vw,43px);font-weight:630;line-height:1.18}
+h3{font-size:22px;margin:34px 0 13px;letter-spacing:-.026em;line-height:1.36}
+p{color:var(--text);margin:12px 0 0}
+.lead{font-size:19px;margin-top:17px;letter-spacing:-.2px;line-height:1.57}
+.fine{font-size:13px;color:var(--muted);line-height:1.6}
+.example,figure,.checklist{border:1px solid #cbdcd2;border-radius:16px;margin-top:28px;overflow:hidden}
+.example{box-shadow:0 12px 32px #10382e0a}
+.stripe{justify-content:space-between;background:#103f35;color:#effff7;padding:14px 24px;letter-spacing:.8px}
+.stripe>span:last-child{color:#bce7ce;font-size:11px}
+.options{background:var(--wash);border-bottom:1px solid var(--line);padding:0 21px;gap:24px}
+.options button{font-size:14px;font-weight:550;align-self:stretch;color:var(--muted);padding:15px 2px 13px;line-height:1.4;border-bottom:3px solid transparent}
+.options button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.answer{padding:24px 26px}
+.answer blockquote{font-weight:600;line-height:1.42;font-size:21px;letter-spacing:-.45px}
+.answer>p{font-size:15px}
+.record{position:relative;padding:0 0 0 24px;margin-top:18px;line-height:1.5;--tone:var(--green)}
+.record.agent{--tone:#345ea1}
+.record.open{--tone:#915000}
+.record b{color:var(--tone);font-size:14px}
+.record:before{content:"";background:var(--tone);height:10px;width:10px;border-radius:50%;position:absolute;top:7px;left:0}
+.record p{margin:4px 0 0;color:var(--ink);font-weight:500}
+.timeline .record{padding-bottom:18px;margin-top:0}
+.timeline .record:not(:last-child):after{content:"";position:absolute;top:20px;bottom:-5px;width:1px;background:#b5cabe;left:4px}
+.timeline{margin-top:20px}
+.links{flex-wrap:wrap;gap:11px 26px;margin-top:23px;font-size:15px;font-weight:600}
+.links a{text-decoration:none}
+.links a:hover{text-decoration:underline}
+aside,.prompt,.log{margin:18px 0 0;padding:19px 22px;border-radius:10px;font-size:15px}
+aside{background:#f1f7ed;border-left:3px solid #73a17e;border-radius:0 9px 9px 0}
+.prompt{align-items:flex-start;gap:20px;justify-content:space-between;margin-top:12px;background:var(--wash);border:1px solid var(--line);font-size:16px;line-height:1.55}
+.copy{font-size:13px;color:var(--green);border:1px solid #c8d8ce;background:white;border-radius:6px;font-weight:550;white-space:nowrap;padding:4px 10px}
+code{font:90%/1.65 var(--mono);background:#eef3ef;border-radius:4px;color:#164c3a;padding:2px 4px}
+.log{background:#123930;color:white}
+.log small{display:block;color:#bfd9ce;margin-bottom:10px;font-size:11px}
+.log code{color:#fff;background:none;font-size:15px;padding:0}
+.log b{color:#ffcd89}
+figure,.checklist{padding:24px}
+figcaption,.checklist strong{font-size:19px;font-weight:650;letter-spacing:-.3px}
+.chart{margin:19px 0;border-top:1px solid var(--line);padding-top:15px}
+.chart strong{display:block;font-size:15px;margin-bottom:10px}
+.barrow{font-size:14px;gap:14px;padding:5px 0;font-variant-numeric:tabular-nums}
+.barrow span:first-child{width:132px}
+.track{height:10px;border-radius:2px;background:#edf1ee;flex:1}
+.track i{height:100%;display:block;background:#879d94;border-radius:2px}
+.r1 i{background:#557990}.r2 i{background:#11815b}.r3 i{background:#213f38}
+.barrow b{width:51px;text-align:right}
+.barrow small{font-size:12px;color:var(--muted);width:117px;text-align:right}
+details{border-bottom:1px solid var(--line);padding:17px 0}
+aside+details,p+details{margin-top:18px}
+summary{font-weight:600;color:var(--green)}
+.checklist label{gap:10px;align-items:flex-start;margin-top:14px}
+.checklist input{flex-shrink:0;width:17px;height:17px;accent-color:var(--green);margin:5px 0 0}
+output{display:block;margin-top:16px;color:var(--green);font-weight:600;font-size:14px}
+@media(max-width:950px){
+ :root{scroll-padding-top:127px}.layout{display:block}.bar,.layout{width:min(91%,740px)}.bar{height:64px}
+ nav{top:65px;z-index:3;background:white;border-bottom:1px solid var(--line);padding:0;max-height:calc(100dvh - 65px)}
+ #menu{display:flex;width:100%;height:48px;align-items:center;gap:15px;color:var(--green);font-weight:600}
+ #menu i{margin-left:auto;font-size:20px;font-style:normal}#active{font-weight:400;color:var(--muted)}
+ #menu[aria-expanded=false]+#contents{display:none}
+ #contents{padding-bottom:15px}.label{margin:14px 12px 5px}section:first-child{padding-top:34px}
+}
+@media(max-width:600px){
+ .bar{gap:13px}.brand{font-size:19px;gap:6px}.brand svg{width:28px;height:28px}.badge{font-size:13px;padding-left:9px;margin-left:0}#language{padding:4px 7px}
+ h1{font-size:clamp(36px,10.6vw,51px)}.lead{font-size:17px}.eyebrow{font-size:11px;margin-bottom:13px}
+ h3{font-size:20px}section{padding:42px 0}.example{margin-top:22px}
+ .stripe{padding:13px 14px;font-size:10px}.stripe>span:last-child{font-size:9px}
+ .options{padding:0 8px;gap:5px}.options button{flex:1;line-height:1.3;padding:11px 3px;font-size:12px}
+ .answer,figure,.checklist{padding:18px 15px}.answer blockquote{font-size:18px}
+ .links{font-size:14px}.prompt,aside,.log{padding:15px}.prompt{display:block}.copy{margin-top:12px}
+ .barrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;padding:7px 0}
+ .barrow span:first-child{width:auto;font-weight:600}.barrow small{grid-column:2;grid-row:1;width:auto;font-size:11px}
+ .track{height:8px}.barrow b{justify-self:end}.log code{font-size:13px}
+}
+@media(max-width:360px){.badge{display:none}.brand{margin-right:auto}.stripe{letter-spacing:.1px}}
+@media print{header,nav,.copy,.options,.skip{display:none}.layout{display:block}.answer[hidden]{display:block!important}section{break-before:page}section:first-child{break-before:auto}}
+h3[id]{scroll-margin-top:12px}
+.practice-code{padding:16px;border-radius:10px;background:#112f2b;color:white;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 var(--mono)}
+.fast{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:20px;font-size:14px;font-weight:600}
+#contents .quick{margin-top:12px;font-size:13px;padding-top:9px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 40 40">
+<rect width="40" height="40" rx="11" fill="#096749"/>
+<path d="M8 11l6 18 6-14 5.5 14L32 10" stroke="#f1fff7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="31.5" cy="10" r="4" fill="#c8f487" stroke="#096749" stroke-width="1.3"/></symbol></defs></svg>
+<a class="skip" href="#guide"><span class="en">Skip to content</span><span class="ko">내용으로 이동</span></a>
+<header><div class="bar"><a data-demo class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>Worktrail</a><span class="badge"><span class="en">Guide</span><span class="ko">가이드</span></span><a data-demo href="./"><span class="en">Demo</span><span class="ko">데모</span> <span aria-hidden="true">↗</span></a><button id="language"><span class="en">한국어</span><span class="ko">English</span></button></div></header>
+<div class="layout"><nav><button id="menu" aria-expanded="false" aria-controls="contents"><span class="en">Contents</span><span class="ko">목차</span><span id="active"></span><i aria-hidden="true">⌄</i></button><div id="contents">
+<div class="label"><span class="en">Overview</span><span class="ko">소개</span></div>
+<a href="#guide"><small>00</small><span class="en">Start here</span><span class="ko">먼저 읽기</span></a>
+<a href="#cases"><small>01</small><span class="en">Real decisions</span><span class="ko">실제 결정 사례</span></a>
+<div class="label"><span class="en">In practice</span><span class="ko">실전</span></div>
+<a href="#daily"><small>02</small><span class="en">Everyday prompts</span><span class="ko">평소 쓰는 말</span></a>
+<a href="#handoff"><small>03</small><span class="en">Switch agents</span><span class="ko">에이전트 바꾸기</span></a>
+<a href="#measure"><small>04</small><span class="en">Handoff results</span><span class="ko">인계 실험 결과</span></a>
+<div class="label"><span class="en">Setup</span><span class="ko">시작하기</span></div>
+<a href="#try"><small>05</small><span class="en">Try two sessions</span><span class="ko">두 세션 실습</span></a>
+<a href="#reference"><small>06</small><span class="en">Tools & troubleshooting</span><span class="ko">도구와 문제 해결</span></a>
+<div class="quick"><a href="#usage"><span class="en">Usage counts</span><span class="ko">사용 기록 집계</span> →</a><a href="#practice"><span class="en">Isolated trial</span><span class="ko">격리 실습</span> →</a><a href="#remove"><span class="en">Storage & removal</span><span class="ko">저장 범위와 제거</span> →</a></div><div class="aux"><a data-demo href="./#/threads"><span class="en">Sample workspace</span><span class="ko">샘플 작업 공간</span> <span aria-hidden="true">↗</span></a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a><a href="https://casebook-api.syncflo.cloud/demo/intro/docs/">한국어 전체 문서 ↗</a></div></div></nav><main>
+<section id="guide"><div class="eyebrow"><span class="en">Worktrail　/　Field guide</span><span class="ko">Worktrail　/　실전 가이드</span></div>
+<h1><span class="en">Where did we <em>leave off?</em></span><span class="ko">우리 어디까지 <em>했었지?</em></span></h1>
+<p class="lead"><span class="en">Open a fresh chat in Claude Code or Codex. Give it the topic you remember. Worktrail lets your agent look up the thread, show who decided what, and find the next step.</span><span class="ko">Claude Code나 Codex에서 새 대화를 열고 기억나는 주제만 말해 보세요. 에이전트가 Worktrail에서 관련 스레드를 찾아 누가 무엇을 정했고 다음에 할 일이 뭔지 확인할 수 있습니다.</span></p>
+<div class="example"><div class="stripe"><span><span class="en">Try a question</span><span class="ko">질문 골라 보기</span></span><span><span class="en">Edited case</span><span class="ko">실제 사례 재구성</span></span></div><div class="options">
+<button data-answer="0" aria-pressed="true"><span class="en">What did we decide?</span><span class="ko">우리 뭐 정했지?</span></button>
+<button data-answer="1" aria-pressed="false"><span class="en">Who suggested it?</span><span class="ko">누가 제안했지?</span></button>
+<button data-answer="2" aria-pressed="false"><span class="en">What was open?</span><span class="ko">뭐가 미정이었지?</span></button>
+</div><div aria-live="polite">
+<div class="answer" id="answer0"><blockquote>“<span class="en">Check Worktrail. What did we decide about rejected requests?</span><span class="ko">Worktrail 확인해 줘. 승인이 거절되면 어떻게 하기로 했지?</span>”</blockquote>
+<div class="record person"><b><span class="en">Decision</span><span class="ko">결정</span></b><p><span class="en">Keep reviewing alternatives after a rejection.</span><span class="ko">거절된 뒤에도 대안을 계속 검토한다.</span></p></div>
+<p><span class="en">The handoff recorded agreement to keep reviewing. It left the ranking of future suggestions open.</span><span class="ko">사용자가 동의한 범위는 후속 검토까지입니다. 다음 제안의 순위 규칙은 별도 문제입니다.</span></p>
+</div>
+<div class="answer" id="answer1" hidden><blockquote>“<span class="en">Did I say we should hide a rejected option if nothing changed?</span><span class="ko">조건이 그대로면 거절된 안을 다시 추천하지 말자고 내가 말했나?</span>”</blockquote>
+<div class="record agent"><b><span class="en">Agent proposal</span><span class="ko">에이전트 제안</span></b><p><span class="en">The agent proposed suppressing repeat suggestions.</span><span class="ko">반복 추천을 막자는 건 에이전트의 제안이었다.</span></p></div>
+<p><span class="en">The detail appears in an agent note. The recorded reply does not specify that rule. Ask before adding a filter.</span><span class="ko">구체적인 규칙은 에이전트 노트에 있습니다. 남아 있는 사람의 답에는 그 범위가 명시되지 않아 필터를 추가하기 전에 확인해야 합니다.</span></p>
+</div>
+<div class="answer" id="answer2" hidden><blockquote>“<span class="en">Did we agree to escalate every change that involves money?</span><span class="ko">비용이 관련된 변경은 전부 상위 결재로 올리기로 했었나?</span>”</blockquote>
+<div class="record open"><b><span class="en">Open at handoff</span><span class="ko">인계 시점 미정</span></b><p><span class="en">The maintainer asked a question. The approval rule was still open.</span><span class="ko">사용자가 던진 질문이었다. 승인 기준은 아직 미정이었다.</span></p></div>
+<p><span class="en">A later decision made authority depend on cost and available funds. A blanket escalation rule would behave differently.</span><span class="ko">이후에는 비용과 자금 사정에 따라 승인권자를 나눴습니다. 일괄 상신을 구현했다면 동작이 달라졌을 겁니다.</span></p>
+</div>
+</div></div>
+<p class="fine"><span class="en">One design conversation, three ways to read it. These examples reconstruct the maintainer’s work on a simulated scheduling app. No live model runs here.</span><span class="ko">같은 설계 대화를 서로 다른 질문으로 살펴봅니다. 제작자가 가상 업무 데이터로 일정 관리 앱을 개발한 실제 기록을 편집했습니다. 이 페이지에서는 모델을 호출하지 않습니다.</span></p>
+<div class="links"><a data-workspace href="workspace.html#/find/Postpone"><span class="en">Search Postpone</span><span class="ko">Postpone 검색</span> →</a><a href="#try"><span class="en">Test this in your repo</span><span class="ko">내 저장소에서 실습하기</span> <span aria-hidden="true">→</span></a> <a href="#measure"><span class="en">See measured results</span><span class="ko">실측 결과 보기</span> <span aria-hidden="true">→</span></a></div>
+</section>
+<section id="cases"><div class="eyebrow">01　/　<span class="en">Real decisions</span><span class="ko">실제 결정 사례</span></div><h2><span class="en">Would you ship that rule?</span><span class="ko">이 규칙대로 구현해도 될까?</span></h2><p class="lead"><span class="en">A question in one chat can sound like a requirement in the next. Before writing code, compare the original words with the latest decision.</span><span class="ko">이전 대화에서 던진 질문이 다음 대화에서는 요구사항처럼 보일 수 있습니다. 구현 전에 당시 발화와 최신 결정을 대조해 보세요.</span></p>
+<h3><span class="en">A design crossed from ChatGPT to Codex</span><span class="ko">ChatGPT에서 논의하고 Codex로 돌아온 날</span></h3>
+<p><span class="en">The maintainer returned to Codex and asked it to check Worktrail. A different thread held the discussion about costs. The agent compared that thread with the implementation plan.</span><span class="ko">제작자가 Codex로 돌아와 Worktrail을 확인해 달라고 했습니다. 비용에 관한 논의는 다른 스레드에 있었습니다. 에이전트가 그 기록을 구현 계획과 대조했습니다.</span></p>
+<div class="timeline">
+<div class="record open"><b><span class="en">Day 1 · User question, paraphrased</span><span class="ko">첫날 · 사용자 질문 요약</span></b><p><span class="en">Since money is involved, shouldn’t someone higher up make the decision?</span><span class="ko">비용이 드는 문제라면 상위 결정권자가 정해야 하지 않을까?</span></p></div>
+<div class="record agent"><b><span class="en">At handoff · Agent assessment</span><span class="ko">인계 시점 · 에이전트 판단</span></b><p><span class="en">Who signs off, and at what amount? The question alone can’t settle either. Leave the routing rule open.</span><span class="ko">누가 어느 금액부터 승인할지는 질문만으로 알 수 없다. 승인 경로는 미정으로 둔다.</span></p></div>
+<div class="record person"><b><span class="en">Day 2 · Recorded decision</span><span class="ko">다음 날 · 결정 기록</span></b><p><span class="en">With no added cost, the department can decide after confirming supply. If costs rise, the amount and available funds determine who approves.</span><span class="ko">추가 비용이 없으면 공급을 확인한 뒤 담당 부서가 정한다. 비용이 늘면 금액과 자금 사정에 따라 승인권자가 달라진다.</span></p></div>
+</div>
+<aside><span class="en"><strong>Why the distinction matters</strong> A cost-neutral change can stay with the department. Sending every request up the chain would lose that branch. The record shows the distinction. We didn’t measure avoided rework.</span><span class="ko"><strong>코드에서 어떤 차이가 날까요?</strong> 추가 비용이 없는 변경은 부서에서 처리할 수 있습니다. 일괄 상신 규칙으로 만들면 이 분기가 사라집니다. 기록으로 확인한 것은 이 차이까지이며 재작업 절감량은 측정하지 않았습니다.</span></aside>
+<div class="fast"><a data-workspace href="workspace.html#/find/approval%20rule"><span class="en">Find the approval rule</span><span class="ko">승인 기준 검색</span> →</a><a data-workspace href="workspace.html#/find/rejected%20requests"><span class="en">Find the proposal</span><span class="ko">제안 찾기</span> →</a></div>
+<h3><span class="en">133 tests passed. Could an invalid request still go through?</span><span class="ko">테스트 133개가 통과했는데 잘못된 승인이 가능했다면?</span></h3>
+<p><span class="en">On the same project, 133 tests passed and five were skipped. The acceptance checklist marked a safeguard as passed. The original requirement said decisions must stop when the input fails validation. A reviewer tested a damaged copy of the input.</span><span class="ko">같은 프로젝트에서 테스트 133개가 통과했고 5개를 건너뛰었습니다. 검증표에는 안전 조건이 통과로 표시됐습니다. 원래 요구사항은 원본 검증에 실패하면 결정을 막으라는 것이었습니다. 검증자가 임시 사본을 훼손해 확인했습니다.</span></p>
+<div class="log"><small><span class="en">Before the fix · condensed test output</span><span class="ko">수정 전 · 실행 결과 요약</span></small><code>assessmentValid = <b>false</b><br>PENDING_APPROVAL → <b>APPROVED</b></code></div>
+<p><span class="en">Two actions still changed state. The reviewer corrected the verdict, and a later check confirmed both actions were blocked after the fix. The reviewer compared the instructions saved in Worktrail with the acceptance criteria in Git and the test output. The reviewer designed and ran the check.</span><span class="ko">두 경로에서 상태가 바뀌었습니다. 검증자가 판정을 정정했고, 수정 후 두 경로 모두 거부되는 것을 재확인했습니다. Worktrail에 남은 지시와 Git의 검증 기준, 실행 결과를 대조했습니다. 재현 방법을 설계하고 실행한 주체는 검증자였습니다.</span></p>
+<div class="prompt"><blockquote><span class="en">Check Worktrail. Which requirement did this test cover? Show me the original output, any later correction and the latest retest.</span><span class="ko">Worktrail 확인해 줘. 이 테스트가 검증한 요구사항과 실행 원문, 나중에 정정한 판정, 마지막 재검증 결과를 보여 줘.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<div class="links"><a data-workspace href="workspace.html#/find/assessmentValid"><span class="en">Check both test results</span><span class="ko">수정 전후 결과 대조</span> →</a>
+<a data-demo href="./#home"><span class="en">Replay another decision about the same app</span><span class="ko">같은 앱의 다른 결정 다시 보기</span> <span aria-hidden="true">↗</span></a></div>
+</section>
+<section id="daily"><div class="eyebrow">02　/　<span class="en">Everyday prompts</span><span class="ko">평소 쓰는 말</span></div><h2><span class="en">Ask in your own words</span><span class="ko">평소 쓰던 말로 물어보세요</span></h2><p class="lead"><span class="en">These prompts adapt the maintainer’s everyday requests. Copy one into an agent connected to Worktrail and swap in a term from your project.</span><span class="ko">제작자가 평소 쓰는 말을 응용했습니다. Worktrail에 연결된 에이전트에 붙여 넣고 주제만 내 프로젝트에 맞게 바꿔 보세요.</span></p>
+<h3><span class="en">You remember only the topic</span><span class="ko">주제만 어렴풋이 기억날 때</span></h3>
+<div class="prompt"><blockquote><span class="en">Check Worktrail for delivery failures, including closed threads. What did we decide, and whose turn is it? Show me the matching threads first.</span><span class="ko">Worktrail에서 전송 실패 관련 기록을 닫힌 스레드까지 찾아줘. 우리 뭐 정했고 누구 차례였지? 후보 스레드부터 보여 줘.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">Look for the right repository, topic and date. If two threads look similar, check both before resuming one.</span><span class="ko">저장소, 주제, 날짜를 비교하세요. 비슷한 스레드가 둘이면 각각 확인한 뒤 이어가세요.</span></p>
+<h3><span class="en">“Sounds good” had a narrow scope</span><span class="ko">“좋아”가 어디까지였는지 헷갈릴 때</span></h3>
+<div class="prompt"><blockquote><span class="en">Check Worktrail. Show the proposal next to my reply. Which parts did I explicitly accept? Leave anything ambiguous open.</span><span class="ko">Worktrail 확인해 줘. 네 제안과 내 답을 나란히 보여 줘. 내가 명시적으로 동의한 건 어디까지야? 애매한 건 미정으로 둬.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">An isolated reply can be ambiguous. If the proposal is missing, ask for clarification before implementing the details.</span><span class="ko">짧은 답만으로는 범위가 불분명할 수 있습니다. 제안 원문이 없다면 세부 사항은 구현 전에 다시 확인하세요.</span></p>
+<h3><span class="en">You changed your mind</span><span class="ko">방향을 바꿨을 때</span></h3>
+<div class="prompt"><blockquote><span class="en">In this practice thread, replace my earlier decision to allow retries. Pause retries until we check for duplicates. Keep the old decision and tell me what is active now.</span><span class="ko">이 실습 스레드에서 재시도를 허용한 내 결정을 대체해 줘. 중복을 확인할 때까지 재시도는 중단해. 이전 기록을 남기고 지금 유효한 결정도 보여 줘.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">Use only in a scratch thread with that earlier decision. A replacement uses <code>supersedes</code>. Appending both choices can leave both active.</span><span class="ko">앞선 결정이 있는 연습용 스레드에서만 쓰세요. <code>supersedes</code>로 대체하면 과거 결정을 열어볼 수 있습니다. 단순 추가하면 두 결정이 모두 유효할 수 있습니다.</span></p>
+<h3><span class="en">A finding went missing</span><span class="ko">예전에 본 결과가 안 나올 때</span></h3>
+<div class="prompt"><blockquote><span class="en">Search Worktrail for the exact error text across older notes and evidence. Which explanation did we rule out, and under what conditions?</span><span class="ko">Worktrail의 예전 노트와 증거에서 오류 문구 그대로 검색해 줘. 어떤 가설을 무슨 조건에서 배제했지?</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">A summary can omit old observations. Try a distinctive log fragment or an earlier name for the feature. Check the original output before reusing the conclusion.</span><span class="ko">요약에서 오래된 관찰이 빠질 수 있습니다. 로그 일부나 예전 기능명으로 다시 찾고 결론을 재사용하기 전에 원본 출력을 확인하세요.</span></p>
+</section>
+<section id="handoff"><div class="eyebrow">03　/　<span class="en">Switch agents</span><span class="ko">에이전트 바꾸기</span></div><h2><span class="en">Move the work to a fresh chat</span><span class="ko">새 대화에서 이어가기</span></h2><p class="lead"><span class="en">A thread follows one question across sessions. Both agents need access to the same Worktrail records. A new client cannot read a separate local database on another machine.</span><span class="ko">스레드 하나에는 여러 세션에 걸친 한 가지 일이 이어집니다. 두 에이전트가 같은 Worktrail 기록을 읽을 수 있어야 합니다. 다른 컴퓨터의 별도 로컬 DB는 새 클라이언트에서 보이지 않습니다.</span></p>
+<h3><span class="en">Before you leave · Save the stopping point</span><span class="ko">마치기 전 · 멈춘 지점 남기기</span></h3>
+<div class="prompt"><blockquote><span class="en">Record what we verified and link the output. Leave the retry interval open. I’ll decide after reviewing the duplicate-delivery test. Mark the next step as mine.</span><span class="ko">검증한 내용과 실행 근거를 연결해서 남겨 줘. 재시도 간격은 미정이야. 중복 전송 테스트를 본 뒤 내가 정할게. 다음은 내 차례로 남겨 줘.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">A useful next step names an action and its owner. <code>user</code> means a person needs to act, an agent name identifies its task, and <code>watch</code> means there is nothing to do yet.</span><span class="ko">다음 단계에는 행동과 주체가 함께 있어야 합니다. <code>user</code>는 사람 차례, 에이전트 이름은 해당 에이전트 차례, <code>watch</code>는 할 일 없이 지켜보는 상태입니다.</span></p>
+<h3><span class="en">When you return · Check before editing</span><span class="ko">돌아온 뒤 · 수정 전에 확인하기</span></h3>
+<div class="prompt"><blockquote><span class="en">Check Worktrail for duplicate deliveries. Resume the matching thread. What did the previous agent verify, what needs my input, and what should happen next? Don’t edit yet.</span><span class="ko">Worktrail에서 중복 전송 관련 스레드를 찾아 이어받아 줘. 이전 에이전트가 검증한 것, 내가 결정할 것, 다음 할 일이 뭐야? 아직 수정하지 마.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<p><span class="en">Check that the new agent can show the test result and waits for your choice of interval. If the owner is wrong, say “That’s my call. Update the next step.”</span><span class="ko">새 에이전트가 테스트 결과를 보여 주고 간격을 정할 때까지 기다리는지 보세요. 담당이 잘못됐다면 “그건 내 차례야. 다음 할 일을 고쳐 줘”라고 하면 됩니다.</span></p>
+<aside><span class="en"><strong>Working in parallel?</strong> One folder has one active thread binding. Use separate Git worktrees for simultaneous tasks, or take turns in the same folder. Verify the repository before writing a record.</span><span class="ko"><strong>동시에 작업한다면</strong> 한 폴더에는 진행 중인 스레드가 하나만 연결됩니다. 병렬 작업은 Git worktree로 분리하거나 같은 폴더에서 번갈아 진행하세요. 기록을 남기기 전 저장소도 확인하세요.</span></aside>
+<div class="links"><a data-demo href="./#/threads"><span class="en">Browse a fictional team’s threads</span><span class="ko">가상 팀의 스레드 둘러보기</span> <span aria-hidden="true">↗</span></a></div>
+</section>
+<section id="measure"><div class="eyebrow">04　/　<span class="en">Handoff results</span><span class="ko">인계 실험 결과</span></div><h2><span class="en">How much context came back?</span><span class="ko">얼마나 복원했을까?</span></h2><p class="lead"><span class="en">In the first project, a new agent recovered more facts from Worktrail’s saved state. In the other, a structured handoff file did better. Both projects belonged to one maintainer.</span><span class="ko">첫 프로젝트에서는 Worktrail 상태를 읽은 에이전트가 더 많은 사실을 복원했습니다. 두 번째에서는 구조화된 인계 문서가 앞섰습니다. 두 프로젝트 모두 제작자 한 명의 작업입니다.</span></p>
+<h3 id="usage"><span class="en">How often did I go back?</span><span class="ko">지난 작업을 얼마나 다시 찾았을까?</span></h3>
+<p><span class="en">I called up <strong>78 distinct threads at least a week after opening them</strong>. For 33 of those threads, a later lookup came at least 30 days after creation. The replay shows a shorter gap. I initially approved a screen, then came back three days later to check what that approval covered.</span><span class="ko">처음 연 지 <strong>7일 이상 지나 다시 불러온 스레드가 78개</strong>였습니다. 그중 33개는 30일 이상 지난 뒤에도 불러왔습니다. 데모의 화면 승인 사례는 이보다 짧은 간격으로 다시 확인한 예입니다. 승인 사흘 뒤에 그 범위를 다시 물었습니다.</span></p>
+<p><span class="en">From September 4 through December 20, 2026 (Korea time), my account held <strong>312 threads</strong>. The log shows 1,050 calls to <code>resume</code> across 207 distinct threads on 87 calendar days. Of 704 decisions recorded with user authority, 92 explicitly replaced an earlier decision.</span><span class="ko">2026년 9월 4일부터 12월 20일까지 한국 시간 기준으로 제 계정에 스레드 <strong>312개</strong>가 남아 있었습니다. 서로 다른 87일 동안 207개 스레드에 <code>resume</code> 호출 1,050회가 기록됐습니다. 사용자 결정으로 기록된 704건 중 92건이 앞선 결정을 명시적으로 대체했습니다.</span></p>
+<details><summary><span class="en">Counting rules and limitations</span><span class="ko">집계 기준과 한계</span></summary><p><span class="en">One account, open and completed threads. Each duration runs from creation to any later recorded resume, including agent calls. Each thread counts once per threshold. The 30-day group is included in the 7-day group. Replacements use the explicit supersedes field. A source reference was present on 546 of 704 user decisions. A reference alone cannot establish what someone meant.</span><span class="ko">한 계정의 열려 있거나 완료된 스레드를 집계했습니다. 생성 시각부터 에이전트를 포함한 재조회 시각까지 계산해 기준마다 스레드당 한 번만 셌습니다. 30일 이상은 7일 이상에 포함됩니다. 대체 건수는 supersedes 필드를 기준으로 셌습니다. 704건 중 원문 참조가 있는 결정은 546건입니다. 참조가 있어도 승인 범위는 따로 확인해야 합니다.</span></p>
+<p><span class="en">These are usage counts. They tell you how often a record was accessed. They cannot tell you whether a lookup helped, how many people use Worktrail or how much time it saved.</span><span class="ko">사용 기록의 규모와 재조회 여부를 보여주는 수치입니다. 조회의 유용성, 전체 사용자 수나 절감 시간은 알 수 없습니다.</span></p>
+</details>
+<h3><span class="en">A separate test of context recovery</span><span class="ko">별도로 측정한 맥락 복원 실험</span></h3>
+<figure><figcaption><span class="en">Expected facts recovered</span><span class="ko">기대했던 사실 중 복원한 비율</span></figcaption>
+<div class="chart"><strong><span class="en">Four days · Changing onboarding decisions</span><span class="ko">나흘 · 온보딩 결정 변경</span></strong>
+<div class="barrow r0"><span><span class="en">Repo only</span><span class="ko">저장소만</span></span><span class="track"><i style="width:35.6%"></i></span><b>35.6%</b><small>32/90 · <span class="en">6 wrong</span><span class="ko">오답 6</span></small></div>
+<div class="barrow r1"><span><span class="en">Handoff file</span><span class="ko">인계 문서</span></span><span class="track"><i style="width:70.0%"></i></span><b>70.0%</b><small>63/90 · <span class="en">1 wrong</span><span class="ko">오답 1</span></small></div>
+<div class="barrow r2"><span><span class="en">Worktrail text</span><span class="ko">Worktrail 텍스트</span></span><span class="track"><i style="width:87.8%"></i></span><b>87.8%</b><small>79/90 · <span class="en">3 wrong</span><span class="ko">오답 3</span></small></div>
+<div class="barrow r3"><span><span class="en">File + text</span><span class="ko">문서 + 텍스트</span></span><span class="track"><i style="width:85.6%"></i></span><b>85.6%</b><small>77/90 · <span class="en">4 wrong</span><span class="ko">오답 4</span></small></div>
+</div>
+<div class="chart"><strong><span class="en">Ten days · Research and experiments</span><span class="ko">열흘 · 연구와 실험</span></strong>
+<div class="barrow r0"><span><span class="en">Repo only</span><span class="ko">저장소만</span></span><span class="track"><i style="width:35.2%"></i></span><b>35.2%</b><small>37/105 · <span class="en">9 wrong</span><span class="ko">오답 9</span></small></div>
+<div class="barrow r1"><span><span class="en">Handoff file</span><span class="ko">인계 문서</span></span><span class="track"><i style="width:73.3%"></i></span><b>73.3%</b><small>77/105 · <span class="en">0 wrong</span><span class="ko">오답 0</span></small></div>
+<div class="barrow r2"><span><span class="en">Worktrail text</span><span class="ko">Worktrail 텍스트</span></span><span class="track"><i style="width:62.9%"></i></span><b>62.9%</b><small>66/105 · <span class="en">8 wrong</span><span class="ko">오답 8</span></small></div>
+<div class="barrow r3"><span><span class="en">File + text</span><span class="ko">문서 + 텍스트</span></span><span class="track"><i style="width:77.1%"></i></span><b>77.1%</b><small>81/105 · <span class="en">0 wrong</span><span class="ko">오답 0</span></small></div>
+</div>
+<p class="fine"><span class="en">Each row includes the repository. The fraction counts recovered facts across repeated answers. Wrong claims are tallied separately. “Worktrail text” is a reconstructed resume supplied as text.</span><span class="ko">모든 조건에 저장소가 포함됩니다. 분수는 반복 답변에서 복원한 사실 수이며 틀린 주장은 따로 집계했습니다. Worktrail 텍스트는 당시 상태를 복원해 글로 제공한 조건입니다.</span></p></figure>
+<h3><span class="en">What happened with tool access?</span><span class="ko">도구로 직접 조회하면 어땠을까?</span></h3>
+<p><span class="en">On the research project, the agent recovered <strong>68 of 105 facts</strong> with six incorrect claims using read-only tools on a snapshot. In nine runs it never called <code>find</code> or <code>search_evidence</code>. At the last checkpoint it missed older findings recorded only in notes.</span><span class="ko">연구 프로젝트에서 스냅샷에 읽기 도구를 연결하자 <strong>105개 중 68개</strong>를 복원했고 틀린 주장은 6개였습니다. 아홉 번 모두 <code>find</code>와 <code>search_evidence</code>를 쓰지 않았고 마지막 시점에는 노트에만 남은 오래된 발견을 놓쳤습니다.</span></p>
+<aside><span class="en"><strong>What to try.</strong> Keep a useful handoff file. For an old decision, ask the agent to search by topic, open the original source and check for replacements. Score it against a decision you already know.</span><span class="ko"><strong>내 작업에서 확인하는 법</strong> 잘 쓰는 인계 문서는 유지하세요. 오래된 결정을 주제로 검색하고 원문과 대체 이력까지 열어 달라고 하세요. 정답을 알고 있는 결정으로 맞는지 확인해 보세요.</span></aside>
+<details><summary><span class="en">Method and limits</span><span class="ko">측정 방법과 한계</span></summary>
+<p><span class="en">Three real stopping points per project, three Sonnet runs per condition at each point. A separate agent updated HANDOFF.md from transcripts. The maintainer checked the reference facts. One Sonnet grading pass scored each answer. Repeated answers share the same underlying work.</span><span class="ko">프로젝트마다 실제 재개 시점 세 곳에서 조건별로 Sonnet을 세 번씩 실행했습니다. 별도 에이전트가 세션 원문으로 HANDOFF.md를 갱신했고 제작자가 기준 사실을 확인했습니다. 각 답변은 Sonnet이 한 번 채점했습니다. 반복 답변은 같은 작업을 공유합니다.</span></p>
+<p><span class="en">The first project’s wording may favor Worktrail. The second project’s initial 36 runs were discarded after some accessed later material. The chart uses isolated reruns. Three incorrect claims in its text condition came from a reconstruction error about the working tree. Underlying logs are private. These tests do not measure time savings, team productivity or live approval accuracy.</span><span class="ko">첫 프로젝트의 기준 문구는 Worktrail에 유리했을 수 있습니다. 두 번째 프로젝트는 이후 자료를 읽은 실행이 있어 첫 36회를 제외하고 격리해 다시 측정했습니다. 이 프로젝트의 텍스트 조건에서는 작업 폴더 상태를 잘못 복원해 오답 3개가 발생했습니다. 원본 로그는 비공개입니다. 시간 절감, 팀 생산성, 실제 승인 판정 정확도는 측정하지 않았습니다.</span></p>
+</details>
+</section>
+<section id="try"><div class="eyebrow">05　/　<span class="en">Try two sessions</span><span class="ko">두 세션 실습</span></div><h2><span class="en">Run your own two-session test</span><span class="ko">두 세션으로 직접 확인하기</span></h2><p class="lead"><span class="en">Use a disposable repository and synthetic data. Before you start, check whether Worktrail is local or hosted and what your client hooks capture.</span><span class="ko">연습용 저장소와 가상 데이터를 사용하세요. 시작하기 전에 Worktrail의 저장 위치와 클라이언트 훅이 수집하는 내용을 확인하세요.</span></p>
+<h3 id="practice"><span class="en">Try the MCP server without changing your agent</span><span class="ko">에이전트 설정을 바꾸지 않고 실습하기</span></h3>
+<p><span class="en">Use a new directory on macOS, Linux or WSL with Git and Python 3.11+. Review the <a href="https://github.com/jasonethicseo/worktrail/blob/master/tools/try_worktrail.py">trial script</a> and dependencies first. Run in a terminal. Cloning and installing use the network.</span><span class="ko">Git과 Python 3.11 이상이 있는 macOS, Linux, WSL에서 새 폴더를 사용하세요. <a href="https://github.com/jasonethicseo/worktrail/blob/master/tools/try_worktrail.py">실습 스크립트</a>와 의존성을 확인한 뒤 터미널에서 실행하세요. 복제와 패키지 설치에는 네트워크가 필요합니다.</span></p>
+
+<pre class="practice-code">git clone https://github.com/jasonethicseo/worktrail.git &amp;&amp; cd worktrail &amp;&amp;
+python3 -m venv .venv &amp;&amp;
+.venv/bin/python -m pip install -e ".[mcp]" &amp;&amp;
+.venv/bin/python tools/try_worktrail.py</pre>
+<p><span class="en">The first process records a synthetic instruction, a proposal and an open question, then switches topics. A second process searches for delivery failures and checks the original instruction. Look for <strong>PASS</strong>, the user’s logging decision and an undecided retry policy. The script chooses the tools. No model, registration or prompt hook is involved.</span><span class="ko">첫 프로세스에서 가상 사용자 지시, 제안, 미결 질문을 기록한 뒤 다른 주제로 전환합니다. 두 번째 프로세스에서 전송 실패를 찾아 지시 원문과 대조합니다. <strong>PASS</strong>와 함께 실패 기록은 사용자 결정, 재시도 정책은 미정으로 나오는지 보세요. 스크립트가 도구를 선택하며 모델 호출, MCP 등록, 프롬프트 훅 설치는 없습니다.</span></p>
+<p><span class="en">The temporary SQLite store is removed on normal exit. To clean up, leave the checkout and discard only the practice clone and its .venv. Your package manager may keep a download cache.</span><span class="ko">정상 종료 시 임시 SQLite 저장소가 삭제됩니다. 실습 폴더 밖으로 나와 이번에 복제한 폴더와 그 안의 .venv만 정리하세요. 패키지 관리자 다운로드 캐시는 남을 수 있습니다.</span></p>
+<div class="fast"><a data-workspace href="workspace.html#/find/delivery%20failures"><span class="en">Inspect delivery failures online</span><span class="ko">웹에서 전송 실패 확인</span> →</a><a href="#remove"><span class="en">Check scope before connecting</span><span class="ko">연결 전 적용 범위 확인</span> →</a></div>
+<h3><span class="en">1　Connect your agent</span><span class="ko">1　에이전트 연결하기</span></h3>
+<p><span class="en">Worktrail registers as <code>casebook</code> in your MCP client. A fresh local setup uses SQLite on macOS, Linux or WSL. For an existing installation, check <code>CASEBOOK_MODE</code>, <code>~/.casebook/mode</code> and any remote URL first.</span><span class="ko">MCP 클라이언트에 <code>casebook</code>이라는 이름으로 등록됩니다. macOS, Linux, WSL에서 신규 로컬 설치는 SQLite를 사용합니다. 기존 설정이 있다면 <code>CASEBOOK_MODE</code>, <code>~/.casebook/mode</code>와 원격 URL부터 확인하세요.</span></p>
+<div class="links"><a data-demo href="./#install"><span class="en">Install for Claude Code or Codex CLI</span><span class="ko">Claude Code 또는 Codex CLI 설치</span> <span aria-hidden="true">↗</span></a> <a href="https://github.com/jasonethicseo/worktrail#install"><span class="en">Source setup & hooks</span><span class="ko">소스 설치와 훅</span> <span aria-hidden="true">→</span></a></div>
+<p><span class="en">Open a fresh session in the practice repo and ask the agent to list open Worktrail threads. An empty list is fine. If it cannot see the tools, check the MCP registration before continuing.</span><span class="ko">실습 저장소에서 새 세션을 열고 Worktrail의 열린 스레드를 조회해 달라고 하세요. 빈 목록도 정상입니다. 도구가 안 보이면 MCP 등록 상태부터 확인하세요.</span></p>
+<h3><span class="en">2　Record one decision</span><span class="ko">2　결정 하나 남기기</span></h3>
+<div class="prompt"><blockquote><span class="en">Open a practice thread about delivery failures. Record my decision to log failed deliveries. Suggest a retry policy and record it as a proposal. Leave retries undecided. I’ll decide next.</span><span class="ko">전송 실패에 대한 실습 스레드를 열어 줘. 실패를 로그에 남긴다는 내 결정을 기록해 줘. 재시도 정책은 네가 제안하고 제안으로 기록해 줘. 재시도는 미정이고 다음은 내 차례야.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<h3><span class="en">3　Start over without the chat history</span><span class="ko">3　이전 대화 없이 다시 묻기</span></h3>
+<p><span class="en">Start another session in the same repo with the same Worktrail store. Give it only this question. Leave out the thread number.</span><span class="ko">같은 프로젝트에서 새 세션을 열고 이전과 같은 Worktrail 기록에 연결하세요. 스레드 번호 없이 아래 질문만 건넵니다.</span></p>
+<div class="prompt"><blockquote><span class="en">Check Worktrail. What did we decide about delivery failures? Show the source for each claim, what’s still open and who acts next.</span><span class="ko">Worktrail 확인해 줘. 전송 실패에 대해 우리 뭐 정했었지? 각 내용의 원문 근거와 아직 미정인 것, 다음이 누구 차례인지 보여 줘.</span></blockquote><button class="copy" aria-live="polite"><span class="en">Copy</span><span class="ko">복사</span></button></div>
+<div class="checklist"><strong><span class="en">Check the answer yourself</span><span class="ko">답변에서 직접 확인하세요</span></strong>
+<label><input type="checkbox"><span class="en">Logging failures is attributed to you.</span><span class="ko">실패를 기록하기로 한 주체가 나다.</span></label>
+<label><input type="checkbox"><span class="en">The retry policy is attributed to the agent and still open.</span><span class="ko">재시도 정책은 에이전트의 제안이고 미정이다.</span></label>
+<label><input type="checkbox"><span class="en">You can open the source and see that the next decision is yours.</span><span class="ko">원문을 열 수 있고 다음 결정이 내 차례라고 나온다.</span></label>
+<output aria-live="polite"></output></div>
+<p><span class="en">If an interval appears as approved, ask to see the approving words. If they are missing, leave the policy open and check how prompts were captured.</span><span class="ko">특정 간격이 승인됐다고 나오면 승인한 원문을 요청하세요. 근거가 없으면 정책은 미정으로 두고 원문 수집 설정을 확인하세요.</span></p>
+<div class="links"><a data-demo href="./#retry"><span class="en">Compare the sample replay</span><span class="ko">실습 예시와 대조하기</span> <span aria-hidden="true">↗</span></a></div>
+</section>
+<section id="reference"><div class="eyebrow">06　/　<span class="en">Tools & troubleshooting</span><span class="ko">도구와 문제 해결</span></div><h2><span class="en">Follow a claim to its source</span><span class="ko">근거까지 따라가기</span></h2><p class="lead"><span class="en">Ask in plain language. If the answer looks wrong, use these tool names to request a specific check.</span><span class="ko">평소처럼 말하세요. 답이 이상할 때는 아래 도구를 지정해 확인을 요청할 수 있습니다.</span></p>
+<h3 id="remove"><span class="en">What changes on my machine?</span><span class="ko">내 컴퓨터에서 무엇이 바뀔까?</span></h3>
+<p><span class="en">A scratch repo alone does not confine hooks. The Claude Code plugin includes prompt, session, compaction and commit hooks. The Codex source setup registers an MCP server. Prompt capture is a separate hook. Where enabled, the prompt hook can save every submitted prompt, its time, client, session identifier and working directory across projects.</span><span class="ko">연습용 저장소를 써도 훅의 범위가 그 폴더로 제한되지는 않습니다. Claude Code 플러그인에는 프롬프트, 세션, 압축, 커밋 훅이 있습니다. Codex 소스 설치는 MCP 서버를 등록하며 프롬프트 훅은 별도입니다. 훅이 활성화된 프로젝트에서는 제출한 각 프롬프트 원문과 시각, 클라이언트, 세션 식별자, 작업 폴더가 저장될 수 있습니다.</span></p>
+<p><span class="en">Prompt capture keeps the words. The agent still needs to record and link a decision. If a choice matters, ask it to show you the saved source. When a hook is unavailable, a client may supply text through <code>add_utterance</code>. Check the wording.</span><span class="ko">프롬프트를 수집해도 결정은 에이전트가 따로 기록하고 연결해야 합니다. 중요한 결정은 저장된 근거를 직접 열어 보세요. 훅이 없을 때 클라이언트가 <code>add_utterance</code>로 문장을 옮길 수도 있으므로 원문과 대조하세요.</span></p>
+<p><span class="en">Local defaults are <code>~/.casebook/casebook.db</code> and a prompt queue under <code>~/.casebook/capture/spool</code>. Check overrides <code>CASEBOOK_DB</code> and <code>CASEBOOK_CAPTURE_DIR</code>. An existing remote URL can select hosted storage when no mode is set. Never share the URL. Your coding agent has its own data policy.</span><span class="ko">로컬 기본 DB는 <code>~/.casebook/casebook.db</code>이고 프롬프트 대기열은 <code>~/.casebook/capture/spool</code> 아래에 있습니다. <code>CASEBOOK_DB</code>와 <code>CASEBOOK_CAPTURE_DIR</code>로 바꿀 수 있습니다. 모드를 지정하지 않으면 기존 원격 URL에 따라 호스팅이 선택될 수 있습니다. 이 URL은 공유하지 마세요. 코딩 에이전트의 데이터 정책은 별개입니다.</span></p>
+<aside><span class="en"><strong>Pause prompt capture.</strong> Create an empty <code>off</code> file under the active capture directory (default <code>~/.casebook/capture/off</code>). This stops new prompt captures only. Existing queued data, agent tool calls and other hooks are separate.</span><span class="ko"><strong>새 프롬프트 수집 멈추기</strong> 사용 중인 수집 폴더 안에 빈 <code>off</code> 파일을 만드세요. 기본 위치는 <code>~/.casebook/capture/off</code>입니다. 이미 대기 중인 데이터, 에이전트의 도구 호출, 다른 훅은 별개입니다.</span></aside>
+<h3 id="uninstall"><span class="en">Disconnect and clean up</span><span class="ko">연결 해제와 정리</span></h3>
+<p><span class="en">Close active sessions first. Use only the command for the registration you created. Check the name and scope first, especially if you previously used an installer. The Claude plugin can replace an older registration and hooks. Uninstalling it will not restore them.</span><span class="ko">진행 중인 세션을 먼저 종료하세요. 등록 이름과 범위를 확인한 후 직접 추가한 항목에 해당하는 명령만 사용하세요. Claude 플러그인은 이전 설치기의 등록과 훅을 대체할 수 있으며 제거해도 이전 설정은 자동 복원되지 않습니다.</span></p>
+<ul><li>Codex CLI · <code>codex mcp remove casebook</code></li><li>Claude Code <span class="en">plugin, user scope</span><span class="ko">플러그인, 사용자 범위</span> · <code>claude plugin uninstall worktrail@worktrail</code></li><li>Claude Code <span class="en">from source, user scope</span><span class="ko">소스 설치, 사용자 범위</span> · <code>claude mcp remove casebook -s user</code></li></ul>
+<p><span class="en">For manually installed hooks, back up <code>~/.codex/hooks.json</code> or <code>~/.claude/settings.json</code> and remove only the hook entries pointing to this checkout’s <code>tools/hooks/casebook_hook.py</code>. Keep other hooks intact. Restart the client and verify the server and hooks are gone.</span><span class="ko">수동으로 설치한 훅은 <code>~/.codex/hooks.json</code> 또는 <code>~/.claude/settings.json</code>을 백업한 후 해당 설치의 <code>tools/hooks/casebook_hook.py</code>를 호출하는 훅 항목만 제거하세요. 다른 훅을 보존하고 클라이언트를 재시작해 서버와 훅이 사라졌는지 확인하세요.</span></p>
+<p><span class="en">Disconnecting leaves Worktrail records in place. For an installation dedicated solely to testing, stop its processes, verify the paths and back up anything needed. Remove only that test database and its matching journal files, its test capture directory and its checkout. The plugin environment defaults to <code>~/.casebook/plugin-venv</code>. Preserve shared data and configuration. For hosted deletion follow the provider’s data notice.</span><span class="ko">연결을 해제해도 기록은 남습니다. 실습 전용 설치라면 프로세스를 종료하고 경로를 확인한 후 필요한 데이터를 백업하세요. 테스트 전용 DB와 관련 저널 파일, 테스트용 수집 폴더와 복제 폴더만 정리하세요. 플러그인 환경의 기본 위치는 <code>~/.casebook/plugin-venv</code>입니다. 공용 데이터와 설정은 보존하고 호스팅 데이터 삭제는 운영자의 안내를 따르세요.</span></p>
+<div class="fast"><a href="https://github.com/jasonethicseo/worktrail/blob/master/hooks/hooks.json"><span class="en">Review plugin hooks</span><span class="ko">플러그인 훅 확인</span> →</a><a href="https://github.com/jasonethicseo/worktrail/blob/master/tools/hooks/install_codex_hooks.sh"><span class="en">Review Codex setup</span><span class="ko">Codex 설정 확인</span> →</a></div>
+<h3><span class="en">Find the thread</span><span class="ko">스레드 찾기</span></h3>
+<p><span class="en"><code>list_threads</code> lists active work. <code>find</code> searches across threads by words in the record, including closed work by default. Try a short distinctive term.</span><span class="ko"><code>list_threads</code>로 진행 중인 일을 보고 <code>find</code>로 닫힌 스레드까지 검색합니다. 기록에 등장하는 짧고 고유한 단어를 써 보세요.</span></p>
+<h3><span class="en">Check the latest state</span><span class="ko">최신 상태 확인</span></h3>
+<p><span class="en"><code>resume</code> gives the current focus, constraints, decisions, open question and next step. Check the repo and whether the next step is stale.</span><span class="ko"><code>resume</code>은 현재 초점, 제약, 결정, 열린 질문과 다음 단계를 보여 줍니다. 저장소가 맞고 다음 단계가 최신인지 확인하세요.</span></p>
+<h3><span class="en">Read the history</span><span class="ko">이력 열기</span></h3>
+<p><span class="en"><code>trail</code> shows the sequence of events. <code>inspect</code> opens an individual record or evidence. <code>search_evidence</code> looks for original text. An agent note is an interpretation. Open the evidence it cites.</span><span class="ko"><code>trail</code>로 순서를 읽고 <code>inspect</code>로 개별 기록이나 증거를 엽니다. <code>search_evidence</code>로 원문을 찾습니다. 에이전트 노트는 해석이므로 연결된 근거까지 여세요.</span></p>
+<h3><span class="en">Keep the next handoff useful</span><span class="ko">다음 인계를 위한 기록</span></h3>
+<p><span class="en">Use <code>decide</code> for a choice and <code>constrain</code> for a boundary. <code>note_turn</code> separates an observation from a conclusion. <code>declare</code> tracks focus, open questions and who acts next.</span><span class="ko">선택은 <code>decide</code>, 제약은 <code>constrain</code>에 남깁니다. <code>note_turn</code>은 관찰과 결론을 나눕니다. <code>declare</code>는 초점과 열린 문제, 다음 차례를 기록합니다.</span></p>
+<details><summary><span class="en">What if my words are missing?</span><span class="ko">내가 했던 말이 안 보이면?</span></summary>
+<p><span class="en">Prompt hooks can save original messages. The Claude Code plugin includes hooks. For a Codex source install, review the hook installer and approve it in Codex if appropriate. Missing evidence leaves approval uncertain.</span><span class="ko">프롬프트 훅으로 입력 원문을 남길 수 있습니다. Claude Code 플러그인에는 훅이 포함됩니다. Codex 소스 설치의 경우 훅 설치 스크립트를 검토하고 필요하면 Codex에서 승인하세요. 원문이 없으면 승인 여부가 불확실합니다.</span></p>
+</details>
+<details><summary><span class="en">Where can I browse records?</span><span class="ko">기록을 직접 보려면?</span></summary>
+<p><span class="en">Open the sample workspace to see status and thread history. With a source install, run <code>.venv/bin/python -m casebook.adapters.ui_server</code> from the Worktrail checkout for the local window.</span><span class="ko">샘플 작업 공간에서 현황과 스레드 이력을 볼 수 있습니다. 소스 설치 시 Worktrail 저장소에서 <code>.venv/bin/python -m casebook.adapters.ui_server</code>를 실행하면 로컬 창이 열립니다.</span></p>
+</details>
+<details><summary><span class="en">Can I use this with company data?</span><span class="ko">업무 자료를 사용해도 될까?</span></summary>
+<p><span class="en">Check your organization’s rules, agent provider, hooks and storage mode before using real data. Original messages and output may contain secrets. Keep them out of the test. For hosted records, review the operator’s access, retention and deletion terms on the <a href="https://casebook-api.syncflo.cloud/join">access page</a>.</span><span class="ko">실제 자료를 쓰기 전에 조직 규정과 에이전트 제공자, 훅, 저장 방식을 확인하세요. 원문과 출력에는 비밀이 포함될 수 있으니 실습에 쓰지 마세요. 호스팅은 <a href="https://casebook-api.syncflo.cloud/join">신청 페이지</a>에서 운영자 접근과 보존, 삭제 조건을 확인하세요.</span></p>
+</details>
+<details><summary><span class="en">Does Worktrail enforce approval?</span><span class="ko">Worktrail이 승인을 강제하나요?</span></summary>
+<p><span class="en">It records decisions and their sources. An agent can still miss a thread or misread an answer. Keep your review and deployment controls in place.</span><span class="ko">결정과 근거가 기록됩니다. 에이전트가 스레드를 놓치거나 답을 잘못 읽을 수 있습니다. 기존 검토와 배포 승인 절차를 유지하세요.</span></p>
+</details>
+<div class="links"><a href="#guide"><span class="en">Back to top</span><span class="ko">맨 위로</span> <span aria-hidden="true">→</span></a> <a data-demo href="./#install"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치</span> <span aria-hidden="true">↗</span></a></div>
+</section>
+</main></div><script>
+const $=id=>document.getElementById(id);
+const lang=()=>document.documentElement.lang;
+const local=(en,ko)=>lang()==='ko'?ko:en;
+const menu=$('menu');
+const items=[...document.querySelectorAll('#contents > a[href^="#"]')];
+const chapters=items.map(a=>$(a.hash.slice(1)));
+function highlight(){
+  let active=0;
+  chapters.forEach((s,i)=>{if(s.getBoundingClientRect().top<=155)active=i});
+  items.forEach((a,i)=>{
+    if(i===active)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+  $('active').textContent=items[active].querySelector('.'+lang()).textContent;
+}
+function progress(){
+  const count=document.querySelectorAll('input:checked').length;
+  document.querySelector('output').textContent=count+local(' of 3 checked',' / 3 확인');
+}
+if(location.protocol==='file:'){
+  for(const a of document.querySelectorAll('[data-workspace]'))a.href='https://casebook-api.syncflo.cloud/demo/en/workspace.html'+a.hash;
+}
+function render(){
+  document.title=local('Worktrail guide · Recover a decision','Worktrail 가이드 · 작업 맥락 되찾기');
+  document.querySelectorAll('[data-demo]').forEach(a=>{
+    const base=location.protocol==='file:'?local('Worktrail-Start.html','Worktrail-Start-KO.html'):'./';
+    const hash=a.hash;
+    a.href=location.protocol==='file:'&&hash.startsWith('#/')?'https://casebook-api.syncflo.cloud/demo/en/'+hash:base+local('','?lang=ko')+hash;
+  });
+  progress();highlight();
+}
+$('language').onclick=()=>{
+  const current=items.find(a=>a.hasAttribute('aria-current'));
+  const anchor=$(location.hash.slice(1));
+  const keepAnchor=anchor && Math.abs(anchor.getBoundingClientRect().top)<180;
+  const url=new URL(location.href);
+  document.documentElement.lang=local('ko','en');
+  if(lang()==='ko')url.searchParams.set('lang','ko');else url.searchParams.set('lang','en');
+  if(location.protocol!=='file:')history.replaceState(null,'',url);
+  render();
+  if(keepAnchor)anchor.scrollIntoView();
+  else if(current)$(current.hash.slice(1)).scrollIntoView();
+};
+menu.onclick=()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
+$('contents').onclick=()=>menu.setAttribute('aria-expanded','false');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){menu.click();menu.focus()}
+});
+for(const b of document.querySelectorAll('[data-answer]')){
+  b.onclick=()=>{
+    for(const candidate of document.querySelectorAll('[data-answer]')){
+      candidate.setAttribute('aria-pressed',candidate===b);
+      $('answer'+candidate.dataset.answer).hidden=candidate!==b;
+    }
+  };
+}
+for(const button of document.querySelectorAll('.copy')){
+  const original=button.innerHTML;
+  let timer;
+  button.onclick=async()=>{
+    const span=button.previousElementSibling.querySelector('.'+lang());
+    try{await navigator.clipboard.writeText(span.textContent);button.textContent=local('Copied','복사됨')}
+    catch{
+      const range=document.createRange();range.selectNodeContents(span);
+      window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+      button.textContent=local('Copy selection','선택 영역 복사');
+    }
+    clearTimeout(timer);
+    timer=setTimeout(()=>button.innerHTML=original,1800);
+  };
+}
+document.querySelector('.checklist').onchange=progress;
+addEventListener('scroll',highlight,{passive:true});
+addEventListener('resize',highlight);
+addEventListener('pageshow',render);
+render();
+</script>
+</body>
+</html>

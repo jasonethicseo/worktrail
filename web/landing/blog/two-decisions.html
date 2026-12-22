@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I forgot I’d already built it | Worktrail engineering</title>
+<meta name="description" content="A forum comment, two decisions and a question 62 days later. A two-process Python test shows why a search hit can give you half the story.">
+<link rel="canonical" href="https://casebook-api.syncflo.cloud/demo/en/blog/two-decisions.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I forgot I’d already built it">
+<meta property="og:url" content="https://casebook-api.syncflo.cloud/demo/en/blog/two-decisions.html">
+<meta property="og:description" content="One suggestion went into our handoffs and stayed out of our working notes. How I traced both decisions 62 days later.">
+<meta property="og:image" content="https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8f7ef">
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:22px}
+body{margin:0;color:#142f28;background:#f8f7ef;font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#05644e;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+.wrap{width:min(1080px,89%);margin:auto}
+nav,footer,.brand,.meta,.head,.sign{display:flex;align-items:center}
+nav,footer{gap:28px;border-bottom:1px solid #cbd4c8;min-height:80px}
+nav a,footer a{text-decoration:none;font-weight:580;font-size:15px}
+.brand{font-weight:710;font-size:23px;gap:10px;letter-spacing:-1px;margin-right:auto;color:#142f28}
+.brand svg{width:36px}
+header{padding:72px 0 49px}
+.label,.date,.step,.eyebrow{font:600 12px/1.55 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:#096749}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1,h2{letter-spacing:-.057em;line-height:1.07;font-weight:635;text-wrap:balance}
+h1{font-size:clamp(56px,7.3vw,98px);margin:21px 0 23px}
+h1 i{font:italic 1.03em/1 Georgia,serif;color:#00654b;letter-spacing:-.06em}
+.sub{font-size:clamp(20px,2.15vw,26px);letter-spacing:-.024em;line-height:1.45;max-width:780px;color:#415951;text-wrap:pretty}
+.meta{gap:12px;flex-wrap:wrap;font-size:15px;margin-top:28px;color:#4d655b}
+.meta b{color:#183f35}
+.meta span:before{content:"·";padding-right:12px}
+.layout{display:grid;grid-template-columns:minmax(0,732px) 1fr;gap:8%;align-items:start;border-top:1px solid #cbd4c8;padding:44px 0 80px}
+aside{position:sticky;top:42px;margin-top:7px;font-size:15px}
+aside a{display:block;margin-top:13px;text-decoration:none}aside a:hover{text-decoration:underline}
+aside hr{margin:25px 0;border:0;border-top:1px solid #cbd4c8}
+article p,article li{font:20px/1.67 Georgia,"Times New Roman",serif;color:#223e34;text-wrap:pretty}
+article p+p,figure+p,blockquote+p,details+p,pre+p{margin-top:20px}
+p strong,li strong{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.93em;letter-spacing:-.02em}
+h2{font-size:clamp(32px,3vw,41px);margin:50px 0 18px}
+blockquote{padding:5px 0 5px 24px;border-left:4px solid #92b236;margin:26px 0;font:italic 28px/1.45 Georgia,serif;letter-spacing:-.024em;color:#005e46}
+code{font: .82em/1.5 ui-monospace,Menlo,monospace;background:#e3ebdf;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+figure{margin:30px 0 24px;border-radius:18px;overflow:hidden;background:#0b3b30;color:#fffef4;padding:28px 32px 26px}
+.head,.sign{justify-content:space-between;gap:12px}
+figure .label,.date{color:#d4f28c}
+.head{border-bottom:1px solid #ffffff3d;padding-bottom:18px}
+.head b{font-size:22px;letter-spacing:-.03em}
+.observation{position:relative;padding:22px 0 3px 32px}
+.observation:before{position:absolute;top:25px;left:0;content:"";background:#d4f28c;width:10px;height:10px;border-radius:50%}
+.observation+.observation:after{position:absolute;bottom:calc(100% - 20px);top:calc(-100% + 39px);left:4px;content:"";border-left:1px dashed #bad9c884}
+.observation h3{font-size:21px;letter-spacing:-.027em;font-weight:580;line-height:1.4;margin-top:5px}
+.observation p,figcaption,.note,details p{font:15px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.observation p{color:#cee2d9;margin-top:4px}
+button,summary{font:600 15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+button{padding:11px 16px;border-radius:8px;background:#d4f28c;color:#0b3b30;border:none}
+button:hover{background:#eaffb4}
+:focus-visible{outline:3px solid #ef9b36;outline-offset:4px}
+figure button{margin:20px 0 0 32px}
+figcaption{margin-top:22px;padding-top:17px;border-top:1px solid #ffffff3d;color:#edf2e8}
+.note{color:#476158}
+pre{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9f4ee;padding:20px 23px;background:#143b32;border-radius:10px;margin:20px 0}
+pre code{padding:0;font:inherit;color:inherit;background:transparent}
+pre em{font-style:normal;color:#d4f28c}
+ol{padding-left:25px}li+li{margin-top:11px}
+details{min-width:0;max-width:100%;border:1px solid #c4d1c3;background:#fffdf7;border-radius:12px;margin-top:18px;padding:18px}
+details pre{max-width:100%;max-height:480px;white-space:pre;overflow:auto;margin:10px 0 0;font-size:13px}
+summary{color:#05644e;font-size:17px}
+.sign{flex-wrap:wrap;margin-top:15px}
+.sign button{background:#00634b;color:white;font-size:14px}
+.sign a{font-weight:600;font-size:15px}
+.end{margin:50px 0 0;border-top:1px solid #cbd4c8;padding-top:28px}
+.end p{font:17px/1.56 -apple-system,BlinkMacSystemFont,sans-serif;margin-top:12px}
+footer{border-top:1px solid #cbd4c8;border-bottom:none;padding-bottom:20px;flex-wrap:wrap}
+@media(max-width:900px){.wrap{width:min(89%,730px)}aside{display:none}.layout{grid-template-columns:minmax(0,1fr);gap:0}header{padding:52px 0 37px}}
+@media(max-width:600px){.brand{font-size:19px;gap:6px}.brand svg{width:30px}nav,footer{gap:15px;min-height:67px}nav a,footer a{font-size:14px}header{padding:38px 0 30px}h1{font-size:clamp(40px,10.2vw,57px);margin:16px 0}h1 i{display:block}.meta{gap:8px;font-size:13px;margin-top:20px}.meta span:before{padding-right:8px}.meta .length{display:none}.layout{padding:28px 0 45px}article p,article li{font-size:18px}blockquote{font-size:23px;padding-left:16px}figure{padding:20px 18px}.head b{font-size:19px}.observation{padding-left:21px}.observation h3{font-size:19px}.date,.label{font-size:11px}figure button{margin-left:21px}.head{flex-wrap:wrap}pre{padding:15px;font-size:13px}.end p{font-size:16px}details{padding:14px}footer{padding-top:12px}footer .brand{width:100%}}
+</style>
+</head>
+<body id="top">
+<nav class="wrap"><a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#096749"/><path d="M8 11l6 18 6-14 5.5 14L32 10" fill="none" stroke="#f1fff7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31.5" cy="10" r="4" fill="#c8f487" stroke="#096749" stroke-width="1.3"/></svg>Worktrail</a><a href="#replay">Run the test</a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a></nav>
+<main class="wrap">
+<header>
+<div class="label">Engineering notes &nbsp; / &nbsp; Agent memory</div>
+<h1>I forgot I’d <i>already built it.</i></h1>
+<p class="sub">A reader left a comment. I made two decisions about it. When I asked Claude about it 62 days later, each thread held only half the answer.</p>
+<div class="meta"><b>Jaeyeong Seo</b><span><time datetime="2026-12-22">December 22, 2026</time></span><span class="length">4 min read</span></div>
+</header>
+<div class="layout">
+<article>
+<p>I was building Worktrail, an MCP server that lets coding agents look up past engineering decisions. In November I asked Claude Code a question about my own project. Roughly translated from Korean, it went like this.</p>
+<blockquote>“Was it ADL? Someone on the forum suggested an international standard for handoffs. Why don’t we use it?”</blockquote>
+<p>I’d mangled the acronym. I’d promoted a common practice to an international standard in my head. And I’d asked Claude to explain why we’d passed on it.</p>
+<p>We were already using it.</p>
+<h2 id="scope">Two answers to one question</h2>
+<p>On September 25, a reader pointed out that much of what I was building resembled an Architecture Decision Record (ADR). That’s a way of writing down a choice, the circumstances behind it and what follows from it.</p>
+<p>I’d saved the comment in Worktrail. The discussion went in two directions, each in its own thread. In Worktrail, a thread is one unit of work under a topic. A handoff document is generated from a thread’s records so a person can see where the work stands. Here’s a condensed translation of what I found when I went back through the records.</p>
+<figure>
+<div class="head"><b>Did we adopt ADRs?</b><span class="label">2 threads</span></div>
+<div class="observation"><div class="date">Sep 25 &nbsp;·&nbsp; Working notes</div><h3>Keep the existing format for work in progress.</h3><p>We still need to track open questions and whose turn it is.</p></div>
+<div class="observation" id="second"><div class="date">Sep 26 &nbsp;·&nbsp; Handoff document</div><h3>Use the ADR format for decisions in the handoff.</h3><p>Show the reader what we chose and why, alongside the original instruction.</p></div>
+<button hidden type="button" id="reveal" aria-controls="second" aria-expanded="true">Show the second thread ↓</button>
+<figcaption id="answer" aria-live="polite">Both decisions stand. Use our own format while working and ADRs when handing off decisions.</figcaption>
+</figure>
+<p>A system that keeps only the newest decision for the topic “ADR” could tell me to rewrite my working notes. A system that stops at the first decision could tell me to build a handoff feature I’d already implemented.</p>
+<p>What I’d left out of my question was <strong>where</strong>. I’d said “Do we use ADRs?” I needed to ask “Which part of Worktrail uses ADRs?”</p>
+<h2 id="search">What Claude looked up</h2>
+<p>Claude started with the forum name, tried “ADR” and searched for the phrase I remembered about a standard handoff. It opened both decisions, then checked the original comment. That last step settled what the reader had actually recommended.</p>
+<p>Claude supplied the better search term. Worktrail had the records to check it against. I’d saved the comment myself. Had I left it on the forum, there would have been no original wording in Worktrail to consult.</p>
+<p>Here’s how I’d ask the question today, in any project with a searchable history.</p>
+<blockquote>“What did we do with that suggestion? Find every place we considered using it. For each one, show me the decision, the source and what you can verify in the code.”</blockquote>
+<h2 id="code">The field I left out</h2>
+<p>While writing this post, I checked the implementation too. The <a href="https://github.com/jasonethicseo/worktrail/blob/048f5b7c61e0451fb040a7ef5465509878b94371/casebook/core/handoff.py#L118-L141">handoff renderer</a> reads the decision, its author, the reason and references to the original words. It formats those fields directly. The handoff also has a separate section for work that’s still open.</p>
+<p>One familiar ADR heading is missing. I left out <em>Consequences</em>. If I’ve recorded “use ADRs in handoffs,” it’s tempting to add “this made onboarding faster.” I’d need a measurement to say that. A template with an empty section is a surprisingly good invitation to invent one.</p>
+<p>That distinction gives me three checks for an agent’s answer.</p>
+<ol>
+<li><strong>Intent.</strong> What did the reader suggest? Check the comment.</li>
+<li><strong>Decision.</strong> Where did I agree to use it? Check both threads.</li>
+<li><strong>Implementation.</strong> What actually changed? Check the renderer.</li>
+</ol>
+<p>The third check matters even when the first two look perfect. I can decide to build something on Friday and still have an empty branch on Monday.</p>
+<h2 id="replay">Try it with two MCP processes</h2>
+<p>Here’s a small Python test you can run without a model. It writes two synthetic decisions to separate threads, stops the first server process and starts a fresh one. The second process gets a search term and access to the same temporary database. It gets no thread IDs.</p>
+<pre><code><em>Process 1</em>   Save both decisions in separate threads
+            Exit
+
+<em>Process 2</em>   find(query="ADR")
+            inspect(ref) for each decision
+            Check both original source texts</code></pre>
+<p>In a fresh directory on macOS, Linux or WSL, use Git and Python 3.11 or newer. Review the <a href="https://github.com/jasonethicseo/worktrail/blob/048f5b7c61e0451fb040a7ef5465509878b94371/pyproject.toml">dependencies</a> and script before running them. The commands below use the revision I tested.</p>
+<pre id="setup"><code>git clone https://github.com/jasonethicseo/worktrail.git
+cd worktrail
+git checkout --detach 048f5b7c61e0451fb040a7ef5465509878b94371
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[mcp]"</code></pre>
+<p>Save the script below as <code>two_threads.py</code> at the root of that checkout. It uses the local server, installs no hooks and removes the temporary store on normal exit.</p>
+<details id="script"><summary>View the Python test</summary><div class="sign"><button type="button" id="copy" hidden>Copy Python</button><a id="download" hidden download="two_threads.py">Save two_threads.py ↓</a></div><pre tabindex="0"><code id="python">"""Run from the Worktrail checkout after installing .[mcp]."""
+import asyncio
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+# Two synthetic decisions. The word ADR appears in both scopes.
+records = [
+    ("Working notes", "Keep ADRs out of live working notes",
+     "We need to track unanswered questions and the next owner."),
+    ("Handoff format", "Use ADRs for decisions in the handoff",
+     "A reader needs the context and reason for each decision."),
+]
+
+
+async def call(client, name, **args):
+    response = await client.call_tool(name, args)
+    text = response.content[0].text
+    if response.is_error or text.startswith("casebook error:"):
+        raise RuntimeError(text)
+    return text
+
+
+async def write(client, home):
+    for title, decision, reason in records:
+        opened = await call(client, "open_thread", worktree=home,
+                            topic="Design", focus=title)
+        source = f"{decision}. {reason}"
+        saved = await call(client, "add_utterance", text=source)
+        ref = re.search(r"Utterance (\S+) stored", saved).group(1)
+        await call(client, "decide", case_id=json.loads(opened)["case_id"],
+                   authority="user", source_refs=[ref], statement=decision,
+                   reason=reason, next="Review the design", owner="user")
+
+
+async def read(client, home):
+    hits = json.loads(await call(client, "find", query="ADR"))
+    found = {}
+    for hit in hits["records"]:
+        if hit["kind"] != "decision":
+            continue
+        row = json.loads(await call(client, "inspect", ref=hit["ref"]))
+        found[hit["case_id"]] = row["sources"][0]["content"]
+    expected = {f"{d}. {r}" for _, d, r in records}
+    if len(found) != 2 or set(found.values()) != expected:
+        raise RuntimeError(f"Expected both source texts, got {found}")
+    for source in sorted(found.values()):
+        print(source)
+
+
+async def main():
+    root = Path.cwd()
+    if not (root / "casebook/adapters/mcp_proxy.py").is_file():
+        raise RuntimeError("Run from the Worktrail checkout")
+    with TemporaryDirectory() as home:
+        db = Path(home) / "trial.db"
+        server = StdioServerParameters(
+            command=sys.executable,
+            args=["-B", "-m", "casebook.adapters.mcp_proxy"],
+            cwd=home,
+            env={"HOME": home, "CASEBOOK_MODE": "local",
+                 "CASEBOOK_DB": str(db), "CASEBOOK_MCP_EMAIL": "trial@local",
+                 "CASEBOOK_CAPTURE_DIR": str(Path(home) / "capture"),
+                 "PYTHONPATH": str(root), "PATH": os.environ["PATH"],
+                 "GIT_CEILING_DIRECTORIES": home},
+        )
+        for step in (write, read):
+            async with stdio_client(server) as io, ClientSession(*io) as client:
+                await client.initialize()
+                await step(client, home)
+    if db.exists():
+        raise RuntimeError("The temporary database is still present")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</code></pre></details>
+<pre><code>.venv/bin/python two_threads.py</code></pre>
+<p>Here’s what the second process printed after startup.</p>
+<pre><code>Keep ADRs out of live working notes. We need to track unanswered questions and the next owner.
+Use ADRs for decisions in the handoff. A reader needs the context and reason for each decision.</code></pre>
+<p>The test fails if the two source texts come back from a single thread or if either text changes. It tests storage and retrieval. It gives the client the right acronym, so it tells us nothing about how often an agent would make the leap from “ADL” to “ADR.”</p>
+<h2 id="next">My next question</h2>
+<p>Right after Claude found both decisions, I asked it something else.</p>
+<blockquote>“So when does Worktrail really shine?”</blockquote>
+<p>The answer was one message up.</p>
+<div class="end"><div class="label">About this example</div><p>I’m the creator of Worktrail. I shortened and translated the conversation and used synthetic data in the script. You can <a href="../handoff.html">watch the 30-second version</a> or <a href="../handoff.html#test">try a similar question with your own coding agent</a>.</p><p>Give it a try. You can <a href="https://github.com/jasonethicseo/worktrail#install">install Worktrail locally</a> without an account, and its records are stored on your machine.</p></div>
+</article>
+<aside><div class="label">In this post</div><a href="#scope">Two decisions</a><a href="#search">The search</a><a href="#code">The missing field</a><a href="#replay">Reproduce it in Python</a><a href="#next">My next question</a><hr><a href="../handoff.html">Watch the story ↗</a><a href="../guide.html">Read the guide ↗</a></aside>
+</div>
+</main>
+<footer class="wrap"><a class="brand" href="#top">Worktrail ↑</a><a href="../">Demo</a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a></footer>
+<script>
+const second=document.getElementById('second'), reveal=document.getElementById('reveal'), answer=document.getElementById('answer')
+const full=answer.textContent
+function showThread(open){
+ second.hidden=!open
+ reveal.setAttribute('aria-expanded',String(open))
+ reveal.textContent=open?'Hide the second thread ↑':'Show the second thread ↓'
+ answer.textContent=open?full:'So far, the record tells us only how work in progress is tracked.'
+}
+reveal.hidden=false
+showThread(false)
+reveal.onclick=()=>showThread(second.hidden)
+const source=document.getElementById('python'), copy=document.getElementById('copy'), download=document.getElementById('download')
+copy.hidden=false
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(source.textContent);copy.textContent='Copied'}
+ catch{const r=document.createRange();r.selectNodeContents(source);getSelection().removeAllRanges();getSelection().addRange(r);copy.textContent='Text selected'}
+ setTimeout(()=>copy.textContent='Copy Python',2000)
+}
+download.href=URL.createObjectURL(new Blob([source.textContent],{type:'text/plain;charset=utf-8'}))
+download.hidden=false
+function expand(){if(location.hash==='#script')document.getElementById('script').open=true}
+expand()
+addEventListener('hashchange',expand)
+addEventListener('beforeprint',()=>showThread(true))
+</script>
+</body>
+</html>

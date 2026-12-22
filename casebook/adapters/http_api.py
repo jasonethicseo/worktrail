@@ -74,14 +74,14 @@ def operator_only(path: str, method: str = "GET") -> bool:
         return False
     if path.startswith("/app/case/"):
         # /app/case/{id} 와 /ledger · /status 만 기록 표면이다.
-        # 조사: /turn · /turn/{id} · /recovery · /draft-query · /web-lookup · /record
+        # 조사: /turn · /turn/{id} · /recovery · /draft-query · /web-lookup · /record · /card · /similar
         rest = path[len("/app/case/"):]
         return "/" in rest and not path.endswith(_WORKTRAIL_CASE_SUFFIXES)
     return True
 
 
 def create_app(casebook: Any, tickets: Any, cors_origins: list[str] | None = None,
-               enforce_access: bool = False):
+               enforce_access: bool = False, domains: Any = None):
     """FastAPI 앱 조립. casebook: core.worktrail.Worktrail(기록만) 또는 core.app.Casebook(조사까지),
     tickets: core.tickets.Tickets 또는 None. 조사·티켓 길은 그 객체가 있을 때만 붙는다(확장 130호).
 
@@ -356,7 +356,7 @@ def create_app(casebook: Any, tickets: Any, cors_origins: list[str] | None = Non
     # 없어도 돈다 — 공개 저장소와 설치 묶음에는 그 파일이 없다.
     if tickets is not None or hasattr(casebook, "intake"):
         from casebook.adapters import http_api_legacy
-        http_api_legacy.mount(api, casebook, tickets, _user, run_in_threadpool)
+        http_api_legacy.mount(api, casebook, tickets, _user, run_in_threadpool, domains=domains)
 
     from casebook.adapters.request_limits import RequestSizeLimit
     return RequestSizeLimit(api)

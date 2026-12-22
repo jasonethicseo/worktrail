@@ -75,6 +75,11 @@ class FakeLLM:
         self._maybe_fail("record")
         return {"content": "# fake record"}
 
+    def write_case_card(self, system, prompt):
+        self._maybe_fail("case_card")
+        return {"card": {"symptom": "s", "cause": "c", "cause_settled": True,
+                         "ruled_out": ["r — why"], "resolution": ["did x"]}}
+
 
 class FakeSearch:
     def __init__(self) -> None:
@@ -93,9 +98,9 @@ class FakeSearch:
 # 좁게 잡는다: 그 모듈들의 ModuleNotFoundError, 그리고 Worktrail 에 없는 속성을 부르는 AttributeError 만.
 # 그 밖의 실패는 그대로 실패다. private 저장소의 전체 실행이 진짜 관문이다.
 INVESTIGATION_MODULES = frozenset({
-    "casebook.core.app", "casebook.core.tickets", "casebook.core.workers", "casebook.core.prompts",
+    "casebook.core.app", "casebook.core.tickets", "casebook.core.ticket_cases", "casebook.core.domains", "casebook.core.workers", "casebook.core.prompts",
     "casebook.core.prompt_ext", "casebook.core.ledger", "casebook.adapters.openai_llm",
-    "casebook.adapters.no_search", "casebook.adapters.http_api_legacy",
+    "casebook.adapters.no_search", "casebook.adapters.http_api_legacy", "casebook.core.similar",
 })
 
 
@@ -173,6 +178,7 @@ class RecordingLLM(FakeLLM):
     def record_brief(self, system, prompt):    return self._rec("recorder", system, prompt, super().record_brief(system, prompt))
     def draft_query(self, system, prompt):     return self._rec("draft_query", system, prompt, super().draft_query(system, prompt))
     def assemble_record(self, system, prompt): return self._rec("record", system, prompt, super().assemble_record(system, prompt))
+    def write_case_card(self, system, prompt): return self._rec("case_card", system, prompt, super().write_case_card(system, prompt))
 
 
 @pytest.fixture

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“Why didn’t we use that idea?” “We did.” | Worktrail</title>
+<meta name="description" content="A half-remembered forum comment, two decisions and a question 62 days later. See how Claude used Worktrail to find what changed and why.">
+<meta property="og:title" content="“Why didn’t we use that idea?” “We did.”">
+<meta property="og:description" content="Follow a real decision across two Worktrail threads, from a forum comment to the code it changed.">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://casebook-api.syncflo.cloud/demo/en/handoff.html">
+<meta property="og:url" content="https://casebook-api.syncflo.cloud/demo/en/handoff.html">
+<meta property="og:site_name" content="Worktrail">
+<meta property="og:image" content="https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Why didn’t we use that idea? We did. Two Worktrail threads trace a comment to a handoff document.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days.png">
+<meta name="theme-color" content="#f8f7ef">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f29;--pine:#00634b;--dark:#0c382e;--muted:#495e57;--line:#d1d9cf;--lime:#dcf491;--paper:#f8f7ef;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;scroll-padding-top:14px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=en] .ko,html[lang=ko] .en,[hidden]{display:none!important}
+html[lang=ko] body{word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.017em}
+a{color:var(--pine);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+button{background:none;cursor:pointer;border:0;padding:0;font:inherit;color:inherit}
+h1,h2,h3,p,blockquote,figure,ol{margin:0}
+a,button,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #d77c30;outline-offset:5px}
+svg{vertical-align:middle;flex-shrink:0}
+.wrap{width:min(1160px,89%);margin:auto}
+nav,.row,.brand,.btn,.links,footer,.kicker,.tab,.action,.part,.chapter,.copy{display:flex;align-items:center}
+nav{min-height:82px;gap:30px;border-bottom:1px solid #ccd1c4}
+nav a,footer a,.links a,.btn{text-decoration:none}
+nav a,nav button,footer a{font-size:15px;font-weight:560;color:var(--ink)}
+nav a:hover,nav button:hover,footer a:hover,.links .plain:hover{color:var(--pine);text-decoration:underline}
+.brand{margin-right:auto;gap:10px;letter-spacing:-1px;font-size:24px;font-weight:700;color:var(--ink)}
+.brand svg{width:37px;height:37px}
+a.brand:hover{text-decoration:none}
+.language{display:inline-flex;gap:6px;align-items:center}
+.btn{display:inline-flex;justify-content:center;gap:12px;font-size:16px;background:var(--pine);color:white;border-radius:9px;padding:14px 21px;line-height:1.45;font-weight:600;transition:background .18s,transform .18s}
+.btn:hover,nav a.btn:hover{color:white;background:#004d3a;text-decoration:none;transform:translateY(-1px)}
+nav .btn{font-size:14px;padding:10px 16px}
+header{display:grid;grid-template-columns:49fr 47fr;gap:4%;padding:85px 0 94px;align-items:center}
+.kicker,.micro,.tab,.stamp,.chapter{font:600 12px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--pine)}
+.kicker{gap:10px}
+.kicker:before{content:"";display:inline-block;width:25px;height:2px;background:currentColor}
+h1,h2,h3{font-weight:620;line-height:1.05;letter-spacing:-.055em;text-wrap:balance}
+h1{font-size:clamp(52px,5.23vw,72px);margin:23px 0 32px;letter-spacing:-.064em}
+.reply{font-family:Georgia,"Times New Roman",serif;font-size:1.17em;font-weight:500;letter-spacing:-.06em;display:inline-block;position:relative;color:var(--pine);margin-top:3px;line-height:1.09}
+.reply svg{position:absolute;width:95%;left:2%;bottom:-8%;height:20%;z-index:-1}
+html[lang=ko] h1{line-height:1.18;font-size:clamp(50px,4.95vw,68px)}
+html[lang=ko] .reply{font:inherit;font-weight:700;margin-top:9px}
+.lead{font-size:clamp(17px,1.42vw,20px);color:var(--muted);line-height:1.54;letter-spacing:-.014em;max-width:490px;text-wrap:pretty}
+.links{gap:25px;flex-wrap:wrap;margin:29px 0 0}
+.plain{font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.folder{position:relative;margin:52px 5px 10px 10px;isolation:isolate;transform:rotate(2deg);border-radius:3px 16px 17px 17px;background:linear-gradient(145deg,#1e775d,#084838);box-shadow:0 28px 36px -19px #193d2e51,0 5px 9px -5px #193d2e60,inset 0 1px #ffffff45;padding:0 5% 54px}
+.folder:before{content:"";position:absolute;inset:-15% -6%;z-index:-3;background:radial-gradient(circle,#7e988660 .95px,transparent 1.1px) 0 0 / 15px 15px;mask-image:radial-gradient(ellipse,#000 60%,transparent 74%);pointer-events:none}
+.tab{position:absolute;left:0;bottom:calc(100% - 2px);background:#1e775d;height:46px;gap:10px;color:#fff;padding:0 15px 3px 20px;border-radius:12px 2px 0 0}
+.tab:after{content:"";position:absolute;left:calc(100% - 1px);bottom:0;transform-origin:bottom;transform:skewX(36deg);width:34px;height:100%;background:inherit;border-radius:0 10px 0 0}
+.sheet{position:relative;top:12px;transform:rotate(-3.5deg);background:linear-gradient(110deg,#fffef9,#fdfbf4);border-radius:7px 9px 5px 7px;box-shadow:0 1px 3px #0c332a42,0 6px 14px #25463622;padding:27px 7% 46px}
+.back{position:absolute;background:#e5dfc9;inset:10px 5% 23px;border-radius:8px;box-shadow:0 1px 4px #0b271d52;transform:rotate(3.4deg)}
+.back.second{background:#f2eddb;transform:rotate(.5deg)}
+.clip{position:absolute;right:5%;top:-20px;width:36px;height:86px;transform:rotate(9deg);filter:drop-shadow(1px 2px 1px #4f372351)}
+.timeline{list-style:none;padding:0}
+.timeline li{display:grid;grid-template-columns:35px 1fr;gap:15px;position:relative;padding:17px 0}
+.timeline li:first-child{padding-top:8px}
+.timeline li:last-child{padding-bottom:8px}
+.timeline li:not(:last-child):before{content:"";position:absolute;left:17px;top:44px;bottom:-24px;border-left:1px dashed #97ad9f}
+.timeline li:not(:last-child):after{content:"";position:absolute;bottom:0;left:50px;right:0;height:1px;background:#e0e3d9}
+.dot{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#e5efe6;color:#07614c;position:relative}
+.timeline li:last-child .dot{background:var(--pine);color:white}
+.micro{font-size:11.5px;letter-spacing:.065em;color:#52685e}
+.timeline p{font-size:clamp(16px,1.36vw,19px);font-weight:500;letter-spacing:-.014em;line-height:1.35;margin-top:5px;text-wrap:pretty}
+.timeline li:first-child p{max-width:90%}
+mark{background:linear-gradient(178deg,transparent 10%,#e5f39e 17% 90%,transparent 96%);color:inherit}
+.pocket{position:absolute;bottom:0;left:0;width:100%;height:73px;border-radius:5px 5px 15px 15px;background:linear-gradient(175deg,#238363,#0a604b);box-shadow:inset 0 1px #ffffff59,0 -2px 6px #072e221a;display:flex;align-items:center;padding:0 5%;justify-content:space-between;color:#f1ffeda8}
+.stamp{color:inherit;font-size:11px;letter-spacing:.14em}
+.pocket:after{content:"";inset:0;position:absolute;border-radius:inherit;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.67' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
+section{padding:85px 0}
+h2{font-size:clamp(38px,3.75vw,52px);line-height:1.1;margin:18px 0 21px}
+html[lang=ko] h2{line-height:1.23}
+.story{background:var(--dark);color:#fffef7}
+.story .kicker,.story .micro,.story a{color:var(--lime)}
+.storygrid,.qa,.setup{display:grid;grid-template-columns:36fr 56fr;gap:8%;align-items:start}
+.story p{color:#d2e2d9}
+.story .aside{font-size:14px;line-height:1.55;color:#afc7bb;margin-top:23px}
+.dialogue{border-top:1px solid #ffffff4a}
+.part{justify-content:space-between;gap:16px;margin-bottom:10px}
+.part time{color:#bdd2c9;font-size:13px}
+.dialogue article{padding:22px 0;border-bottom:1px solid #ffffff38}
+blockquote{font-size:clamp(19px,1.67vw,23px);line-height:1.4;letter-spacing:-.02em;text-wrap:pretty}
+details{border-bottom:1px solid var(--line);padding:19px 0}
+summary{cursor:pointer;list-style:none;font-weight:580;display:flex;align-items:center;justify-content:space-between;gap:16px;line-height:1.38}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:400 1.35em/1 var(--mono);color:var(--pine)}
+details[open]>summary:after{content:"−"}
+details p{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--muted)}
+.dialogue details{padding:19px 0;border-color:#ffffff38}
+.dialogue summary,.dialogue summary:after{color:var(--lime);font-size:16px}
+.dialogue summary:after{font-size:22px}
+.dialogue .aside{margin:14px 0 0}
+.end{margin-top:30px;border-left:2px solid var(--lime);padding-left:20px}
+.end p{margin-bottom:9px}
+.end blockquote{font:italic clamp(23px,2vw,29px)/1.3 Georgia,serif}
+html[lang=ko] .end blockquote{font-family:inherit;font-style:normal}
+.setup .lead{font-size:18px}
+.exercise{background:#fffef8;border:1px solid var(--line);border-radius:14px;padding:27px 30px 30px;box-shadow:0 4px 12px #2f4a3505}
+.chapter{gap:9px}
+.chapter:before{content:"";height:8px;width:8px;background:var(--pine);border-radius:50%}
+.copy{font-size:13px;font-weight:600;color:var(--pine);gap:6px;border:1px solid #c2d2c8;border-radius:7px;padding:6px 10px}
+.copy:hover{background:#edf3e8}
+.prompt p{font-size:18px;line-height:1.52;letter-spacing:-.012em}
+.prompt+.prompt{border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+.exercise details{border:0;padding:0;margin-top:24px}
+.exercise summary{color:var(--pine);font-size:16px}
+.hint{font-size:14px;color:var(--muted);margin-top:20px}
+.setup .links{gap:14px;margin:22px 0;align-items:flex-start;flex-direction:column}
+.qa{border-top:1px solid var(--line);padding-top:60px}
+.qa details:first-child{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);gap:20px;padding:28px 0 42px;flex-wrap:wrap}
+footer .brand{font-size:19px}
+@media(max-width:1080px){
+header{padding:66px 0 72px;gap:3%;grid-template-columns:1fr 1fr}
+.wrap{width:91%}.folder{margin-left:0;padding:0 4% 46px}.sheet{padding:22px 5% 45px}.pocket{height:62px}.tab{height:39px}.micro{font-size:11px}.timeline li{gap:10px}.links{gap:16px}
+.storygrid,.qa,.setup{gap:6%;grid-template-columns:38fr 56fr}nav{gap:24px}
+}
+@media(max-width:890px){
+.wrap{width:min(88%,620px)}
+nav{min-height:70px;gap:19px}.optional{display:none}
+header,.storygrid,.qa,.setup{grid-template-columns:1fr;gap:34px}
+header{padding:53px 0 64px}
+h1,html[lang=ko] h1{font-size:clamp(46px,9vw,69px)}
+.lead,.setup .lead{max-width:none}
+.folder{margin:30px auto 0;width:94%;max-width:520px}
+.sheet{padding:23px 7% 44px}.timeline li{gap:15px}.timeline p{font-size:18px}
+section{padding:58px 0}h2{margin:14px 0 16px}
+.qa h2{margin-bottom:0}.story .aside{margin-top:15px}
+}
+@media(max-width:560px){
+nav{gap:14px;min-height:67px}nav .desktop,.language svg{display:none}
+.brand{font-size:20px;gap:7px}.brand svg{width:31px;height:31px}
+nav .btn{font-size:13px;padding:9px 12px}nav button{font-size:13px}
+header{padding:42px 0 52px}
+h1{font-size:clamp(35px,9.9vw,54px);margin:19px 0 25px}
+html[lang=ko] h1{font-size:clamp(33px,9vw,49px)}
+.lead,.setup .lead,body{font-size:16px}.kicker{font-size:11px}
+.links{gap:19px;margin-top:23px}.links .btn{font-size:15px;padding:12px 16px;gap:8px}.plain{font-size:15px}
+.folder:before{inset:-9% -3%}.tab{font-size:10px;height:34px;padding-left:14px;gap:6px}
+.folder{width:96%;padding-bottom:39px;margin-top:22px}.clip{height:65px;width:27px;top:-14px}
+.sheet{padding:13px 5.5% 35px;top:9px}.timeline li{gap:10px;grid-template-columns:26px 1fr;padding:15px 0}
+.timeline li:not(:last-child):before{left:13px;top:34px;bottom:-20px}.timeline li:not(:last-child):after{left:36px}
+.dot{width:26px;height:26px}.dot svg{height:15px;width:15px}.timeline p{font-size:15px}.micro,.stamp,.chapter{font-size:10px}.pocket{height:48px}
+h2{font-size:34px}.exercise{padding:19px 17px 23px}.prompt p{font-size:16px}.copy{font-size:12px;padding:6px 9px}.part{gap:8px}
+.qa,.setup,.storygrid{gap:26px}.qa{padding-top:44px}section{padding:48px 0}.qa details{padding:16px 0}footer{gap:15px}footer a{font-size:13px}footer .brand{width:100%}
+}
+@media(max-width:382px){
+nav{gap:10px;white-space:nowrap}nav .btn svg{display:none}.kicker{font-size:10px;letter-spacing:.04em}.brand{font-size:18px}.brand svg{width:26px;height:26px}nav .btn{padding:8px}.links{gap:12px}.links .btn,.links .plain{font-size:14px}.links .btn{padding:12px}.chapter:before{display:none}.tab,.micro,.chapter,.stamp{letter-spacing:.03em}.copy svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+#watch{display:inline-flex;gap:9px;align-items:center;color:var(--pine);font-weight:600;font-size:15px}
+#watch:hover{text-decoration:underline;text-underline-offset:4px}
+#watch svg{width:21px;height:21px}
+#film{background:var(--paper);color:var(--ink);border:0;padding:0;width:min(94vw,135vh,1080px);border-radius:14px;box-shadow:0 22px 80px #0004}
+#film::backdrop{background:#001f19cf}
+#film .part{padding:12px 18px;margin:0}
+#film video{width:100%;display:block;aspect-ratio:16/9;background:var(--dark)}
+#film button{font-size:26px;line-height:1.1;padding:5px 8px}
+#film a{font-size:15px}
+@media(max-width:380px){#watch{font-size:14px;gap:5px}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="w" viewBox="0 0 40 40"><path d="M8 11l6 18 6-14 5.5 14L32 10" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31.5" cy="10" r="4" fill="#d6f489" stroke="#096749" stroke-width="1.3"/></symbol>
+<symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="copyicon" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4.5 13H4a2 2 0 01-2-2V4a2 2 0 012-2h7a2 2 0 012 2v.5"/></g></symbol>
+</defs>
+</svg>
+<nav class="wrap">
+<a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#096749"/><use href="#w" color="#fff"/></svg>Worktrail</a>
+<a class="optional" href="#story"><span class="en">The story</span><span class="ko">실제 대화</span></a>
+<a href="#questions" class="optional">FAQ</a>
+<a class="desktop" href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a>
+<button id="language" class="language" type="button" hidden><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.6" ry="8.5"/><path d="M2 10h16"/></svg><span class="en" lang="ko">한국어</span><span class="ko" lang="en">English</span></button>
+<a class="btn" href="#test"><span class="en">Try Worktrail</span><span class="ko">직접 써보기</span><svg width="16" height="16" aria-hidden="true"><use href="#arrow"/></svg></a>
+</nav>
+<main>
+<header class="wrap">
+<div>
+<div class="kicker"><span class="en">A true story &nbsp; / &nbsp; 62 days later</span><span class="ko">실제 작업 기록 &nbsp; / &nbsp; 62일 뒤</span></div>
+<h1><span class="en">“Why didn’t we<br>use that idea?”</span><span class="ko">“그때 그거,<br>우리 왜 안 썼지?”</span><br><em class="reply"><span class="en">“We did.”</span><span class="ko">“썼어요.”</span><svg viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 17Q106 -5 290 8Q300 9 292 14C208 12 82 16 7 22Z" fill="#c8e967"/><path d="M11 16Q121 -4 278 7" fill="none" stroke="#93bb45" stroke-width="2" stroke-linecap="round"/></svg></em></h1>
+<p class="lead en">I remembered a forum comment. I’d forgotten what the idea was called and that I’d already used it. Claude searched Worktrail and found the comment and both decisions.</p>
+<p class="lead ko">두 달 전 누군가 댓글로 제안했다는 것만 기억났어요. 이름도 가물가물했고, 이미 반영한 건 까맣게 잊었죠. Claude가 Worktrail에서 그 댓글과 두 번의 결정을 찾아냈어요.</p>
+<div class="links">
+<a class="btn" href="#story"><span class="en">Read the story</span><span class="ko">그날의 대화 보기</span><svg width="18" height="18" style="transform:rotate(90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
+<a class="plain" id="watch" href="worktrail-62-days-en.mp4" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.5v9l7-4.5Z" fill="currentColor"/></svg><span class="en">Watch 30s</span><span class="ko">30초 영상</span></a>
+</div>
+</div>
+<figure class="folder">
+<figcaption class="tab"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6l2 2h8v10H2ZM2 9h16"/></svg><span class="en">Decision history</span><span class="ko">결정 기록</span></figcaption>
+<div class="back"></div><div class="back second"></div>
+<div class="sheet">
+<svg class="clip" viewBox="0 0 36 86" aria-hidden="true">
+<defs><linearGradient id="brass"><stop stop-color="#a26922"/><stop offset=".25" stop-color="#fccc75"/><stop offset=".65" stop-color="#c28832"/><stop offset="1" stop-color="#f2b451"/></linearGradient></defs>
+<path d="M7 18v-3C7 0 30-2 30 16v50c0 20-18 16-18 3V24c0-9 12-10 12 0v36" fill="none" stroke="#8c602a" stroke-linecap="round" stroke-width="3.9"/><path d="M7 18v-3C7 0 30-2 30 16v50c0 20-18 16-18 3V24c0-9 12-10 12 0v36" fill="none" stroke="url(#brass)" stroke-linecap="round" stroke-width="2.8"/></svg>
+<ol class="timeline">
+<li><div class="dot"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13V5c0-1 1-2 2-2h10q2 0 2 2v8q0 2-2 2H9l-5 3v-3q-1 0-1-2Z"/><path d="M6 7h8m-8 4h5"/></svg></div>
+<div><div class="micro"><span class="en">Sep 25 &nbsp;·&nbsp; Forum comment</span><span class="ko">9월 25일 &nbsp;·&nbsp; 커뮤니티 댓글</span></div>
+<p class="en">A reader suggests a common way to write down decisions.</p><p class="ko">이미 널리 쓰이는 양식으로 결정을 기록해 보라는 제안을 받았다.</p></div></li>
+<li><div class="dot"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="4" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="5" cy="16" r="2"/><path d="M5 6v8m10-7c0 5-10 1-10 7"/></svg></div>
+<div><div class="micro"><span class="en">Sep 25 &nbsp;·&nbsp; Decision</span><span class="ko">9월 25일 &nbsp;·&nbsp; 첫 번째 결정</span></div>
+<p class="en">Keep our own format while we work. It tracks open questions, too.</p><p class="ko">작업 중에는 미결 사항도 추적해야 하니 기존 기록 방식을 유지한다.</p></div></li>
+<li><div class="dot"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg></div>
+<div><div class="micro"><span class="en">Sep 26 &nbsp;·&nbsp; Implemented</span><span class="ko">9월 26일 &nbsp;·&nbsp; 두 번째 결정과 구현</span></div>
+<p class="en">Use the suggested format <mark>in the handoff document.</mark></p><p class="ko">제안받은 양식을 <mark>인계 문서에 적용했다.</mark></p></div></li>
+</ol>
+</div>
+<div class="pocket" aria-hidden="true"><span class="stamp"><span class="en">Worktrail &nbsp; / &nbsp; 2 threads</span><span class="ko">Worktrail &nbsp; / &nbsp; 스레드 2개</span></span><svg width="31" height="31"><use href="#w"/></svg></div>
+</figure>
+</header>
+<section class="story" id="story">
+<div class="wrap storygrid">
+<div>
+<div class="kicker"><span class="en">Nov 26 &nbsp; / &nbsp; The conversation</span><span class="ko">11월 26일 &nbsp; / &nbsp; 실제 대화</span></div>
+<h2 class="en">I even got the name wrong.</h2><h2 class="ko">이름부터 잘못 기억했어요.</h2>
+<p class="en">I was building Worktrail and using it to record my own design decisions. By November, my best clue was where I’d seen the comment.</p>
+<p class="ko">Worktrail을 만들면서 설계 과정을 Worktrail에 남기고 있었어요. 11월이 되자 확실히 기억나는 건 댓글을 봤던 곳 정도였죠.</p>
+<p class="aside en">Adapted from the maker’s conversation with Claude Code. Translated from Korean and shortened for clarity.</p><p class="aside ko">제작자와 Claude Code의 실제 대화를 읽기 쉽게 줄여서 재구성했어요.</p>
+</div>
+<div class="dialogue">
+<article>
+<div class="part"><span class="micro"><span class="en">Me</span><span class="ko">나</span></span></div>
+<blockquote class="en">“Was it ADL? Someone on the forum suggested a standard format for handoffs. Why don’t we use it?”</blockquote>
+<blockquote class="ko">“ADL이었나? 커뮤니티에 글 올렸을 때 누가 표준 인계 양식을 쓰라고 했던 것 같은데, 그건 왜 안 써도 되는 거야?”</blockquote>
+</article>
+<details id="lookup"><summary><span class="en">See what Claude looked up in Worktrail</span><span class="ko">Claude가 Worktrail에서 찾아본 기록</span></summary>
+<p class="en">Claude searched for the forum name, tried “ADR” and searched for “standard handoff.” The saved comment called ADR a widely used way to document decisions. I’d remembered it as an international standard.</p>
+<p class="ko">Claude는 커뮤니티 이름을 검색하고, ‘ADR’과 ‘표준 인계’로도 찾아봤어요. 저장된 댓글 원문에는 ‘널리 알려진 문서 방법론’이라고 적혀 있었어요. 저는 그걸 국제 표준으로 기억하고 있었죠.</p>
+<p class="en">The first thread explained why we kept our existing records. The second specified how a handoff should show each decision, who made it and why. The September 26 code change matches that decision.</p>
+<p class="ko">첫 스레드에는 왜 기존 기록 방식을 유지했는지가, 다음 스레드에는 인계 문서에 결정과 결정한 사람, 이유를 어떻게 담을지가 남아 있었어요. 다음 날 코드에도 이 결정이 반영됐어요.</p>
+</details>
+<article>
+<div class="part"><span class="micro">Claude Code</span></div>
+<blockquote class="en">“It was ADR, short for Architecture Decision Record. You already use it. You kept your own format for ongoing work and used ADRs to explain decisions in handoffs.”</blockquote>
+<blockquote class="ko">“ADR이에요. 설계 결정을 기록하는 양식이죠. 이미 쓰고 있어요. 진행 중인 작업은 기존 방식대로 기록하고, 인계 문서에서 결정을 설명할 때 ADR을 쓰기로 하셨어요.”</blockquote>
+</article>
+<div class="end"><p class="en">The very next thing I asked Claude?</p><p class="ko">그 답을 듣고 제가 바로 다음에 한 질문이요?</p>
+<blockquote class="en">“So when does Worktrail really shine?”</blockquote><blockquote class="ko">“Worktrail이 그럼 진가를 발휘하는 때는 언제라고 볼 수 있는 거지?”</blockquote>
+</div>
+<p style="margin-top:22px"><a href="blog/two-decisions.html"><span class="en">Read the engineering post and run the Python test →</span><span class="ko">영문 기술 글과 Python 재현 코드 보기 →</span></a></p>
+</div>
+</div>
+</section>
+<section id="test" class="wrap setup">
+<div>
+<div class="kicker"><span class="en">Try it yourself</span><span class="ko">직접 써보기</span></div>
+<h2 class="en">Skip the two‑month wait.</h2><h2 class="ko">두 달을 기다릴 필요는 없어요.</h2>
+<p class="lead en">Worktrail is an MCP server for Claude Code and Codex. Your agent can record a decision in one thread and find it by topic weeks later.</p>
+<p class="lead ko">Worktrail은 Claude Code와 Codex에서 쓰는 MCP 서버예요. 에이전트가 한 스레드에서 결정을 기록해 두면 몇 주 뒤 다른 스레드에서도 주제로 찾을 수 있어요.</p>
+<div class="links"><a class="btn" href="https://github.com/jasonethicseo/worktrail#install"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치하기</span> ↗</a><a class="plain" href="https://casebook-api.syncflo.cloud/demo/en/"><span class="en">Explore the public demo</span><span class="ko">공개 데모 둘러보기</span> ↗</a></div>
+<p class="hint en">For this exercise, connect two sessions to the same Worktrail store in a scratch repo. Use fictional data. <a href="https://casebook-api.syncflo.cloud/demo/en/guide.html#remove">Check hook scope</a> first. User-level hooks can record prompts in other projects.</p>
+<p class="hint ko">연습용 프로젝트에서 두 세션을 같은 Worktrail 저장소에 연결하고 가상 데이터를 쓰세요. 사용자 범위 훅은 다른 프로젝트의 프롬프트도 기록할 수 있어요. 먼저 <a href="https://casebook-api.syncflo.cloud/demo/en/guide.html?lang=ko#remove">훅 적용 범위</a>를 확인하세요.</p>
+</div>
+<div class="exercise">
+<div class="prompt"><div class="part"><span class="chapter"><span class="en">01 &nbsp; Save a decision</span><span class="ko">01 &nbsp; 결정 남기기</span></span>
+<button type="button" class="copy" hidden><svg width="16" height="16" aria-hidden="true"><use href="#copyicon"/></svg><span aria-live="polite">Copy</span></button></div>
+<p class="en">Record this in Worktrail. Someone suggested dark mode for the whole app. I’m keeping the app light, but adding dark mode to the reading view for people who read at night. Then switch to a new thread about search.</p>
+<p class="ko">Worktrail에 기록해 줘. 앱 전체에 다크 모드를 넣자는 제안이 있었어. 앱은 기존 밝은 화면을 유지하고, 밤에 읽는 사람들을 위해 읽기 화면에만 다크 모드를 넣기로 했어. 기록한 다음 검색 기능에 관한 새 스레드로 옮겨 줘.</p></div>
+<div class="prompt"><div class="part"><span class="chapter"><span class="en">02 &nbsp; Ask in a fresh session</span><span class="ko">02 &nbsp; 새 세션에서 묻기</span></span>
+<button type="button" class="copy" hidden><svg width="16" height="16" aria-hidden="true"><use href="#copyicon"/></svg><span aria-live="polite">Copy</span></button></div>
+<p class="en">Did we ever do anything with that dark mode suggestion? Check Worktrail for what we decided and why. Show me the record you found.</p>
+<p class="ko">예전에 다크 모드 넣자는 얘기 있지 않았나? 그거 어떻게 하기로 했더라? Worktrail에서 결정이랑 이유를 찾아서 근거가 된 기록도 보여 줘.</p></div>
+<details><summary><span class="en">What should I look for?</span><span class="ko">어떤 답이 나와야 하나요?</span></summary>
+<p class="en">Look for the original scope, the narrower decision and the reason. The whole app was suggested. You chose the reading view for nighttime readers. The record shows what you decided. Whether anyone built it is still unknown.</p>
+<p class="ko">앱 전체에 넣자는 제안이었지만 밤에 읽는 사람을 위해 읽기 화면에만 적용하기로 결정했어요. 그 근거까지 찾는지 보세요. 이 기록만으로는 실제 구현 여부는 알 수 없어요.</p></details>
+</div>
+</section>
+<section class="wrap qa" id="questions">
+<div><div class="kicker">FAQ</div><h2 class="en">Before you start</h2><h2 class="ko">시작하기 전에</h2></div>
+<div>
+<details id="compare"><summary><span class="en">When is a handoff note enough?</span><span class="ko">보통 인계 메모만으로도 충분하지 않나요?</span></summary>
+<p class="en">A short note works well for tomorrow’s next step. Months later, you might remember a comment but have no idea which note to open. With Worktrail, your agent can search across saved threads, read the source and follow later decisions.</p>
+<p class="ko">내일 이어서 할 일은 짧은 메모로도 충분해요. 몇 달 뒤 댓글 하나만 기억날 때는 어느 메모를 펼쳐야 할지부터 막히죠. Worktrail에서 에이전트는 여러 스레드를 검색해 원문을 확인하고 이후 결정까지 따라갈 수 있어요.</p></details>
+<details><summary><span class="en">What if I only remember part of the story?</span><span class="ko">일부만 기억나도 찾을 수 있나요?</span></summary>
+<p class="en">Give your agent one clue, such as a feature or where feedback came from. Ask it to search for related terms and show the source. In this story Claude tried “ADR” after hearing “ADL.” Results depend on what was recorded and how your agent searches.</p>
+<p class="ko">기능 이름이나 피드백을 받은 곳처럼 기억나는 단서를 하나 주고, 관련 표현도 검색해서 근거를 보여 달라고 해 보세요. 이 사례에서는 Claude가 ‘ADL’을 듣고 ‘ADR’도 검색했어요. 남아 있는 기록과 에이전트의 검색 방식에 따라 결과는 달라져요.</p></details>
+<details><summary><span class="en">Can I use it locally without an account?</span><span class="ko">계정 없이 로컬에서 쓸 수 있나요?</span></summary>
+<p class="en">Yes. A fresh local setup stores records in SQLite on your machine. Check your storage settings if you’ve used the hosted service. <a href="https://github.com/jasonethicseo/worktrail#what-gets-recorded">See what gets recorded.</a></p>
+<p class="ko">네. 처음 로컬로 설치하면 내 기기의 SQLite에 저장돼요. 호스팅을 쓴 적이 있다면 현재 저장 설정을 먼저 확인하세요. <a href="https://github.com/jasonethicseo/worktrail#what-gets-recorded">기록 범위 보기</a></p></details>
+<details><summary><span class="en">Can I try it without connecting an agent?</span><span class="ko">에이전트에 연결하기 전에 시험할 수 있나요?</span></summary>
+<p class="en">Yes. The <a href="https://github.com/jasonethicseo/worktrail#isolated-trial">isolated local trial</a> uses a separate example and temporary storage. It exercises recording and retrieval across two processes without a model or prompt hooks.</p>
+<p class="ko">네. <a href="https://github.com/jasonethicseo/worktrail#isolated-trial">독립 로컬 실습</a>은 별도 예시와 임시 저장소를 사용해요. 모델이나 프롬프트 훅 없이 두 프로세스에서 기록하고 다시 찾아봅니다.</p></details>
+</div>
+</section>
+</main>
+<dialog id="film" aria-labelledby="film-title">
+<div class="part"><strong id="film-title"><span class="en">62 days later</span><span class="ko">62일 뒤</span></strong><button type="button" id="dismiss" autofocus><span class="en">Close ×</span><span class="ko">닫기 ×</span></button></div>
+<video controls playsinline preload="none" aria-labelledby="film-title"></video>
+<div class="part"><a href="#story" id="transcript"><span class="en">Read the full story ↓</span><span class="ko">전체 이야기 읽기 ↓</span></a><a id="download" href="worktrail-62-days-en.mp4" download><span class="en">Download MP4</span><span class="ko">영상 저장</span></a></div>
+</dialog>
+<footer class="wrap"><a class="brand" href="#top">Worktrail ↑</a><a href="https://casebook-api.syncflo.cloud/demo/en/guide.html"><span class="en">Guide</span><span class="ko">사용 가이드</span></a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a><a href="https://github.com/jasonethicseo/worktrail/blob/master/LICENSE">FSL-1.1-ALv2 ↗</a></footer>
+<script>
+const language = document.getElementById('language')
+const watch = document.getElementById('watch')
+const film = document.getElementById('film')
+const video = film.querySelector('video')
+watch.onclick = event => {
+  if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
+  event.preventDefault()
+  film.showModal()
+  video.src = watch.href
+  video.play().catch(() => {})
+}
+for (const id of ['dismiss','transcript']) document.getElementById(id).onclick = () => film.close()
+film.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load() })
+const englishTitle = document.title
+const copies = document.querySelectorAll('.copy')
+const isKorean = () => document.documentElement.lang === 'ko'
+function setLanguage(ko) {
+  document.documentElement.lang = ko ? 'ko' : 'en'
+  document.title = ko ? '“그때 그거, 우리 왜 안 썼지?” “썼어요.” | Worktrail' : englishTitle
+  for (const button of copies) {
+    button.hidden = false
+    button.querySelector('span').textContent = ko ? '복사' : 'Copy'
+  }
+  watch.href = 'worktrail-62-days-' + (ko ? 'ko' : 'en') + '.mp4'
+  document.getElementById('download').href = watch.href
+  language.hidden = false
+}
+setLanguage(new URL(location.href).searchParams.get('lang') === 'ko')
+language.onclick = () => {
+  setLanguage(!isKorean())
+  const url = new URL(location.href)
+  if (isKorean()) url.searchParams.set('lang', 'ko')
+  else url.searchParams.delete('lang')
+  try { history.replaceState(null, '', url) } catch {}
+}
+for (const button of copies) {
+  button.onclick = async () => {
+    const ko = isKorean()
+    const prompt = button.closest('.prompt').querySelector(ko ? 'p.ko' : 'p.en')
+    const label = button.querySelector('span')
+    try {
+      await navigator.clipboard.writeText(prompt.textContent)
+      label.textContent = ko ? '복사 완료' : 'Copied'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(prompt)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      label.textContent = ko ? '선택됨' : 'Selected'
+    }
+    setTimeout(() => label.textContent = isKorean() ? '복사' : 'Copy', 2200)
+  }
+}
+function openLinkedDetail() {
+  if (location.hash === '#compare') document.getElementById('compare').open = true
+  if (location.hash === '#lookup') document.getElementById('lookup').open = true
+}
+openLinkedDetail()
+addEventListener('hashchange', openLinkedDetail)
+</script>
+</body>
+</html>

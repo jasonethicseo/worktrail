@@ -44,6 +44,7 @@ CLIENT_FILES = (
     "tools/hooks/casebook_hook.py",
     "tools/hooks/install_claude_hooks.sh",
     "tools/hooks/install_codex_hooks.sh",   # 확장 157호 — Codex 의 UserPromptSubmit(원문 수집)
+    "tools/hooks/install_gemini_hooks.sh",  # Antigravity(~/.gemini/config/hooks.json)·Gemini CLI(~/.gemini/settings.json)
     "tools/hooks/install_git_hook.sh",
     # 확장 112호 (D15638) — 받은 사람이 무엇을 해도 되는지 알 수 있어야 한다.
     # 전에는 묶음에도 저장소에도 없어 법적 기본값(모든 권리 유보)에 말없이 기대고 있었다.
@@ -434,7 +435,7 @@ and 3 replace the client, and the records are untouched.
 # 훅 명세는 베끼지 않고 install_claude_hooks.sh --print-spec 에서 읽는다. 손으로 옮기면 한쪽만
 # 고쳐졌을 때 조용히 갈린다 — 만든 사람 맥과 설치본이 갈리지 않게 하는 것이 #495 의 규율이다.
 def hook_spec() -> list[dict[str, Any]]:
-    """훅 여섯의 명세. 설치기가 쓰는 그 값 그대로 — 두 곳에 적지 않는다."""
+    """Claude Code 훅 명세. 설치기가 쓰는 그 값 그대로 — 두 곳에 적지 않는다."""
     import subprocess
     sh = source_root() / "tools" / "hooks" / "install_claude_hooks.sh"
     out = subprocess.run(["sh", str(sh), "--print-spec"], capture_output=True, text=True, timeout=10)
@@ -500,8 +501,8 @@ LOCAL_GLOBS = ("casebook/*.py", "casebook/core/*.py", "casebook/adapters/*.py",
 # 확장 130호 (D16054) — 조사·티켓은 private 에만: 로컬 묶음에도 싣지 않는다. 로컬 창은 Worktrail 만 띄우고
 # main.py 는 그 모듈 없이 돈다(조사 모드는 환경변수로만 켜고, 없으면 멈춘다).
 LOCAL_EXCLUDE = frozenset({
-    "casebook/core/app.py", "casebook/core/tickets.py", "casebook/core/workers.py", "casebook/core/prompts.py",
-    "casebook/core/prompt_ext.py", "casebook/core/ledger.py", "casebook/adapters/openai_llm.py",
+    "casebook/core/app.py", "casebook/core/tickets.py", "casebook/core/ticket_cases.py", "casebook/core/domains.py",
+    "casebook/core/workers.py", "casebook/core/prompts.py", "casebook/core/prompt_ext.py", "casebook/core/ledger.py", "casebook/adapters/openai_llm.py",
     "casebook/adapters/no_search.py", "casebook/adapters/http_api_legacy.py",
 })
 

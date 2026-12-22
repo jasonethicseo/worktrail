@@ -3,13 +3,14 @@
 #   sh tools/hooks/install_claude_hooks.sh
 #   sh tools/hooks/install_claude_hooks.sh --print-spec   # 넣는 훅 목록만 JSON 으로
 #
-# 여섯을 넣는다. 이 목록이 이 저장소의 .claude/settings.json 과 같아야 한다 —
+# 일곱을 넣는다. 이 목록이 플러그인의 hooks/hooks.json 과 같아야 한다 —
 # 만든 사람 맥과 설치본이 갈리면 테스터가 겪는 것이 내가 겪는 것과 달라진다(#495).
 #   SessionStart(startup|resume|clear|fork)  열린 스레드를 보여 준다
 #   SessionStart(compact)                    압축 직후 "요약에만 남은 것을 먼저 기록하라"
 #   PreCompact                               압축 직전 체크포인트(anchor 갱신)
 #   SessionEnd                               세션을 닫을 때 체크포인트
 #   PostToolUse(Bash)                        HEAD 가 움직였으면 커밋을 붙인다(async — Bash 를 막지 않는다)
+#   PostToolUse(AskUserQuestion)             선택 답변을 한 건으로 남기고 source_ref 를 알린다
 #   UserPromptSubmit                         사람이 친 원문을 맥에 남기고 source_ref 를 알린다(네트워크 없음, 상한 5초)
 # 저장소마다 거는 git post-commit 훅(install_git_hook.sh)은 터미널에서 손으로 친 커밋용이라 별개다.
 # 기존 설정은 병합한다(덮어쓰지 않는다). 같은 훅이 이미 있으면 갈아 끼운다 — 여러 번 돌려도 안전하다.
@@ -21,6 +22,7 @@ SPEC='[
  {"event":"PreCompact","matcher":null,"arg":"checkpoint pre-compact","status":null},
  {"event":"SessionEnd","matcher":null,"arg":"checkpoint session-end","status":null},
  {"event":"PostToolUse","matcher":"Bash","arg":"post-commit","status":null,"async":true},
+ {"event":"PostToolUse","matcher":"AskUserQuestion","arg":"choice","status":null,"timeout":5},
  {"event":"UserPromptSubmit","matcher":null,"arg":"prompt","status":null,"timeout":5}
 ]'
 

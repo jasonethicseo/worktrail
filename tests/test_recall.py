@@ -55,9 +55,59 @@ def test_find_는_스레드를_가로질러_한_줄씩_번호와_함께(app, tmp
     note = by[f"{a}:1"]
     assert note["kind"] == "note" and note["interpretation"] is True and note["note_kind"] == "finding"
     assert [x["ref"] for x in t.find("concurrent writes")["records"]] == [f"D{new}"]   # 본문도 찾는다(줄은 제목만)
-    assert t.find("pagination nonexistentword")["records"] == []
+    partial = t.find("pagination nonexistentword")
+    assert partial["total"] == 0 and partial["partial_total"] == len(refs)
+    assert partial["records"] == [dict(row, missing=["nonexistentword"]) for row in f["records"]]
     with pytest.raises(InputError):
         t.find("   ")
+
+
+def test_find_partial_rank_and_missing(app, tmp_path):
+    t = Tools(app, USER)
+    cid = app.open_thread(USER, "ranking", _git_repo(tmp_path / "w"))["case_id"]
+    # alpha + beta (1/3 + 1/2)는 gamma (1)보다 희소성 합이 작아도 두 낱말이 맞아 앞선다.
+    for line in ("alpha beta", "gamma", "alpha first", "alpha second", "beta only"):
+        app.decide(USER, cid, line, authority="user")
+    result = t.find("alpha beta gamma", limit=2)
+    assert result["partial_total"] == 5
+    assert [(r["line"], r["missing"]) for r in result["records"]] == [
+        ("alpha beta", ["gamma"]), ("gamma", ["alpha", "beta"])]
+    empty = t.find("unknownword absentword")
+    assert empty["records"] == empty["evidence"] == []
+    assert empty["total"] == empty["partial_total"] == 0
+
+
+def test_find_preserves_full_matches_and_evidence(app, tmp_path):
+    t, a, b, old, new = _setup(app, tmp_path)
+    app.decide(USER, a, "pagination only", authority="user")
+    for i in range(6):
+        t.add_evidence(a, f"offset pagination sample {i}")
+    query = "offset pagination"
+    refs = [f"{a}:1", f"D{new}", f"D{old}"]
+    evidence = [f"E{x['evidence_id']}" for x in app.search_evidence(USER, query, limit=5)]
+    assert len(evidence) == 5
+    for limit in (1, 3, 4, 8, 9):
+        result = t.find(query, limit=limit)
+        rows = result["records"]
+        assert result["total"] == 3
+        assert [r["ref"] for r in rows[:3]] == refs[:limit]
+        assert all("missing" not in r for r in rows[:3])
+        assert [e["ref"] for e in result["evidence"]] == evidence[:max(0, limit - 3)]
+        assert [r["missing"] for r in rows[3:]] == ([["offset"]] if limit == 9 else [])
+
+
+def test_find_partial_visibility(app, tmp_path):
+    t = Tools(app, USER)
+    other = app.db.add("user", {"name": "other", "email": "other@test", "password": "x"})["id"]
+    for uid, status in ((USER, "open"), (USER, "resolved"), (USER, "archived"), (other, "open")):
+        cid = app.open_thread(uid, "scope test", _git_repo(tmp_path / f"{uid}-{status}"))["case_id"]
+        app.decide(uid, cid, f"visibleword {status} {uid}", authority="user")
+        if status != "open":
+            app.set_status(uid, cid, status)
+    for include_closed, statuses in ((True, ["open", "resolved"]), (False, ["open"])):
+        result = t.find("visibleword absentword", include_closed=include_closed)
+        assert {r["line"] for r in result["records"]} == {f"visibleword {s} {USER}" for s in statuses}
+        assert result["partial_total"] == len(statuses)
 
 
 def test_find_의_증거_발췌는_여러_줄이어도_맞은_낱말을_보인다(app, tmp_path):

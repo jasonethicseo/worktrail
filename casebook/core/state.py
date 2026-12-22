@@ -18,12 +18,12 @@ import re
 from typing import Any
 
 from .errors import InputError, NotFoundError
-from casebook.core.headline import check as check_headline, check_addressed
+from casebook.core.headline import check as check_headline, check_addressed, title_of
 
 AUTHORITIES = ("agent", "user")
 STATE_EVENTS = ("decision_recorded", "constraint_recorded", "hypothesis_ruled_out")
 # 확장 16호 — scope. thread: 이 스레드가 닫히면 같이 archive. repo: 저장소의 모든 스레드에 유효(durable state 로 승격).
-# 승격은 닫힘의 부산물이 아니라 선언의 결과다. repo 항목의 supersede 는 같은 저장소의 다른 스레드에서도 된다.
+# 승격은 닫힘의 부산물이 아니라 선언의 결과다. 명시적인 supersede 는 같은 저장소의 다른 스레드에서도 된다.
 SCOPES = ("thread", "repo")
 
 # 확장 15호 — 선언(declaration): focus · open · next. mutable 컬럼이 아니라 append-only 이벤트이고
@@ -60,24 +60,37 @@ def _owned_evidence(db, user_id: int, evidence_ids: list[int] | None) -> list[in
     return ids
 
 
-def _active_of(db, case_id: int, event_type: str) -> list[dict[str, Any]]:
-    events = db.query("ledger", where={"case_id": case_id, "event_type": event_type}, order="id")
-    superseded = {e["payload"].get("supersedes") for e in events if e["payload"].get("supersedes")}
-    return [e for e in events if e["id"] not in superseded]
+def _title(event: dict) -> str:
+    p = event["payload"]
+    return title_of(p.get("statement") or p.get("term"))
 
 
-def _active_repo_scope(db, case_ids: set[int], event_type: str) -> list[dict[str, Any]]:
-    """저장소의 모든 스레드에서 scope=repo 인 활성 이벤트. supersede 는 스레드를 넘어 추적한다."""
-    events: list[dict[str, Any]] = []
-    for cid in sorted(case_ids):
-        events += db.query("ledger", where={"case_id": cid, "event_type": event_type}, order="id")
-    superseded = {e["payload"].get("supersedes") for e in events if e["payload"].get("supersedes")}
-    return sorted((e for e in events if e["id"] not in superseded and e["payload"].get("scope") == "repo"),
-                  key=lambda e: e["id"])
+def _active_of(db, case_id: int, event_type: str, siblings: set[int] | None = None,
+               replaced: list[dict] | None = None) -> list[dict]:
+    """같은 사용자의 저장소에서 대체를 먼저 적용한다. 선언은 해당 스레드만 읽는다."""
+    events = []
+    for cid in siblings or {case_id}:
+        events.extend(db.query("ledger", where={"case_id": cid, "event_type": event_type}, order="id"))
+    events.sort(key=lambda e: e["id"])
+    by = {e["payload"]["supersedes"]: e for e in events if e["payload"].get("supersedes")}
+    if replaced is not None:
+        prefix = {"decision_recorded": "D", "constraint_recorded": "C", "term_defined": "T"}[event_type]
+        for old in events:
+            new = by.get(old["id"])
+            if old["case_id"] != case_id or not new or new["case_id"] == case_id:
+                continue
+            while new["id"] in by and new["case_id"] != case_id:  # 여러 번 옮겨 갔으면 마지막 것을 가리킨다
+                new = by[new["id"]]
+            if new["case_id"] == case_id or new["payload"].get("scope") == "repo":
+                continue  # 이 스레드나 repo_state 에 이미 보인다
+            replaced.append({"old_ref": f"{prefix}{old['id']}", "old_title": _title(old),
+                             "new_ref": f"{prefix}{new['id']}", "new_title": _title(new), "case_id": new["case_id"]})
+    return [e for e in events if e["id"] not in by and
+            (e["case_id"] == case_id or e["payload"].get("scope") == "repo")]
 
 
 def superseded_of(db, case_id: int, event_type: str, kind: str) -> list[dict[str, Any]]:
-    """확장 56호 — 이 스레드에서 대체된 결정·제약. 갈음한 것이 다른 스레드(저장소 규칙)에 있어도 찾는다.
+    """확장 56호 — 이 스레드에서 대체된 결정·제약. 갈음한 것이 다른 스레드에 있어도 찾는다.
     resume 에는 넣지 않는다(에이전트 문맥이 아니라 사람 화면의 것) — 찾기에서 누른 대체된 기록이 갈 자리다."""
     mine = db.query("ledger", where={"case_id": case_id, "event_type": event_type}, order="id")
     if not mine:
@@ -98,14 +111,13 @@ def superseded_of(db, case_id: int, event_type: str, kind: str) -> list[dict[str
 
 def _check_supersedes(db, case: dict, supersedes: int | None, event_type: str, siblings: set[int] | None, what: str):
     if supersedes is None:
-        return None
+        return None, {}
     prev = db.get("ledger", int(supersedes))
-    same_case = prev is not None and prev["case_id"] == case["id"]
-    same_repo = (prev is not None and siblings is not None and prev["case_id"] in siblings
-                 and prev["payload"].get("scope") == "repo")
-    if prev is None or prev["event_type"] != event_type or not (same_case or same_repo):
-        raise NotFoundError(f"{what} to supersede not found in this thread (or, for repo scope, in this repository)")
-    return int(supersedes)
+    if not prev or prev["event_type"] != event_type or prev["case_id"] not in (siblings or {case["id"]}):
+        raise NotFoundError(f"{what} to supersede not found in this repository. "
+                            "Check the ID. Do not save a new record without supersedes.")
+    info = {} if prev["case_id"] == case["id"] else {"superseded_case_id": prev["case_id"], "superseded_title": _title(prev)}
+    return prev["id"], info
 
 
 def record_decision(db, user_id: int, case: dict, statement: str, reason: str | None,
@@ -119,7 +131,7 @@ def record_decision(db, user_id: int, case: dict, statement: str, reason: str | 
     if scope not in SCOPES:
         raise InputError(f"scope must be one of {SCOPES}")
     ids = _owned_evidence(db, user_id, evidence_ids)
-    sup = _check_supersedes(db, case, supersedes, "decision_recorded", siblings, "decision")
+    sup, info = _check_supersedes(db, case, supersedes, "decision_recorded", siblings, "decision")
     e = db.add("ledger", {
         "case_id": case["id"], "turn_id": None, "event_type": "decision_recorded",
         "payload": {"statement": statement, "reason": reason or "", "evidence_ids": ids,
@@ -129,7 +141,7 @@ def record_decision(db, user_id: int, case: dict, statement: str, reason: str | 
                     # 확장 157호 — 이 결정이 나온 사용자 발화(utterances.py). 없으면 칸 자체가 없다.
                     **({"source_refs": source_refs} if source_refs else {})},
     })
-    return {"decision_id": e["id"], "supersedes": sup, "scope": scope}
+    return {"decision_id": e["id"], "supersedes": sup, "scope": scope, **info}
 
 
 def record_constraint(db, user_id: int, case: dict, statement: str, reason: str | None,
@@ -142,13 +154,13 @@ def record_constraint(db, user_id: int, case: dict, statement: str, reason: str 
         raise InputError(f"authority must be one of {AUTHORITIES}")
     if scope not in SCOPES:
         raise InputError(f"scope must be one of {SCOPES}")
-    sup = _check_supersedes(db, case, supersedes, "constraint_recorded", siblings, "constraint")
+    sup, info = _check_supersedes(db, case, supersedes, "constraint_recorded", siblings, "constraint")
     e = db.add("ledger", {
         "case_id": case["id"], "turn_id": None, "event_type": "constraint_recorded",
         "payload": {"statement": statement, "reason": reason or "", "authority": authority,
                     "supersedes": sup, "scope": scope, **({"source_refs": source_refs} if source_refs else {})},
     })
-    return {"constraint_id": e["id"], "supersedes": sup, "scope": scope}
+    return {"constraint_id": e["id"], "supersedes": sup, "scope": scope, **info}
 
 
 def record_term(db, user_id: int, case: dict, term: str, meaning: str, authority: str, supersedes: int | None,
@@ -163,12 +175,12 @@ def record_term(db, user_id: int, case: dict, term: str, meaning: str, authority
         raise InputError(f"authority must be one of {AUTHORITIES}")
     if scope not in SCOPES:
         raise InputError(f"scope must be one of {SCOPES}")
-    sup = _check_supersedes(db, case, supersedes, "term_defined", siblings, "term")
+    sup, info = _check_supersedes(db, case, supersedes, "term_defined", siblings, "term")
     e = db.add("ledger", {
         "case_id": case["id"], "turn_id": None, "event_type": "term_defined",
         "payload": {"term": term, "meaning": meaning, "authority": authority, "supersedes": sup, "scope": scope},
     })
-    return {"term_id": e["id"], "term": term, "supersedes": sup, "scope": scope}
+    return {"term_id": e["id"], "term": term, "supersedes": sup, "scope": scope, **info}
 
 
 def _term_item(e: dict) -> dict[str, Any]:
@@ -237,7 +249,15 @@ def resume(db, case: dict, mode: str = "continuity", siblings: set[int] | None =
     total = len(index)
     index = index[-50:]  # 색인은 최근 50건까지 — 나머지는 inspect/search 로
 
-    thread_c = [e for e in _active_of(db, case_id, "constraint_recorded") if e["payload"].get("scope", "thread") == "thread"]
+    replaced = [] if mode == "continuity" else None
+
+    def active(event_type):
+        events = _active_of(db, case_id, event_type, siblings, replaced)
+        return ([e for e in events if e["payload"].get("scope", "thread") == "thread"],
+                [e for e in events if e["payload"].get("scope") == "repo"])
+
+    thread_c, repo_c = active("constraint_recorded")
+    thread_t, repo_t = active("term_defined")
     constraints = [_item(e, "constraint") for e in thread_c]
     out: dict[str, Any] = {
         "case_id": case_id, "title": case["title"], "status": case["status"], "mode": mode,
@@ -248,7 +268,7 @@ def resume(db, case: dict, mode: str = "continuity", siblings: set[int] | None =
         "open": current_declaration(db, case_id, "open"),
         "next": current_declaration(db, case_id, "next"),
         # 확장 55호 — 용어는 어휘라 fresh 에서도 준다: 다음 에이전트가 같은 이름을 쓰게
-        "terms": [_term_item(e) for e in _active_of(db, case_id, "term_defined") if e["payload"].get("scope", "thread") == "thread"],
+        "terms": [_term_item(e) for e in thread_t],
         "evidence_count": total, "evidence_index": index,
         "last_activity": {"turn": turns[-1]["sequence"], "at": turns[-1]["created_at"]} if turns else None,
         "note": ("durable state only: what the machine observed, what the work committed to, and what evidence "
@@ -256,7 +276,7 @@ def resume(db, case: dict, mode: str = "continuity", siblings: set[int] | None =
     }
     refs: set[int] = set()
     if mode == "continuity":
-        thread_d = [e for e in _active_of(db, case_id, "decision_recorded") if e["payload"].get("scope", "thread") == "thread"]
+        thread_d, repo_d = active("decision_recorded")
         out["decisions"] = [_item(e, "decision") for e in thread_d]
         out["ruled_out"] = [{"ruled_out_id": e["id"], "hypothesis": e["payload"]["hypothesis"], "scope": e["payload"]["scope"],
                              "evidence_ids": e["payload"]["evidence_ids"], "recorded_at": e["created_at"]}
@@ -267,13 +287,15 @@ def resume(db, case: dict, mode: str = "continuity", siblings: set[int] | None =
             refs.update(r["evidence_ids"])
     if siblings is not None:
         rs: dict[str, Any] = {"repo": repo, "threads": sorted(siblings),
-                              "constraints": [_item(e, "constraint") for e in _active_repo_scope(db, siblings, "constraint_recorded")],
-                              "terms": [_term_item(e) for e in _active_repo_scope(db, siblings, "term_defined")]}
+                              "constraints": [_item(e, "constraint") for e in repo_c],
+                              "terms": [_term_item(e) for e in repo_t]}
         if mode == "continuity":
-            rs["decisions"] = [_item(e, "decision") for e in _active_repo_scope(db, siblings, "decision_recorded")]
+            rs["decisions"] = [_item(e, "decision") for e in repo_d]
             for d in rs["decisions"]:
                 refs.update(d["evidence_ids"])
         out["repo_state"] = rs
+        if replaced:
+            out["replaced_elsewhere"] = replaced
     out["evidence_refs"] = sorted(refs)   # open state·결정·배제가 실제로 가리키는 evidence 만
     return out
 

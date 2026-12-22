@@ -111,6 +111,71 @@ def test_프롬프트_훅은_원문을_남기고_같은_턴에_ref_를_알리고
     assert _hook(["prompt"], {"prompt": "   "}, env) == {}           # 빈 입력은 남길 것이 없다
 
 
+def _choice():
+    questions = [{"question": "저장 위치?", "options": [{"label": "로컬", "description": "설명"}, {"label": "서버"}]},
+                 {"question": "대상?", "options": [{"label": "문서"}, {"label": "코드"}]}]
+    return {"tool_name": "AskUserQuestion", "tool_use_id": "toolu_" + "a" * 24,
+            "tool_input": {"questions": questions}, "session_id": "s", "cwd": "/repo",
+            "tool_response": {"questions": questions, "answers": {"저장 위치?": "로컬", "대상?": ["문서", "  직접\n입력 "]},
+                              "annotations": {"저장 위치?": {"notes": "  "},   # 빈 메모는 줄을 만들지 않는다
+                                              "대상?": {"notes": " 메모  그대로 ", "preview": "제외"}}}}
+
+
+def test_선택_답변은_앞선_프롬프트와_별도로_결정에_붙는다(wt, tmp_path, cap_dir):
+    capture.capture_prompt({"prompt": "물어봐", "prompt_id": PID})
+    event = _choice()
+    ctx = capture.capture_choice(event)["hookSpecificOutput"]["additionalContext"]
+    ref = ctx.splitlines()[0].removeprefix("casebook source_ref: ")
+    assert ref == event["tool_use_id"] and f'source_refs=["{ref}"]' in ctx and "Before you end" not in ctx
+    t = Tools(wt, 1)
+    cid = t.open_thread("선택", _git_repo(tmp_path / "r"), topic="검증")["case_id"]
+    did = _did(t.decide(cid, "로컬에 저장", authority="user", capture=True, source_refs=[ref], next=NEXT, owner="user"))
+    assert t.inspect(ref=f"D{did}")["sources"] == [{"source_ref": ref, "pending": True}]
+    capture.capture_choice(event)
+    assert capture.upload_once(t.record_utterances)["sent"] == 2
+    assert t.inspect(ref=f"D{did}")["sources"][0]["content"] == (
+        "AskUserQuestion 선택 답변 (프롬프트 아님)\n\n"
+        "에이전트 질문: 저장 위치?\n제시된 선택지: 로컬 / 서버\n사용자 답변: 로컬\n\n"
+        "에이전트 질문: 대상?\n제시된 선택지: 문서 / 코드\n사용자 답변: 문서\n사용자 답변:   직접\n입력 \n"
+        "사용자 메모:  메모  그대로 ")
+    assert utterances.lookup(wt.db, 1, [PID])[0]["content"] == "물어봐"
+
+
+def test_선택_훅_JSON_문자열과_잘못된_id(tmp_path, cap_dir):
+    event = _choice()
+    event["tool_response"] = json.dumps(event["tool_response"])
+    event["tool_use_id"] = "../bad"
+    env = _env(tmp_path, cap_dir)
+    env["CASEBOOK_DB"] = str(tmp_path)  # DB 열기 실패 → spool 에 남는다
+    out = _hook(["choice"], event, env)
+    assert out["hookSpecificOutput"]["hookEventName"] == "PostToolUse"
+    path, = capture.pending()
+    item = json.loads(path.read_text())
+    assert len(path.stem) == 32 and path.stem == item["prompt_id"]
+    assert path.stem in out["hookSpecificOutput"]["additionalContext"]
+    assert (item["session_id"], item["worktree"], item["client"]) == ("s", "/repo", "claude-code")
+    assert "systemMessage" not in out and not (cap_dir / "notice").exists()
+    event.pop("tool_use_id")
+    _hook(["choice"], event, _env(tmp_path, cap_dir))
+    rows = _drained(tmp_path, cap_dir, 2)
+    assert len(rows) == 2 and all(row["content"] == item["content"] for row in rows)
+
+
+def test_선택_취소_빈답_오류_꺼짐은_저장하지_않는다(tmp_path, cap_dir):
+    event = _choice()
+    env = _env(tmp_path, cap_dir)
+    for response in (None, "취소", [], {}, {"answers": {"다른 질문": "답"}}):
+        assert _hook(["choice"], dict(event, tool_response=response), env) == {}
+    for bad in (" ", [], ["문서", 1], {"value": "문서"}):
+        event["tool_response"]["answers"]["대상?"] = bad
+        assert capture.capture_choice(event) == {}
+    cap_dir.mkdir(exist_ok=True)
+    (cap_dir / "off").touch()
+    assert _hook(["choice"], _choice(), env) == {}
+    assert not capture.pending() and not capture.active() and not (tmp_path / "local.db").exists()
+    assert _hook(["choice"], _choice(), _env(tmp_path, cap_dir / "off")) == {}
+
+
 def test_Codex_훅은_turn_id_를_ref_로_쓰고_Codex_만_켠다(tmp_path, cap_dir):
     env = _env(tmp_path, cap_dir)
     out = _hook(["prompt", "codex"], {"prompt": "Codex 에서 친 말", "turn_id": TURN, "session_id": "cx",

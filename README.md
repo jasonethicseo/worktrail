@@ -172,3 +172,5 @@ For separately installed hooks, back up the settings and remove only the entries
 [Functional Source License 1.1, Apache 2.0 Future License](LICENSE) (FSL-1.1-ALv2). Worktrail is source-available. Review the license for the restriction on competing uses and the change to Apache 2.0 two years after each version is released.
 
 [![jasonethicseo/worktrail MCP server](https://glama.ai/mcp/servers/jasonethicseo/worktrail/badges/score.svg)](https://glama.ai/mcp/servers/jasonethicseo/worktrail)
+
+<!-- mcp-name: io.github.jasonethicseo/worktrail -->

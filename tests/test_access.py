@@ -27,7 +27,7 @@ def _db_with_users(*emails: str) -> tuple[SqliteDB, list[dict]]:
 # ── 경계: 어떤 경로가 운영자 것인가 ─────────────────────────────────────────
 
 @pytest.mark.parametrize("path", [
-    "/tickets/member", "/tickets/ticket", "/tickets/ticket/7/claim",
+    "/tickets/mine", "/tickets/ticket", "/tickets/ticket/7/case",
     "/app/intake", "/app/case/3/turn", "/app/case/3/turn/9", "/app/case/3/recovery",
     "/app/case/3/draft-query", "/app/case/3/web-lookup", "/app/case/3/record",
 ])

@@ -635,6 +635,21 @@
   .it summary .obs .ol{font-family:var(--mono);font-size:var(--fs-tiny);letter-spacing:.06em;margin-right:6px;color:var(--c-text-3);}
   .it[open] summary .bd,.it[open] summary .obs{display:none;}
   .sec.card .st .it summary .bd{margin-left:0;} .sec.card .st .it summary .obs{margin-left:0;}
+  .replay-edition .demo-note .fake{white-space:normal;flex:auto;border-radius:5px;max-width:100%}
+  .replay-edition .demo-note .cta{display:none}
+  .replay-edition .demo-note .what{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px}
+  .replay-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;margin-top:14px;font-size:13px}
+  .replay-links a,.trace-links a{color:var(--c-accent);text-decoration:underline;text-underline-offset:3px}
+  .trace-links{display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:6px;font-size:13px}
+  .trace-links span{color:var(--c-text-2)}
+  .replay-edition .find .hit{grid-template-columns:80px minmax(0,1fr)}
+  @media(max-width:640px){
+    .replay-edition .find .hit{grid-template-columns:minmax(0,1fr);gap:4px}
+    .replay-edition .find .hit .m{white-space:normal}
+    .replay-edition .top{gap:4px;padding-inline:8px}
+    .replay-edition .top .btn{padding:5px 7px}
+    .replay-edition .find #findQ{font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -841,6 +856,8 @@
   // 확장 63호 — 스냅샷 모드(D14800). 서버 대신 tools/demo_snapshot.py 가 긁어 둔 JSON 을 읽는다.
   // 화면 코드는 그대로이고 로그인·쓰기·과거 기록만 꺼진다. CFG.SNAPSHOT = 데이터 폴더(상대 경로).
   const SNAP = CFG.SNAPSHOT || "";
+  const replayEdition = !!SNAP && CFG.LANG === "en";
+  if (replayEdition) document.documentElement.classList.add("replay-edition");
   const snapFile = (path) => { const [p, q] = path.split("?"); const rid = q && (q.match(/repo_id=(\d+)/) || [])[1];
                                return SNAP + (p === "/prior" && rid ? "/prior/repo_" + rid : p) + ".json"; };
   if (SNAP) document.documentElement.classList.add("snapshot");
@@ -1733,7 +1750,7 @@
   const mark = (text, q) => {
     const t = String(text || ""), i = t.toLowerCase().indexOf(q.trim().toLowerCase());
     if (!q.trim() || i < 0) return esc(headline(t).head);
-    const from = Math.max(0, i - 40), head = (from ? "… " : "") + t.slice(from, i);
+    const from = Math.max(0, i - (replayEdition ? 120 : 40)), head = (from ? "… " : "") + t.slice(from, i);
     return esc(head) + `<mark>${esc(t.slice(i, i + q.trim().length))}</mark>` + esc(t.slice(i + q.trim().length, i + q.trim().length + 90)) + (t.length > i + q.trim().length + 90 ? " …" : "");
   };
 
@@ -1824,6 +1841,19 @@
     try { const q = await api("/join"); joinBadge(q.pending.length, q.enforced); } catch (e) {}   // 테스터면 403 — 자리를 그대로 숨겨 둔다
   }
 
+  // Build links from the very same review rows used by Find. No static evidence IDs.
+  function replaySources(e, to) {
+    if (!replayEdition) return "";
+    const en = LANG === "en";
+    const author = e.authority === "user" ? (en ? "User" : "사용자")
+      : e.kind === "note" || e.authority === "agent" ? (en ? "Agent" : "에이전트") : "";
+    const primary = e.evidence_id ? (en ? "Open evidence" : "근거 열기") : (en ? "Open thread" : "스레드 열기");
+    const ids = e.evidence_ids || [];
+    const stamp = new Date(e.at + 9*60*60*1000).toISOString().slice(5,16).replace("T"," ") + " KST";
+    const refs = ids.map(id => `<a href="#/threads/${e.case_id}/evidence?ev=${id}">${en ? "View evidence" : "근거 보기"} #${id} →</a>`).join("");
+    return `<div class="trace-links"><span>${stamp}</span>${author ? "<span>" + author + "</span>" : ""}<a href="${to}">${primary}</a>${refs}</div>`;
+  }
+
   async function findView(q) {
     view.classList.remove("thread", "status", "review", "dense"); view.classList.add("find");
     $("crumb").hidden = false; $("crumbText").textContent = tr("찾기"); $("crumbChip").textContent = tr("전체 기록"); $("crumbChip").className = "chip";
@@ -1833,6 +1863,11 @@
         <span style="font-size:12.5px;color:#67707b;">${tr("번호로도, 문장으로도. 누르면 그 스레드로 간다.")}</span></div>
       <input class="q" id="findQ" placeholder="${tr("D10258 · #452 · 또는 문장 일부")}" value="${esc(q || "")}" autocomplete="off" spellcheck="false">
       <div class="hint">${tr("번호는")} ${numTag("D", "결정")} · ${numTag("C", "제약")} · ${numTag("R", "배제")} · ${numTag("#", "스레드")}. ${tr("증거 원문은 앞 121자까지만 찾힌다.")}</div>
+      ${replayEdition ? `<div class="replay-links">
+        <b>${LANG === "en" ? "Try a search" : "예시 검색"}</b>
+        <a href="#/find/Postpone">Postpone</a><a href="#/find/delivery%20failures">delivery failures</a>
+        <a href="#/find/approval%20rule">approval rule</a><a href="#/find/assessmentValid">assessmentValid</a>
+      </div>` : ""}
       ${body}</div>`;
 
     if (!findCache) {
@@ -1875,12 +1910,12 @@
                    : e.evidence_id ? `#/threads/${e.case_id}/evidence?ev=${e.evidence_id}` : `#/threads/${e.case_id}`;   // 확장 55호 — 그 기록으로
           return `<div class="hit ${e.superseded_by ? "replaced" : ""}" data-id="${e.case_id}" data-to="${to}">
             <span class="kw kc kdot kc-${evCls(e)}">${kindLabel(e)}</span>
-            <div style="min-width:0;"><div class="tx">${mark(e[why] !== undefined && why !== "번호" ? e[why] : e.text, why === "번호" ? "" : q)}</div><div class="m">${meta}</div></div>
-            <span class="at" title="${fmtAbs(e.at)}">${fmtRel(e.at)}</span></div>`;
+            <div style="min-width:0;"><div class="tx">${replayEdition && why === "reason" ? "<strong>" + esc(headline(e.text).head) + "</strong><br>" : ""}${mark(e[why] !== undefined && why !== "번호" ? e[why] : e.text, why === "번호" ? "" : q)}</div><div class="m">${meta}</div>${replaySources(e, to)}</div>
+            ${replayEdition ? "" : `<span class="at" title="${fmtAbs(e.at)}">${fmtRel(e.at)}</span>`}</div>`;
         }).join("")
       : `<div class="cnt">${noneOfN(findCache.length)}</div>`;
     view.innerHTML = box(body);
-    view.querySelectorAll(".hit[data-id]").forEach((el) => el.addEventListener("click", () => { location.hash = el.dataset.to || ("#/threads/" + el.dataset.id); }));
+    view.querySelectorAll(".hit[data-id]").forEach((el) => el.addEventListener("click", (event) => { if (event.target.closest("a")) return; location.hash = el.dataset.to || ("#/threads/" + el.dataset.id); }));
     const ob = $("findOrder"); if (ob) ob.addEventListener("click", () => { findFirst = !findFirst; render(); });
     wireFind(q);
   }
@@ -1926,13 +1961,18 @@
   });
   document.addEventListener("scroll", hideChip, true); window.addEventListener("hashchange", hideChip);
 
+  let findTyping = false;
   function wireFind(q) {
     const el = $("findQ"); if (!el) return;
-    el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+    if (!replayEdition || !q || findTyping) {
+      el.focus({ preventScroll: replayEdition });
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+    findTyping = false;
     let t = null;
     el.addEventListener("input", () => {
       clearTimeout(t);
-      t = setTimeout(() => { const v = el.value; history.replaceState(null, "", "#/find/" + encodeURIComponent(v)); render(); }, 180);
+      t = setTimeout(() => { if (!el.isConnected) return; findTyping = true; const v = el.value; history.replaceState(null, "", "#/find/" + encodeURIComponent(v)); render(); }, 180);
     });
   }
 
@@ -2150,6 +2190,16 @@
           // 한국어 데모에만 실제 기록을 다시 쓴 주제가 하나 얹힌다(tools/demo_seed_data_real.py). --no-real 로 빼면 이 줄도 되돌린다.
           ? "가상 팀의 커머스 백엔드 4주치는 지어낸 기록입니다 · 주제 '실제 제작 기록' 만 이 제품을 만들며 남긴 실제 기록을 줄여 옮긴 것"
           : "이 데모의 기록은 지어낸 것입니다 · 가상 팀의 커머스 백엔드 4주치");
+    if (replayEdition && note && fake) {
+      const en = LANG === "en", suffix = en ? "" : "?lang=ko";
+      note.innerHTML = `<a href="./${suffix}">${en ? "← Replay" : "← 데모"}</a>
+        <b>${en ? "Worktrail workspace" : "Worktrail 작업 공간"}</b>
+        <a href="guide.html${suffix}">${en ? "Guide" : "가이드"}</a>
+        <a href="./${suffix}#install">${en ? "Install" : "설치"}</a>`;
+      fake.textContent = en
+        ? "Read-only samples · Scheduling cases are reconstructions. Delivery and commerce records are fictional."
+        : "읽기 전용 영문 샘플 · 일정 사례는 재구성했으며 전송과 쇼핑몰 기록은 가상입니다.";
+    }
     paintStamp();
   }
   // 데모 도장("읽기 전용 데모 · 갱신 …")은 meta.json 을 받은 뒤 한 번만 그려졌다. 언어를 바꿔도

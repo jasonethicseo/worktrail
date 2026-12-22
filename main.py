@@ -12,11 +12,12 @@
     CASEBOOK_EFFORT        답변 호출 reasoning effort 기본값 (none/low/medium)
     CASEBOOK_INVITE_CODES  가입 초대 코드, 콤마 구분 (확장 2호). 비우면 열린 가입 — 로컬 전용
     CASEBOOK_WEB_SEARCH    답변 호출 내장 web_search 기본값 0/1 (확장 3호). 턴 요청의 web 이 우선
+    CASEBOOK_TECH_DOMAINS  티켓을 나눌 tech domain 목록, 콤마 구분 (#713). 비우면 domain 기능이 화면에서 숨는다
 
 프론트 연결(config 만 바꾼다):
     web/app/config.js            APP_BASE:  http://localhost:8787/app
                                  AUTH_BASE: http://localhost:8787/auth
-    web/tickets/tickets.config.js TICKETS_BASE: http://localhost:8787/tickets (+ 위 둘)
+    (티켓은 조사 앱 안의 목록이다 — #713 에서 티켓 보드 web/tickets 를 지웠다. 앱은 APP_BASE 의 /app 을 /tickets 로 바꿔 부른다)
 
 Xano background task 의 자리는 드레이너 스레드 풀이다 — 엔드포인트는 즉시 응답하고
 (202 의미) 워커는 뒤에서 돈다. 스레드가 여럿인 이유: 답변 호출은 p50 14초·꼬리 70초라
@@ -89,6 +90,14 @@ def build(db_path: str):
     return casebook, Tickets(db)
 
 
+def build_domains(casebook, tickets):
+    """#713 3단계 — 운영자가 정한 tech domain 목록(CASEBOOK_TECH_DOMAINS, 콤마 구분). 조사 모드에서만, 비면 기능이 숨는다."""
+    if tickets is None:
+        return None
+    from casebook.core.domains import TechDomains, parse_names
+    return TechDomains(casebook.db, parse_names(os.environ.get("CASEBOOK_TECH_DOMAINS")), classifier=casebook.llm)
+
+
 def start_drainers(casebook: Worktrail, count: int) -> list[threading.Thread]:
     def _drain(name: str) -> None:
         while True:
@@ -142,7 +151,7 @@ def main() -> None:
         log.info("access enforcement on (grandfathered %s existing users)", n)
 
     uvicorn.run(create_app(casebook, tickets, cors_origins=cors_origins,
-                           enforce_access=enforce_access),
+                           enforce_access=enforce_access, domains=build_domains(casebook, tickets)),
                 host=args.host, port=args.port)
 
 

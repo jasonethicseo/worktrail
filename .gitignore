@@ -17,3 +17,6 @@ deploy/local.env
 
 # 프론트 로컬 오버라이드 — 서버 API 로 붙일 때 (web/app/config.local.js)
 web/app/config.local.js
+
+# carry — 다른 도구가 모은 에이전트 세션 기록. 이 맥에만 둔다
+.carry/

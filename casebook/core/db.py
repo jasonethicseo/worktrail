@@ -23,10 +23,11 @@ JSON_COLS: dict[str, frozenset[str]] = {
     "evidence": frozenset({"source"}),
     "ledger": frozenset({"payload"}),
     "record": frozenset({"error"}),
+    "case_card": frozenset({"content", "error"}),
     "turn": frozenset({"error"}),
     "ticket_event": frozenset({"payload"}),
     "ticket_comment": frozenset({"anchor"}),
-    "ticket_snapshot": frozenset({"brief", "evidence_bundle"}),
+    "ticket_snapshot": frozenset({"brief", "evidence_bundle", "links"}),
 }
 
 DDL = """
@@ -61,7 +62,8 @@ CREATE TABLE IF NOT EXISTS "case" (
   schema_version INTEGER,
   brief_cache TEXT,
   user_id INTEGER,
-  brief_cache_turn_id INTEGER
+  brief_cache_turn_id INTEGER,
+  action_key TEXT                   -- 2026-11-30 #713: 첫 질의로 연 케이스의 멱등 열쇠(start_case). 그 밖의 길은 비워 둔다
 );
 
 CREATE TABLE IF NOT EXISTS message (
@@ -126,6 +128,20 @@ CREATE TABLE IF NOT EXISTS record (
   created_at INTEGER NOT NULL,
   version INTEGER,
   status TEXT,
+  content TEXT,
+  error TEXT,
+  finished_at INTEGER,
+  case_id INTEGER,
+  turn_id INTEGER
+);
+
+-- 완료 사례 카드: 조사를 해결로 표시할 때 턴별 브리프 이력에서 한 번 굳힌다(#650 D23285·D23289).
+-- content = {symptom, cause, cause_settled, ruled_out[], resolution[]}. 다시 열었다 닫으면 새 version.
+CREATE TABLE IF NOT EXISTS case_card (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at INTEGER NOT NULL,
+  version INTEGER,
+  status TEXT,                      -- pending | created | failed
   content TEXT,
   error TEXT,
   finished_at INTEGER,
@@ -201,7 +217,9 @@ CREATE TABLE IF NOT EXISTS ticket_snapshot (
   record_content TEXT,
   ticket_id INTEGER,
   published_by INTEGER,
-  action_key TEXT
+  action_key TEXT,
+  note TEXT,                        -- 2026-11-18 #650: 인계 묶음은 사람이 쓴 메모와 링크다. 위의 셋은 옛 묶음 기록
+  links TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ticket_snapshot_ver ON ticket_snapshot(ticket_id, version);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ticket_snapshot_key
@@ -240,6 +258,23 @@ class SqliteDB:
                 except sqlite3.OperationalError as exc:   # 다른 프로세스가 먼저 더했다
                     if "duplicate column" not in str(exc):
                         raise
+            snap_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(ticket_snapshot)")}
+            for col in ("note", "links"):            # 2026-11-18 #650 — 메모·링크 묶음 전에 만든 DB
+                if col not in snap_cols:
+                    try:
+                        self.conn.execute(f"ALTER TABLE ticket_snapshot ADD COLUMN {col} TEXT")
+                    except sqlite3.OperationalError as exc:
+                        if "duplicate column" not in str(exc):
+                            raise
+            if "action_key" not in {r[1] for r in self.conn.execute('PRAGMA table_info("case")')}:
+                try:                         # 2026-11-30 #713 — 첫 질의로 케이스를 열기 전에 만든 DB
+                    self.conn.execute('ALTER TABLE "case" ADD COLUMN action_key TEXT')
+                except sqlite3.OperationalError as exc:
+                    if "duplicate column" not in str(exc):
+                        raise
+            # 열이 생긴 뒤에야 걸 수 있어 DDL 이 아니라 여기 둔다 — 옛 DB 에서는 위 ALTER 가 먼저다
+            self.conn.execute('CREATE UNIQUE INDEX IF NOT EXISTS ux_case_user_key ON "case"(user_id, action_key) '
+                              "WHERE action_key IS NOT NULL")
 
     # ── 시간 ─────────────────────────────────────────────────────────
     @staticmethod

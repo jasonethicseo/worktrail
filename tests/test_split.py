@@ -18,7 +18,8 @@ from casebook.core.db import SqliteDB  # noqa: E402
 from casebook.core.worktrail import Worktrail  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INVESTIGATION = ("casebook/core/app.py", "casebook/core/tickets.py", "casebook/core/workers.py",
+INVESTIGATION = ("casebook/core/app.py", "casebook/core/tickets.py", "casebook/core/ticket_cases.py", "casebook/core/domains.py",
+                 "casebook/core/workers.py",
                  "casebook/core/prompts.py", "casebook/core/prompt_ext.py", "casebook/core/ledger.py",
                  "casebook/adapters/openai_llm.py", "casebook/adapters/no_search.py",
                  "casebook/adapters/http_api_legacy.py")

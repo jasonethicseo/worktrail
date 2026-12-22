@@ -5,7 +5,6 @@
 # Xano 시절 화면·실험
 experiments/
 web/app/
-web/tickets/
 
 # 빌드 산물 (private 에서도 추적을 풀어야 한다)
 casebook.egg-info/
@@ -33,7 +32,8 @@ tools/deploy.sh
 
 # 위 것들에만 기대는 시험
 tests/test_import_xano.py
-tests/test_ticket_sequences.py
+tests/test_ticket_cases.py
+tests/test_domains.py
 tests/test_prompt_envelopes.py
 
 # 옛 README(Xano 이식 개발 노트) — 공개 README 는 소개글이다 (확장 127호)
@@ -45,9 +45,12 @@ tests/test_demo_snapshot.py
 # 조사·티켓은 private 에만 (확장 130호, D16054) — Worktrail 의 문은 이것들을 하나도 import 하지 않는다
 casebook/core/app.py
 casebook/core/tickets.py
+casebook/core/ticket_cases.py
+casebook/core/domains.py
 casebook/core/workers.py
 casebook/core/prompts.py
 casebook/core/prompt_ext.py
+casebook/core/similar.py
 casebook/core/ledger.py
 casebook/adapters/openai_llm.py
 casebook/adapters/no_search.py
@@ -60,7 +63,14 @@ tests/test_invite_signup.py
 tests/test_ledger_events.py
 tests/test_measurement.py
 tests/test_prompt_ext.py
+tests/test_similar_cases.py
 tests/test_web_option.py
+# 조사 앱 화면 사전을 읽는 시험 — web/app 은 공개 트리에 없다 (D19151)
+tests/test_investigation_ui_lang.py
+# 완료 사례 카드 — 조사 객체(Casebook)와 카드 작업자로 서는 시험 (#650)
+tests/test_case_card.py
+# 서버 백업 프로그램(tools/backup_snapshot.py)을 부르는 시험 — 그 도구는 공개 트리에 없다
+tests/test_backup_snapshot.py
 # 영상 재료 도구(tools/film_*)를 부르는 시험 — 도구는 공개 트리에 없다 (2026-10-30)
 tests/test_film_live.py
 tests/test_film_restore.py

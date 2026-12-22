@@ -11,6 +11,7 @@ README.ko.md
 casebook/
 main.py
 pyproject.toml
+server.json
 
 # 공개 목록 자체 (서버 조립 파일은 내보내지 않는다 — 자체 호스팅은 안내하지 않는다, 2026-09-16)
 deploy/public-include.txt
@@ -30,6 +31,7 @@ tools/demo_snapshot.py
 tools/hooks/
 tools/public_manifest.py
 tools/release.sh
+tools/try_worktrail.py
 
 # 화면
 web/join/

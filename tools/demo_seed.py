@@ -130,7 +130,12 @@ def seed(db_path: str, work: pathlib.Path, lang: str = "ko", real: bool = True,
     moved = days_to_shift(THREADS, now or now_seoul()) if shift else 0
     TOPICS, THREADS = shift_all(TOPICS, moved), shift_all(THREADS, moved)
     start_stamp = shift_all("2026-08-17 09:00", moved)
-    if lang != "en":
+    if lang == "en":
+        # Append after shifting. Keep old thread IDs and the dates quoted in the replay.
+        from tools import demo_replay_en
+        TOPICS = [*TOPICS, *demo_replay_en.TOPICS]
+        THREADS = {**THREADS, **demo_replay_en.THREADS}
+    else:
         if real:
             # 한국어 데모에만 실제 기록을 다시 쓴 주제 하나를 얹는다(D16604). 실제 기록의 날짜는 사실이라 밀지 않는다.
             from tools.demo_seed_data_real import TOPICS as REAL_TOPICS, THREADS as REAL_THREADS  # noqa: PLC0415
@@ -161,7 +166,13 @@ def seed(db_path: str, work: pathlib.Path, lang: str = "ko", real: bool = True,
 
         for step in th["steps"]:
             Clock.set(step["t"])
-            if "turn" in step:
+            if "source" in step:
+                # A sample statement is evidence in its own right, not an agent note.
+                ev = wt.external_turn(uid, cid, step["source"], f"{key}-{step['t']}-source",
+                                      note=None, source={"via": "mcp"})
+                evs.append(ev["evidence_id"])
+                wt.run_workers()
+            elif "turn" in step:
                 s = step["turn"]
                 # 확장 159호 — 노트의 관찰은 증거가 아니다. 기계 출력은 증거로 먼저 넣고 노트가 그것을 가리킨다.
                 ev = wt.external_turn(uid, cid, s["ev"], f"{key}-{step['t']}-ev", note=None, source={"via": "mcp"})

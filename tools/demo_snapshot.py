@@ -41,6 +41,8 @@ from casebook.adapters.ui_server import CONFIG_TAG, split_remote  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "web/worktrail/index.html"
+EN_INTRO = ROOT / "web/landing/en.html"
+EN_GUIDE = ROOT / "web/landing/guide.html"
 LANDING = ROOT / "web/landing/index.html"      # 소개 — 한국어 데모 폴더의 intro/ 로 간다
 FILM = ROOT / "web/landing/film"               # 소개 영상 — intro/film/ 로 간다
 DOCS = ROOT / "web/landing/docs/index.html"    # 사용 문서 — intro/docs/ 로 간다
@@ -249,6 +251,17 @@ def build(get: Getter, page: str, out: pathlib.Path, masks: list[str], topics: l
     # 영어 기록에 한국어 상단바가 얹히는 화면이 된다(레딧에서 올 사람이 보는 것이 정확히 이것이다).
     (tmp / "index.html").write_text(page.replace(CONFIG_TAG, '<script>window.CASEBOOK_CONFIG={SNAPSHOT:"data",LANG:"%s"};</script>' % lang, 1),
                                     encoding="utf-8")
+    # 영어 첫 화면은 정적 사례다. 원래 화면은 같은 깊이에 두어 data/ 경로와 기존 #/ 링크를 보존한다.
+    if lang == "en" and EN_INTRO.is_file():
+        (tmp / "index.html").rename(tmp / "workspace.html")
+        shutil.copyfile(EN_INTRO, tmp / "index.html")
+        shutil.copyfile(EN_GUIDE, tmp / "guide.html")
+        for name in ("handoff.html", "worktrail-62-days.png",
+                     "worktrail-62-days-en.mp4", "worktrail-62-days-ko.mp4"):
+            shutil.copyfile(EN_INTRO.with_name(name), tmp / name)
+        (tmp / "blog").mkdir()
+        shutil.copyfile(EN_INTRO.parent / "blog" / "two-decisions.html",
+                        tmp / "blog" / "two-decisions.html")
     # 소개(랜딩) — 처음 온 사람이 "이게 무엇이고 왜 필요한가" 부터 읽는 자리. /demo/intro/ 로 나가고
     # 데모 띠가 그리로 잇는다. 한국어로 쓰여 있으므로 한국어 데모에만 둔다(영어판에는 놓지 않는다).
     if lang == "ko" and LANDING.is_file():

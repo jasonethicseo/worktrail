@@ -37,8 +37,8 @@ REQUEST_ID_META = "casebook/request_id"   # mcp_server.REQUEST_ID_META 와 같�
 TOOL_TIMEOUT = 90.0                       # 확장 103호 — 한 번의 시도에 주는 시간
 CALL_DEADLINE = 180.0                     # 확장 103호 — 호스트는 이 안에 반드시 답을 받는다
 
-__all__ = ["FACTS_TOOLS", "HIDDEN_TOOLS", "ModeError", "Proxy", "build_server", "default_worktree",
-           "host_schema", "main", "remote_url", "resolve", "serve"]
+__all__ = ["FACTS_TOOLS", "HIDDEN_TOOLS", "ModeError", "NoWorktree", "Proxy", "build_server", "default_worktree",
+           "host_schema", "main", "placeless", "remote_url", "resolve", "serve"]
 
 
 class LoginRequired(RuntimeError):
@@ -61,8 +61,17 @@ def _readable_error(exc: BaseException) -> str:
     return say(f"서버 연결에 실패했다: {raw}", f"Could not connect to the server: {raw}")
 
 
+class NoWorktree(RuntimeError):
+    """작업 폴더 없이 뜬 프록시가 이 호출의 저장소를 정하지 못했다."""
+
+
 def default_worktree() -> str:
     return os.environ.get("CASEBOOK_WORKTREE") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+
+
+def placeless(worktree: str) -> bool:
+    """호스트가 작업 폴더 없이 띄웠나. 파일시스템 뿌리에서 일하는 세션은 없다 — 화면 앱이 띄운 프로세스의 cwd 다."""
+    return os.path.realpath(worktree) == os.path.realpath(os.sep)
 
 
 def host_schema(tool: Any) -> dict[str, Any]:
@@ -263,11 +272,30 @@ class Proxy:
                 return param in ((t.input_schema or {}).get("properties") or {})
         return not self.tools
 
-    def with_facts(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+    def with_facts(self, name: str, args: dict[str, Any], client: str | None = None) -> dict[str, Any]:
         if name in FACTS_TOOLS:
             args = dict(args)
-            args["facts"] = threads.local_facts(args.get("worktree") or self.worktree)
+            args["facts"] = threads.local_facts(args.get("worktree") or self.where(client))
         return args
+
+    def where(self, client: str | None) -> str:
+        """이 호출의 worktree. 작업 폴더에서 뜬 프록시(Claude Code·Codex·Gemini CLI)는 늘 자기 폴더다.
+
+        Antigravity 는 프록시를 작업 폴더 없이 하나만 띄운다(cwd "/"). 그때는 그 호스트의 훅이 적어 둔 작업 폴더
+        표지를 읽는다(capture.where). 표지가 없거나 서로 다른 폴더가 동시에 열려 있으면 "/" 를 저장소로 삼지
+        않고 멈춘다 — 부른 쪽이 worktree 를 대면 된다."""
+        if not placeless(self.worktree):
+            return self.worktree
+        from casebook.adapters import capture
+        found = capture.where(capture.HOSTS.get(client or ""))
+        if found is None:
+            raise NoWorktree(say(
+                "이 연결은 작업 폴더 없이 떠 있어 어느 저장소의 일인지 알 수 없다. worktree 에 지금 일하는 폴더의 "
+                "절대 경로를 넣어 다시 부른다(폴더 없이 하는 대화면 worktree 에 chat 을 넣는다).",
+                "This connector was started without a working folder, so it cannot tell which repository this is. "
+                "Call again with worktree set to the absolute path of the folder you are working in "
+                "(for a conversation with no folder, pass worktree=\"chat\")."))
+        return found
 
     async def _send(self, name: str, args: dict[str, Any], request_id: str | None = None) -> Any:
         """한 번의 시도에 세운 벽시계 (확장 103호).
@@ -302,7 +330,11 @@ class Proxy:
             return types.CallToolResult(content=[types.TextContent(
                 type="text", text=say("casebook 서버에 다시 연결됐다. 도구 목록을 새로 불러온다.",
                                       "Reconnected to the casebook server. Refresh the tool list."))])
-        args = self.with_client(name, self.with_facts(name, args or {}), client)
+        try:
+            args = self.with_client(name, self.with_facts(name, args or {}, client), client)
+        except NoWorktree as exc:                # 서버에 가기 전에 멈춘다 — 틀린 저장소로 보내지 않는다
+            return types.CallToolResult(
+                content=[types.TextContent(type="text", text=f"casebook: {exc}")], is_error=True)
         # 한 호출에 열쇠 하나 — 다시 보내도 같은 열쇠라 서버가 한 번만 적는다. 입력칸이 아니라 _meta 로 간다.
         request_id = uuid.uuid4().hex if name in IDEMPOTENT_TOOLS else None
         try:
@@ -323,7 +355,8 @@ class Proxy:
 
 # 확장 40호 (2026-09-08) — 기록에 어느 클라이언트가 남겼는지를 붙인다. 프록시만 진짜 호스트를 본다:
 # 원격 문이 보는 것은 프록시이므로, 여기서 들은 이름을 기록 도구 셋에 실어 보낸다.
-# 실측: Claude Code "claude-code" (2.1.261) · Codex "codex-mcp-client" (0.147.0).
+# 실측: Claude Code "claude-code" (2.1.261) · Codex "codex-mcp-client" (0.147.0) ·
+# agy "antigravity-client" (1.5.5) · Gemini CLI "gemini-cli-mcp-client" (0.70.0, 2026-11-24).
 CLIENT_TOOLS = ("note_turn", "add_evidence", "decide", "add_utterance")
 
 

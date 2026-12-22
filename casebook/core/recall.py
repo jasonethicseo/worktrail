@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from typing import Any
 
 from . import review, search, threads, utterances
@@ -110,9 +111,9 @@ def _haystack(e: dict[str, Any]) -> str:
 
 
 def find(db, user_id: int, query: str, limit: int = FIND_LIMIT, include_closed: bool = True) -> dict[str, Any]:
-    """스레드를 가로질러 결정·제약·배제·선언·노트·닫은 결과를 찾는다(낱말 모두 포함, 최근 것 먼저).
-    남은 자리에는 증거 원문 검색(search_evidence)의 적중을 붙인다."""
-    toks = [t.casefold() for t in (query or "").split() if t.strip()]
+    """모든 낱말이 맞는 기록과 증거를 먼저 담고 남은 자리에 일부 일치를 담는다.
+    missing이 있는 행은 후보일 뿐이다. 기록이 없다고 답하기 전에 확인한다."""
+    toks = list(dict.fromkeys(t.casefold() for t in (query or "").split()))
     if not toks:
         raise InputError("query is empty")
     limit = max(1, min(int(limit), 50))
@@ -121,20 +122,25 @@ def find(db, user_id: int, query: str, limit: int = FIND_LIMIT, include_closed: 
     with db._lock:
         cases = {r["id"]: r["title"] for r in db.conn.execute(f'SELECT id, title FROM "case" WHERE {where}', (user_id,))}
     hits = []
+    partial = []
+    frequency = Counter()
     for cid, evs in review.events_for_cases(db, user_id, list(cases)).items():
         for e in evs:
             if e["kind"] in ("record", "commit", "evidence", "asked"):
                 continue
             hay = _haystack(e)
-            if all(t in hay for t in toks):
+            matched = [t for t in toks if t in hay]
+            frequency.update(matched)
+            if len(matched) == len(toks):
                 hits.append(e)
-    hits.sort(key=lambda e: (e["superseded_by"] is None if "superseded_by" in e else True, e["at"]), reverse=True)
-    rows = []
-    for e in hits[:limit]:
-        r = _row(e, with_case=True)
-        r["thread"] = _line(cases.get(e["case_id"]), 70)
-        rows.append(r)
-    room = limit - len(rows)
+            elif matched:
+                partial.append((e, matched))
+
+    def priority(e):
+        return e.get("superseded_by") is None, e["at"]
+
+    hits.sort(key=priority, reverse=True)
+    room = limit - len(hits)
     evidence = []
     if room > 0:
         try:
@@ -144,8 +150,23 @@ def find(db, user_id: int, query: str, limit: int = FIND_LIMIT, include_closed: 
                                  **({"written_by": "agent"} if x.get("written_by") else {})})
         except InputError:
             pass
-    return {"query": query, "records": rows, "total": len(hits), "evidence": evidence,
-            "note": ("records are newest first, superseded ones after the ones in force; " + INTERPRETATION +
+
+    def row(e):
+        return {**_row(e, with_case=True), "thread": _line(cases.get(e["case_id"]), 70)}
+
+    rows = [row(e) for e in hits[:limit]]
+    room -= len(evidence)
+    if room > 0:
+        def rank(item):
+            e, matched = item
+            return len(matched), sum(1 / frequency[t] for t in matched), *priority(e)
+
+        partial.sort(key=rank, reverse=True)
+        for e, matched in partial[:room]:
+            rows.append({**row(e), "missing": [t for t in toks if t not in matched]})
+    return {"query": query, "records": rows, "total": len(hits), "partial_total": len(partial), "evidence": evidence,
+            "note": ("Full matches first (in force, then newest). Rows with missing are only candidates. "
+                     "Check them before saying there is no record. " + INTERPRETATION +
                      ". Walk a thread with trail(case_id); full text with inspect(ref).")}
 
 

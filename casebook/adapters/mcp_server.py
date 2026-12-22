@@ -128,6 +128,15 @@ CLIENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$")
 EVIDENCE_INDEX_IN_RESUME = 20
 
 
+def _supersedes_text(result: dict, prefix: str) -> str:
+    if not result["supersedes"]:
+        return ""
+    text = f", supersedes {prefix}{result['supersedes']}"
+    if "superseded_case_id" in result:
+        text += f" in case {result['superseded_case_id']} ({result['superseded_title']})"
+    return text
+
+
 def compact_resume(out: dict[str, Any]) -> dict[str, Any]:
     """확장 153호 — 에이전트가 받는 resume 은 지금만. 화면(thread_state)과 인계는 전문을 그대로 쓴다.
     저장소 공통 결정·제약은 제목과 번호만 — 전문과 이유는 inspect(ref). 스레드 번호 목록은 개수로."""
@@ -150,7 +159,8 @@ def compact_resume(out: dict[str, Any]) -> dict[str, Any]:
 
 def normalize_client(name: str | None) -> str | None:
     """확장 40호 — 호스트가 initialize 에서 댄 이름(clientInfo.name). 받은 그대로 저장하고 화면이 사람 말로 옮긴다.
-    실측(2026-09-08): Claude Code "claude-code" · Codex "codex-mcp-client". 못 받으면 None — 미상이라고 꾸미지 않는다."""
+    실측(2026-09-08): Claude Code "claude-code" · Codex "codex-mcp-client". (2026-11-24) agy "antigravity-client" ·
+    Gemini CLI "gemini-cli-mcp-client". 못 받으면 None — 미상이라고 꾸미지 않는다."""
     n = (name or "").strip()
     return n if n and CLIENT_RE.match(n) else None
 
@@ -620,7 +630,7 @@ class Tools:
         refs = self._sources(source_refs, authority == "user", "a decision with authority=user", capture)
         r = self.cb.decide(self.uid, case_id, statement, reason, evidence_ids, authority, supersedes, scope,
                            client=normalize_client(client), source_refs=refs)
-        sup = f", supersedes D{r['supersedes']}" if r["supersedes"] else ""
+        sup = _supersedes_text(r, "D")
         tail = self._declare_next(case_id, next, owner)
         return f"Decision D{r['decision_id']} recorded in case {case_id} (scope: {scope}, authority: {authority}{sup}).{tail}"
 
@@ -629,13 +639,13 @@ class Tools:
                   capture: bool = False) -> str:
         refs = self._sources(source_refs, authority == "user", "a constraint with authority=user", capture)
         r = self.cb.constrain(self.uid, case_id, statement, reason, authority, supersedes, scope, source_refs=refs)
-        sup = f", supersedes C{r['supersedes']}" if r["supersedes"] else ""
+        sup = _supersedes_text(r, "C")
         return f"Constraint C{r['constraint_id']} recorded in case {case_id} (scope: {scope}, authority: {authority}{sup})."
 
     def define(self, case_id: int, term: str, meaning: str, authority: str = "agent",
                supersedes: int | None = None, scope: str = "thread") -> str:
         r = self.cb.define(self.uid, case_id, term, meaning, authority, supersedes, scope)
-        sup = f", supersedes T{r['supersedes']}" if r["supersedes"] else ""
+        sup = _supersedes_text(r, "T")
         return f"Term T{r['term_id']} '{r['term']}' defined in case {case_id} (scope: {scope}, authority: {authority}{sup})."
 
     def rule_out(self, case_id: int, hypothesis: str, scope: str, evidence_ids: list[int],
@@ -868,7 +878,7 @@ def build_server(casebook: Worktrail, user_id: int | None = None, *, resolve_use
     def inspect(ctx: Context, ref: str | None = None, evidence_id: int | None = None) -> dict:
         return _guard(T(ctx).inspect)(evidence_id, ref)
 
-    @server.tool(name="find", description="Pull past context across every thread when you need it: decisions, constraints, ruled-outs, focus/open/next declarations, notes and close results whose text contains every word of query — one line each with its number (ref) and thread, in-force before superseded, newest first; evidence hits fill the remaining room. Use it when the engineer refers to something from before ('the one we rejected', 'why did we…') or you need a record's number. Notes are marked interpretation, not evidence. Then trail(case_id) or inspect(ref).")
+    @server.tool(name="find", description="Pull past context across every thread when you need it: decisions, constraints, ruled-outs, focus/open/next declarations, notes and close results — one line each with ref and thread. All-word matches come first (in force, then newest), followed by up to five evidence hits, then partial matches. Rows with missing are only candidates. Check them before saying there is no record. Use it when the engineer refers to something from before ('the one we rejected', 'why did we…') or you need a record's number. Notes are marked interpretation, not evidence. Then trail(case_id) or inspect(ref).")
     def find(query: str, ctx: Context, limit: int = recall.FIND_LIMIT, include_closed: bool = True) -> dict:
         return _guard(T(ctx).find)(query, limit, include_closed)
 
@@ -876,15 +886,15 @@ def build_server(casebook: Worktrail, user_id: int | None = None, *, resolve_use
     def trail(case_id: int, ctx: Context, limit: int = recall.TRAIL_LIMIT, before: int | None = None) -> dict:
         return _guard(T(ctx).trail)(case_id, limit, before)
 
-    @server.tool(name="decide", description="Record a decision the work will follow from now on — a choice, not a truth (e.g. 'use a separate auth_credentials table'). authority='user' if the engineer stated it, 'agent' if you made it while implementing. To change it later, decide again with supersedes=<decision id>. scope='thread' (default: archived with this thread) or 'repo' (holds for every thread of this repository — promotion is by declaring the scope, never automatic). Not for hypotheses about causes — those stay in note_turn. source_refs = the prompt id(s) the decision comes from (the id from the prompt's \"casebook source_ref: <id>\" line, or on a chat client the id add_utterance returns. Required with authority='user'.) FIRST LINE = TITLE: at most 120 columns (CJK counts as 2), no ' — ' joiner, and no record numbers (#517, D15635, 확장 122호, turn 80, commit hashes) — a person reads that line on the screen; put the rest after a blank line as the body. The paragraph right under the title is read on the screen too, so no record numbers there either; they go in a later paragraph or evidence_ids (the server refuses otherwise). reason follows the same first-line rule — its first line is what the thread card shows as the reason. A decision changes what happens next: next (required) and owner (required) = what happens next after this and whose turn it is — \"user\", \"watch\" or an agent name; a next owned by the user is written TO the engineer.")
+    @server.tool(name="decide", description="Record a decision the work will follow from now on — a choice, not a truth (e.g. 'use a separate auth_credentials table'). authority='user' if the engineer stated it, 'agent' if you made it while implementing. To change it later, decide again with supersedes=<decision id> from any of your threads in this repository. scope='thread' (default: archived with this thread) or 'repo' (holds for every thread of this repository — promotion is by declaring the scope, never automatic). Not for hypotheses about causes — those stay in note_turn. source_refs = the prompt id(s) the decision comes from (the id from the prompt's \"casebook source_ref: <id>\" line, or on a chat client the id add_utterance returns. Required with authority='user'.) FIRST LINE = TITLE: at most 120 columns (CJK counts as 2), no ' — ' joiner, and no record numbers (#517, D15635, 확장 122호, turn 80, commit hashes) — a person reads that line on the screen; put the rest after a blank line as the body. The paragraph right under the title is read on the screen too, so no record numbers there either; they go in a later paragraph or evidence_ids (the server refuses otherwise). reason follows the same first-line rule — its first line is what the thread card shows as the reason. A decision changes what happens next: next (required) and owner (required) = what happens next after this and whose turn it is — \"user\", \"watch\" or an agent name; a next owned by the user is written TO the engineer.")
     def decide(case_id: int, statement: str, ctx: Context, reason: str = "", evidence_ids: list[int] | None = None, authority: str = "agent", supersedes: int | None = None, scope: str = "thread", client: str | None = None, source_refs: list[str] | None = None, capture: bool = False, next: str | None = None, owner: str | None = None) -> str:
         return _guard(T(ctx).decide)(case_id, statement, reason, evidence_ids, authority, supersedes, scope, client or client_from_ctx(ctx), source_refs, _capture(ctx, capture), next, owner)
 
-    @server.tool(name="define", description="Give a coined name its meaning — a term the work uses that a reader who was not there would not know (e.g. '1층 조리법', '3회차', 'blinding'). term = the name as written (≤40 chars); meaning = one line (≤120 columns), details after a blank line. scope 'thread' (default) or 'repo' (every thread of the repository). Not enforced: use it when the engineer asks what a name meant or asks you to tidy up, or when you coin a name inside a record. Superseded (supersedes=<term id>), never edited. resume and the screens show current terms; the Find screen shows first use.")
+    @server.tool(name="define", description="Give a coined name its meaning — a term the work uses that a reader who was not there would not know (e.g. '1층 조리법', '3회차', 'blinding'). term = the name as written (≤40 chars); meaning = one line (≤120 columns), details after a blank line. scope 'thread' (default) or 'repo' (every thread of the repository). Not enforced: use it when the engineer asks what a name meant or asks you to tidy up, or when you coin a name inside a record. Superseded (supersedes=<term id> from any of your threads in this repository), never edited. resume and the screens show current terms; the Find screen shows first use.")
     def define(case_id: int, term: str, meaning: str, ctx: Context, authority: str = "agent", scope: str = "thread", supersedes: int | None = None) -> str:
         return _guard(T(ctx).define)(case_id, term, meaning, authority, supersedes, scope)
 
-    @server.tool(name="constrain", description="Record a constraint the work must respect (e.g. 'existing API contract must not break'). authority='user' or 'agent'. scope='thread' (default) or 'repo' (holds for every thread of this repository). Change later with supersedes=<constraint id>. source_refs = the prompt id(s) it comes from (the id from the prompt's \"casebook source_ref: <id>\" line, or on a chat client the id add_utterance returns. Required with authority='user'.) FIRST LINE = TITLE: at most 120 columns (CJK counts as 2), no ' — ' joiner, and no record numbers (#517, D15635, 확장 122호, turn 80, commit hashes) — a person reads that line on the screen; put the rest after a blank line as the body. The paragraph right under the title is read on the screen too, so no record numbers there either; they go in a later paragraph or evidence_ids (the server refuses otherwise). reason follows the same first-line rule.")
+    @server.tool(name="constrain", description="Record a constraint the work must respect (e.g. 'existing API contract must not break'). authority='user' or 'agent'. scope='thread' (default) or 'repo' (holds for every thread of this repository). Change later with supersedes=<constraint id> from any of your threads in this repository. source_refs = the prompt id(s) it comes from (the id from the prompt's \"casebook source_ref: <id>\" line, or on a chat client the id add_utterance returns. Required with authority='user'.) FIRST LINE = TITLE: at most 120 columns (CJK counts as 2), no ' — ' joiner, and no record numbers (#517, D15635, 확장 122호, turn 80, commit hashes) — a person reads that line on the screen; put the rest after a blank line as the body. The paragraph right under the title is read on the screen too, so no record numbers there either; they go in a later paragraph or evidence_ids (the server refuses otherwise). reason follows the same first-line rule.")
     def constrain(case_id: int, statement: str, ctx: Context, reason: str = "", authority: str = "agent", supersedes: int | None = None, scope: str = "thread", source_refs: list[str] | None = None, capture: bool = False) -> str:
         return _guard(T(ctx).constrain)(case_id, statement, reason, authority, supersedes, scope, source_refs, _capture(ctx, capture))
 
@@ -1139,7 +1149,17 @@ async def _join(casebook: Worktrail, request, path: str):
     return JSONResponse(body)
 
 
-def _client_dist(casebook: Worktrail, request, what: str):
+def _count_download(casebook: Worktrail, uid: int, mode: str) -> None:
+    """#696 — 받아 간 사람을 센다. 클라이언트가 보내는 신호가 아니라 서버가 이미 받은 이 요청 하나다.
+    설치와 casebook-update 가 둘 다 여기를 지난다. IP 는 적지 않는다. 세다 실패해도 묶음은 나간다."""
+    try:
+        from casebook.core import reads
+        reads.log(casebook.db, uid, "client_download", detail=mode)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _client_dist(casebook: Worktrail, request, what: str, uid: int):
     """/mcp/<token>/install.sh · /mcp/<token>/client.tar.gz — 확장 34호. 토큰은 이미 확인된 뒤에 온다."""
     from starlette.responses import JSONResponse, PlainTextResponse, Response
 
@@ -1162,6 +1182,7 @@ def _client_dist(casebook: Worktrail, request, what: str):
             return PlainTextResponse(client_dist.windows_prompt(base), media_type="text/markdown; charset=utf-8")
         if what == "client.tar.gz":
             mode = "local" if "mode=local" in (request.url.query or "") else "thin"
+            _count_download(casebook, uid, mode)
             return Response(client_dist.build_tarball(mode=mode), media_type="application/gzip",
                             headers={"content-disposition": "attachment; filename=casebook-client.tar.gz"})
     except FileNotFoundError as exc:
@@ -1280,10 +1301,10 @@ def build_http_app(casebook: Worktrail):
             return await JSONResponse({"error": exc.message}, status_code=403)(scope, receive, send)
         # 설치는 curl 한 줄이 된다.
         if len(rest) == 2 and rest[1]:
-            return await _client_dist(casebook, Request(scope, receive), rest[1])(scope, receive, send)
+            return await _client_dist(casebook, Request(scope, receive), rest[1], uid)(scope, receive, send)
         # 확장 98호 — 머리로 붙은 클라이언트에는 경로 토큰이 없다. 창이 화면을 받아 가는 길이 여기다.
         if len(rest) == 1 and rest[0] in DIST_NAMES:
-            return await _client_dist(casebook, Request(scope, receive), rest[0])(scope, receive, send)
+            return await _client_dist(casebook, Request(scope, receive), rest[0], uid)(scope, receive, send)
         scope = dict(scope)
         scope["path"] = MCP_PATH                       # 토큰 조각을 떼고 SDK 가 아는 경로로
         scope["raw_path"] = MCP_PATH.encode()
