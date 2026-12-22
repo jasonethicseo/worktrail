@@ -8,6 +8,8 @@
 
 [**62일 뒤의 실제 대화 보기 →**](https://casebook-api.syncflo.cloud/demo/en/handoff.html?lang=ko) · [30초 영상 보기](https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days-ko.mp4)
 
+[영문 기술 글 · 두 스레드의 결정을 찾는 Python 실습](https://casebook-api.syncflo.cloud/demo/en/blog/two-decisions.html)
+
 Worktrail 은 MCP 서버와 작은 로컬 창이다. Claude Code 나 Codex 가 저장소에서 일하는 동안 그 일을 **스레드**로 남긴다. 이 스레드가 무엇을 위한 것인지, 무엇을 정했고 왜 그렇게 정했는지, 아직 안 풀린 것은 무엇인지, 다음은 무엇인지. 다음 세션, 다른 에이전트, 혹은 다른 사람이건 상관 없이, diff 를 다시 읽는 대신 그 기록에서 이어받는다.
 
 - **데모** (읽기 전용, 가상 팀의 기록): https://casebook-api.syncflo.cloud/demo/ · [영어판](https://casebook-api.syncflo.cloud/demo/en/)

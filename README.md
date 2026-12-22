@@ -6,6 +6,8 @@ I remembered a forum comment from two months ago. I’d forgotten the name of th
 
 [**Read the story →**](https://casebook-api.syncflo.cloud/demo/en/handoff.html) · [Watch the 30-second video](https://casebook-api.syncflo.cloud/demo/en/worktrail-62-days-en.mp4)
 
+[Engineering blog · I forgot I’d already built it (with a Python test)](https://casebook-api.syncflo.cloud/demo/en/blog/two-decisions.html)
+
 Ask Claude Code or Codex to check Worktrail. This Python MCP server lets the agent find a thread by topic, trace a decision to its source, and tell you what’s still open.
 
 [**Replay the missing button →**](https://casebook-api.syncflo.cloud/demo/en/) · [Search the evidence](https://casebook-api.syncflo.cloud/demo/en/workspace.html#/find/Postpone) · [Try without hooks](#isolated-trial) · [Install](#install) · [한국어](README.ko.md)
