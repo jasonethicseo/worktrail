@@ -58,8 +58,8 @@ html[lang=ko] .reply{font:inherit;font-weight:700;margin-top:9px}
 .plain{font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .folder{position:relative;margin:52px 5px 10px 10px;isolation:isolate;transform:rotate(2deg);border-radius:3px 16px 17px 17px;background:linear-gradient(145deg,#1e775d,#084838);box-shadow:0 28px 36px -19px #193d2e51,0 5px 9px -5px #193d2e60,inset 0 1px #ffffff45;padding:0 5% 54px}
 .folder:before{content:"";position:absolute;inset:-15% -6%;z-index:-3;background:radial-gradient(circle,#7e988660 .95px,transparent 1.1px) 0 0 / 15px 15px;mask-image:radial-gradient(ellipse,#000 60%,transparent 74%);pointer-events:none}
-.tab{position:absolute;left:0;bottom:calc(100% - 2px);background:#1e775d;height:46px;gap:10px;color:#fff;padding:0 15px 3px 20px;border-radius:12px 2px 0 0}
-.tab:after{content:"";position:absolute;left:calc(100% - 1px);bottom:0;transform-origin:bottom;transform:skewX(36deg);width:34px;height:100%;background:inherit;border-radius:0 10px 0 0}
+.tab{position:absolute;isolation:isolate;left:0;bottom:calc(100% - 2px);background:#1e775d;height:46px;gap:10px;color:#fff;padding:0 15px 3px 20px;border-radius:12px 2px 0 0}
+.tab:after{z-index:-1;content:"";position:absolute;left:calc(100% - 1px);bottom:0;transform-origin:bottom;transform:skewX(36deg);width:34px;height:100%;background:inherit;border-radius:0 10px 0 0}
 .sheet{position:relative;top:12px;transform:rotate(-3.5deg);background:linear-gradient(110deg,#fffef9,#fdfbf4);border-radius:7px 9px 5px 7px;box-shadow:0 1px 3px #0c332a42,0 6px 14px #25463622;padding:27px 7% 46px}
 .back{position:absolute;background:#e5dfc9;inset:10px 5% 23px;border-radius:8px;box-shadow:0 1px 4px #0b271d52;transform:rotate(3.4deg)}
 .back.second{background:#f2eddb;transform:rotate(.5deg)}
@@ -195,6 +195,7 @@ nav{gap:10px;white-space:nowrap}nav .btn svg{display:none}.kicker{font-size:10px
 <h1><span class="en">“Why didn’t we<br>use that idea?”</span><span class="ko">“그때 그거,<br>우리 왜 안 썼지?”</span><br><em class="reply"><span class="en">“We did.”</span><span class="ko">“썼어요.”</span><svg viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 17Q106 -5 290 8Q300 9 292 14C208 12 82 16 7 22Z" fill="#c8e967"/><path d="M11 16Q121 -4 278 7" fill="none" stroke="#93bb45" stroke-width="2" stroke-linecap="round"/></svg></em></h1>
 <p class="lead en">I remembered a forum comment. I’d forgotten what the idea was called and that I’d already used it. Claude searched Worktrail and found the comment and both decisions.</p>
 <p class="lead ko">두 달 전 누군가 댓글로 제안했다는 것만 기억났어요. 이름도 가물가물했고, 이미 반영한 건 까맣게 잊었죠. Claude가 Worktrail에서 그 댓글과 두 번의 결정을 찾아냈어요.</p>
+<p class="hint"><span class="en">Worktrail keeps a record of your work with Claude Code or Codex in threads grouped by topic.</span><span class="ko">Worktrail은 Claude Code나 Codex와 한 작업을 주제별 스레드에 남겨 두는 도구예요.</span></p>
 <div class="links">
 <a class="btn" href="#story"><span class="en">Read the story</span><span class="ko">그날의 대화 보기</span><svg width="18" height="18" style="transform:rotate(90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
 <a class="plain" id="watch" href="worktrail-62-days-en.mp4" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.5v9l7-4.5Z" fill="currentColor"/></svg><span class="en">Watch 30s</span><span class="ko">30초 영상</span></a>
@@ -259,11 +260,11 @@ nav{gap:10px;white-space:nowrap}nav .btn svg{display:none}.kicker{font-size:10px
 <div>
 <div class="kicker"><span class="en">Try it yourself</span><span class="ko">직접 써보기</span></div>
 <h2 class="en">Skip the two‑month wait.</h2><h2 class="ko">두 달을 기다릴 필요는 없어요.</h2>
-<p class="lead en">Worktrail is an MCP server for Claude Code and Codex. Your agent can record a decision in one thread and find it by topic weeks later.</p>
-<p class="lead ko">Worktrail은 Claude Code와 Codex에서 쓰는 MCP 서버예요. 에이전트가 한 스레드에서 결정을 기록해 두면 몇 주 뒤 다른 스레드에서도 주제로 찾을 수 있어요.</p>
-<div class="links"><a class="btn" href="https://github.com/jasonethicseo/worktrail#install"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치하기</span> ↗</a><a class="plain" href="https://casebook-api.syncflo.cloud/demo/en/"><span class="en">Explore the public demo</span><span class="ko">공개 데모 둘러보기</span> ↗</a></div>
+<p class="lead en">Worktrail is an MCP server for Claude Code and Codex. Weeks later, your agent can find a decision by searching for words in the record.</p>
+<p class="lead ko">Worktrail은 Claude Code와 Codex에서 쓰는 MCP 서버예요. 몇 주 뒤에도 에이전트가 기록에 남은 낱말로 검색해서 당시 결정을 찾을 수 있어요.</p>
+<div class="links"><a class="btn" href="https://github.com/jasonethicseo/worktrail#install"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치하기</span> ↗</a><a class="plain" data-demo href="https://casebook-api.syncflo.cloud/demo/en/"><span class="en">Explore the public demo</span><span class="ko">공개 데모 둘러보기</span> ↗</a></div>
 <p class="hint en">For this exercise, connect two sessions to the same Worktrail store in a scratch repo. Use fictional data. <a href="https://casebook-api.syncflo.cloud/demo/en/guide.html#remove">Check hook scope</a> first. User-level hooks can record prompts in other projects.</p>
-<p class="hint ko">연습용 프로젝트에서 두 세션을 같은 Worktrail 저장소에 연결하고 가상 데이터를 쓰세요. 사용자 범위 훅은 다른 프로젝트의 프롬프트도 기록할 수 있어요. 먼저 <a href="https://casebook-api.syncflo.cloud/demo/en/guide.html?lang=ko#remove">훅 적용 범위</a>를 확인하세요.</p>
+<p class="hint ko">연습용 프로젝트에서 두 세션을 같은 Worktrail 기록에 연결하고 가상 데이터를 쓰세요. 사용자 범위 훅은 다른 프로젝트의 프롬프트도 기록할 수 있어요. 먼저 <a href="https://casebook-api.syncflo.cloud/demo/en/guide.html?lang=ko#remove">훅 적용 범위</a>를 확인하세요.</p>
 </div>
 <div class="exercise">
 <div class="prompt"><div class="part"><span class="chapter"><span class="en">01 &nbsp; Save a decision</span><span class="ko">01 &nbsp; 결정 남기기</span></span>
@@ -289,11 +290,12 @@ nav{gap:10px;white-space:nowrap}nav .btn svg{display:none}.kicker{font-size:10px
 <p class="en">Give your agent one clue, such as a feature or where feedback came from. Ask it to search for related terms and show the source. In this story Claude tried “ADR” after hearing “ADL.” Results depend on what was recorded and how your agent searches.</p>
 <p class="ko">기능 이름이나 피드백을 받은 곳처럼 기억나는 단서를 하나 주고, 관련 표현도 검색해서 근거를 보여 달라고 해 보세요. 이 사례에서는 Claude가 ‘ADL’을 듣고 ‘ADR’도 검색했어요. 남아 있는 기록과 에이전트의 검색 방식에 따라 결과는 달라져요.</p></details>
 <details><summary><span class="en">Can I use it locally without an account?</span><span class="ko">계정 없이 로컬에서 쓸 수 있나요?</span></summary>
-<p class="en">Yes. A fresh local setup stores records in SQLite on your machine. Check your storage settings if you’ve used the hosted service. <a href="https://github.com/jasonethicseo/worktrail#what-gets-recorded">See what gets recorded.</a></p>
-<p class="ko">네. 처음 로컬로 설치하면 내 기기의 SQLite에 저장돼요. 호스팅을 쓴 적이 있다면 현재 저장 설정을 먼저 확인하세요. <a href="https://github.com/jasonethicseo/worktrail#what-gets-recorded">기록 범위 보기</a></p></details>
+<p class="en">Yes. A fresh local setup stores records in SQLite on your machine. Check your storage settings if you’ve used the hosted service. <a href="https://github.com/jasonethicseo/worktrail#what-stays-in-a-thread">See what gets recorded.</a></p>
+<p class="ko">네. 처음 로컬로 설치하면 내 기기의 SQLite에 저장돼요. 호스팅을 쓴 적이 있다면 현재 저장 설정을 먼저 확인하세요. <a href="https://github.com/jasonethicseo/worktrail#what-stays-in-a-thread">기록 범위 보기</a></p></details>
 <details><summary><span class="en">Can I try it without connecting an agent?</span><span class="ko">에이전트에 연결하기 전에 시험할 수 있나요?</span></summary>
 <p class="en">Yes. The <a href="https://github.com/jasonethicseo/worktrail#isolated-trial">isolated local trial</a> uses a separate example and temporary storage. It exercises recording and retrieval across two processes without a model or prompt hooks.</p>
 <p class="ko">네. <a href="https://github.com/jasonethicseo/worktrail#isolated-trial">독립 로컬 실습</a>은 별도 예시와 임시 저장소를 사용해요. 모델이나 프롬프트 훅 없이 두 프로세스에서 기록하고 다시 찾아봅니다.</p></details>
+<p class="hint"><a data-demo href="https://casebook-api.syncflo.cloud/demo/en/#examples"><span class="en">See how to resume work, revisit findings and check test results →</span><span class="ko">하던 일 이어가기, 지난 조사와 검증 결과 확인하기 →</span></a></p>
 </div>
 </section>
 </main>
@@ -302,7 +304,7 @@ nav{gap:10px;white-space:nowrap}nav .btn svg{display:none}.kicker{font-size:10px
 <video controls playsinline preload="none" aria-labelledby="film-title"></video>
 <div class="part"><a href="#story" id="transcript"><span class="en">Read the full story ↓</span><span class="ko">전체 이야기 읽기 ↓</span></a><a id="download" href="worktrail-62-days-en.mp4" download><span class="en">Download MP4</span><span class="ko">영상 저장</span></a></div>
 </dialog>
-<footer class="wrap"><a class="brand" href="#top">Worktrail ↑</a><a href="https://casebook-api.syncflo.cloud/demo/en/guide.html"><span class="en">Guide</span><span class="ko">사용 가이드</span></a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a><a href="https://github.com/jasonethicseo/worktrail/blob/master/LICENSE">FSL-1.1-ALv2 ↗</a></footer>
+<footer class="wrap"><a class="brand" href="#top">Worktrail ↑</a><a data-demo href="https://casebook-api.syncflo.cloud/demo/en/guide.html"><span class="en">Guide</span><span class="ko">사용 가이드</span></a><a href="https://github.com/jasonethicseo/worktrail">GitHub ↗</a><a href="https://github.com/jasonethicseo/worktrail/blob/master/LICENSE">FSL-1.1-ALv2 ↗</a></footer>
 <script>
 const language = document.getElementById('language')
 const watch = document.getElementById('watch')
@@ -327,6 +329,7 @@ function setLanguage(ko) {
     button.hidden = false
     button.querySelector('span').textContent = ko ? '복사' : 'Copy'
   }
+  for (const link of document.querySelectorAll('[data-demo]')) link.search = ko ? '?lang=ko' : ''
   watch.href = 'worktrail-62-days-' + (ko ? 'ko' : 'en') + '.mp4'
   document.getElementById('download').href = watch.href
   language.hidden = false

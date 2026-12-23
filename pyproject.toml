@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "worktrail"
-version = "0.1.4"
+version = "0.1.5"
 description = "Records your coding agent's work and shares it with you. Tracks the context around the code, not the code itself."
 readme = "README.md"
 license = "FSL-1.1-ALv2"

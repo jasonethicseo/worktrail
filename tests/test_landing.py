@@ -9,6 +9,8 @@ from __future__ import annotations
 import importlib.util
 import pathlib
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("demo_snapshot", ROOT / "tools/demo_snapshot.py")
 ds = importlib.util.module_from_spec(spec); spec.loader.exec_module(ds)   # type: ignore[union-attr]
@@ -81,7 +83,7 @@ def test_Codex_길은_실제로_되는_것만_적는다():
     assert "codex mcp add casebook" in installer and "claude mcp add casebook" in installer
     # Codex 에는 세션 훅이 없다 — 훅 설정에는 Claude Code 의 훅만 있다
     assert "codex" not in (ROOT / "hooks/hooks.json").read_text(encoding="utf-8").lower()
-    assert "세션 훅이 없습니다" in LANDING
+    assert "세션 시작 훅이 없습니다" in LANDING
 
 
 def test_나가는_길이_다_있다():
@@ -102,8 +104,12 @@ def test_한_장이_혼자_선다():
     assert LANDING.count("<script>") == 1
 
 
-FILM = (ROOT / "web/landing/film/index.html").read_text(encoding="utf-8")
-PROMO = (ROOT / "web/landing/film/promo.html").read_text(encoding="utf-8")   # 홍보편 — 같은 기록, 같은 거절문
+@pytest.fixture(scope="module")
+def private_films():
+    if not (ROOT / "tools/film_render.mjs").is_file():
+        pytest.skip("공개 트리는 옛 영상과 렌더링 도구를 싣지 않는다")
+    film = ROOT / "web/landing/film"
+    return (film / "index.html").read_text(), (film / "promo.html").read_text()
 
 
 def test_소개_영상은_소개와_같이_나간다(tmp_path):
@@ -117,7 +123,8 @@ def test_소개_영상은_소개와_같이_나간다(tmp_path):
         assert not (film / name).exists(), name
 
 
-def test_영상이_보여_주는_기록은_데모에_있는_것이다():
+def test_영상이_보여_주는_기록은_데모에_있는_것이다(private_films):
+    film, promo = private_films
     # 소개와 같은 규율 — 영상의 터미널·스레드 카드에 뜨는 기록 문장은 데모 시드가 실제로 쌓는 것이다.
     for 인용 in ("재고가 음수로 내려간 주문 3건의 경로를 찾는다",
                 "20시 타임세일 첫 3초에 같은 상품이 겹쳐 들어왔다",
@@ -125,10 +132,11 @@ def test_영상이_보여_주는_기록은_데모에_있는_것이다():
                 "막는 방법 셋 중 무엇을 쓸지 안 정했다",
                 "세일 트래픽을 재고 방식 셋과 맞춰 보고 하나를 고른다",
                 "외부 결제 호출을 사용자 요청 안에서 기다리지 않는다"):
-        assert 인용 in FILM and 인용 in PROMO and 인용 in SEED, 인용
+        assert 인용 in film and 인용 in promo and 인용 in SEED, 인용
 
 
-def test_영상의_거절문은_서버가_실제로_내는_말이다():
+def test_영상의_거절문은_서버가_실제로_내는_말이다(private_films):
+    film, promo = private_films
     from casebook.core.errors import InputError
     from casebook.core.headline import check
     try:
@@ -137,4 +145,24 @@ def test_영상의_거절문은_서버가_실제로_내는_말이다():
         shown = str(e).split(" A person reads", 1)[0]          # 영상은 앞부분만 싣고 … 로 줄인다
     else:
         raise AssertionError("refusal expected")
-    assert "Error: " + shown + " …" in FILM and "Error: " + shown + " …" in PROMO
+    assert "Error: " + shown + " …" in film and "Error: " + shown + " …" in promo
+
+
+def test_활용_사례는_같은_순서로_샘플에_연결된다():
+    english = (ROOT / "README.md").read_text()
+    demo = "https://casebook-api.syncflo.cloud/demo/"
+    # 한글 샘플에 같은 기록이 있으면 한글로, 없으면 영문으로 간다
+    examples = [
+        ("이어서 하기", "Pick up", "#/threads/6", "threads/6"),
+        ("지난 조사", "Past findings", "#/threads/4", "threads/4"),
+        ("검증 확인", "Recheck", "en/workspace.html#/threads/14", "threads/14"),
+        ("결정 확인", "Decisions", "en/workspace.html#/find/Postpone", "find/Postpone"),
+    ]
+    offsets = []
+    for ko, en, ko_path, en_path in examples:
+        card = LANDING.split(f'<span class="tag">{ko}</span>')[1].split("</div>")[0]
+        assert f'href="../{ko_path}"' in card
+        offsets.append((LANDING.index(f'<span class="tag">{ko}</span>'), README.index(f"[{ko}]({demo}{ko_path})"),
+                        english.index(f"[{en}]({demo}en/workspace.html#/{en_path})")))
+    for positions in zip(*offsets):
+        assert list(positions) == sorted(positions)

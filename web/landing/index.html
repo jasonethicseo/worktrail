@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Worktrail — 세션이 끝나도 작업 상태는 남습니다</title>
-<meta name="description" content="Worktrail은 AI 코딩 세션 사이에서 결정·제약·근거·열린 문제·다음 행동을 이어 줍니다. 새 세션은 지금도 유효한 작업 상태에서 바로 시작합니다.">
+<title>Worktrail · AI와 한 작업의 기록</title>
+<meta name="description" content="Claude Code나 Codex가 일하면서 주제별 스레드에 기록을 남깁니다. 원문과 근거, 에이전트의 해석이 따로 남아서 새 세션이나 다른 에이전트에서도 필요한 것만 찾아 근거까지 확인할 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +61,9 @@
   section.hero{border-top:none;padding:64px 0 72px;}
   .eyebrow{font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:.12em;color:var(--c-text-2);text-transform:uppercase;}
   h1,h2,h3{margin:0;color:var(--g10);text-wrap:balance;letter-spacing:-.015em;}
-  h1{font-size:clamp(30px,4.6vw,48px);line-height:1.18;font-weight:650;}
+  h1{font-size:clamp(30px,4vw,42px);line-height:1.18;font-weight:650;}
+  h1 span{color:var(--c-green);}
+  .hero .lead,.cmp h3,.cmp li{word-break:keep-all;overflow-wrap:anywhere;}
   h2{font-size:clamp(23px,2.8vw,30px);line-height:1.3;font-weight:600;}
   h3{font-size:16px;line-height:1.4;font-weight:600;}
   .lead{margin:18px 0 0;font-size:clamp(15.5px,1.5vw,17.5px);color:var(--c-text-1);line-height:1.7;max-width:36em;text-wrap:pretty;}
@@ -78,7 +80,7 @@
   .chip{font-family:var(--mono);font-size:var(--fs-mono);letter-spacing:.04em;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-pill);border:1px solid var(--ln-2);color:var(--c-text-2);white-space:nowrap;}
 
   /* ── 첫 화면 ── */
-  /* 왼쪽은 글, 오른쪽은 위젯. 좁아지면 글 → 위젯 → "아닌 것" 순으로 쌓인다(위젯이 아래로 밀리지 않게). */
+  /* 왼쪽은 글, 오른쪽은 위젯. 좁아지면 글 → 기록 조건 → 위젯 순으로 쌓인다. */
   .hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"copy widget" "note widget";
     gap:28px 56px;align-items:start;padding-top:24px;}
   .hero .grid > .copy{grid-area:copy;} .hero .grid > .sess{grid-area:widget;} .hero .grid > .notmem{grid-area:note;align-self:start;}
@@ -237,7 +239,7 @@
   .also b{display:block;color:var(--c-text);font-size:var(--fs-small);font-weight:600;margin-bottom:2px;}
 
   /* ── 끝 ── */
-  /* ── 영상 ── 원본은 film/index.html, tools/film_render.mjs 가 mp4 로 굽는다 */
+  /* ── 영상 ── 원본은 film/restore.html, film/live.html, tools/film_render.mjs 가 mp4 로 굽는다 */
   .film .frame{margin-top:28px;border-radius:var(--r);overflow:hidden;border:1px solid var(--ln-2);background:#000;box-shadow:var(--sh-card);}
   .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;}
   .film .src{margin-top:10px;font-size:var(--fs-meta);color:var(--c-text-3);}
@@ -253,7 +255,7 @@
 
   /* ── 폭 ── 1440 · 1000 · 390 에서 본다 */
   @media (max-width:1040px){
-    .hero .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "widget" "note";gap:32px;padding-top:0;}
+    .hero .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "note" "widget";gap:32px;padding-top:0;}
     .lens .pane{grid-template-columns:minmax(0,1fr);}
     .keep{grid-template-columns:minmax(0,1fr);}
   }
@@ -283,7 +285,7 @@
     <a class="logo" href="#top" aria-label="Worktrail 소개 맨 위로"><span class="box" aria-hidden="true">Wt</span><span class="name">WORKTRAIL</span></a>
     <nav aria-label="바로 가기">
       <a class="hide-s" href="#film">영상</a>
-      <a class="hide-s" href="#diff">차이</a>
+      <a class="hide-s" href="#diff">활용 사례</a>
       <a class="hide-s" href="#lens">현황과 회고</a>
       <a href="#install">설치</a>
       <a class="hide-s" href="docs/">문서</a>
@@ -297,19 +299,19 @@
   <section class="hero" id="top">
     <div class="in grid">
       <div class="copy">
-        <span class="eyebrow">AI 코딩 에이전트의 작업 기록</span>
-        <h1 style="margin-top:14px">세션이 끝나도<br>작업 상태는 남습니다</h1>
-        <p class="lead">Worktrail은 AI 세션 사이에서 <b>결정·제약·근거·열린 문제·다음 행동</b>을 이어 줍니다. 새 세션은 지난 대화를 다시 해석하지 않고, 지금도 유효한 작업 상태에서 바로 시작합니다.</p>
+        <span class="eyebrow">Worktrail · AI와 한 작업의 기록</span>
+        <h1 style="margin-top:14px">AI와 한 작업,<br><span>쌓아 두고 꺼내 쓰세요.</span></h1>
+        <p class="lead">Claude Code나 Codex가 일하면서 주제별 스레드에 기록을 남깁니다. 원문과 근거, 에이전트의 해석이 따로 남아서 새 세션이나 다른 에이전트에서도 필요한 것만 찾아 근거까지 확인할 수 있습니다.</p>
         <div class="acts">
           <a class="btn primary" href="../" data-go="demo">데모 열어 보기 <span aria-hidden="true">→</span></a>
           <a class="btn" href="#install">설치하기</a>
         </div>
-        <p class="note">가입 없이 보는 읽기 전용 데모입니다. 기록은 가상의 팀이 쓴 것입니다.</p>
+        <p class="note">가입 없이 열어 볼 수 있는 읽기 전용 데모입니다.</p>
       </div>
 
       <div class="notmem">
-        <span class="x">아닌 것</span>
-        <p>대화를 통째로 보관하거나 모든 것을 기억하는 AI 메모리가 아닙니다. 에이전트가 일하면서 남긴 것 가운데 다음 사람이 이어받아야 할 것만 따로 둡니다.</p>
+        <span class="x">기록 조건</span>
+        <p>기록은 에이전트가 남기므로 빠지는 것이 있을 수 있습니다. 다른 에이전트에서 보려면 같은 기록에 연결해야 합니다.</p>
       </div>
 
       <!-- 세션 경계 위젯: 대화는 세션과 함께 사라지고, 작업 상태는 다음 세션으로 넘어간다 -->
@@ -355,7 +357,7 @@
     <div class="in">
       <div class="shead">
         <span class="eyebrow">영상 · 1분 16초</span>
-        <h2>Worktrail 이 일하는 모습</h2>
+        <h2>Worktrail이 일하는 모습</h2>
       </div>
       <div class="frame">
         <video controls preload="none" playsinline poster="film/restore-poster.jpg" aria-label="Worktrail 이어받기 영상">
@@ -363,6 +365,7 @@
         </video>
       </div>
       <p class="src">영상 속 저장소와 기록은 데모의 가상 팀 것입니다. 터미널의 도구 응답과 오른쪽 화면은 그 데모 위에서 실제로 돌린 것입니다.</p>
+      <p class="src">영상에서처럼 claude.ai로 같은 기록을 보려면 호스팅 서버에 같은 계정으로 로그인해야 합니다.</p>
       <details class="more">
         <summary>실제로 써 본 화면 · 약 2분 · 실제 녹화, 기다림만 빨리 감음</summary>
         <div class="frame">
@@ -374,36 +377,49 @@
     </div>
   </section>
 
-  <!-- ── 2. 차이: 새 세션의 첫 몇 분 ── -->
   <section id="diff">
     <div class="in">
       <div class="shead">
-        <span class="eyebrow">새 세션의 첫 순간</span>
-        <h2>과거를 다시 읽는 대신, 멈춘 자리에서 이어 갑니다</h2>
-        <p class="sub">코드와 커밋에는 무엇을 바꿨는지만 남습니다. 왜 그렇게 정했는지, 무엇이 아직 안 풀렸는지, 다음이 누구 차례인지는 남지 않습니다.</p>
+        <span class="eyebrow">활용 사례</span>
+        <h2>며칠 뒤에도 이렇게 물어보세요</h2>
+        <p class="sub">앞의 두 사례는 가상 쇼핑몰의 기록입니다. 뒤의 두 사례는 재구성한 기록입니다. 뒤의 두 링크는 영문 샘플로 갑니다.</p>
       </div>
       <div class="cmp">
-        <div class="card">
-          <span class="tag">보통의 AI 세션</span>
-          <h3>새 세션은 지난 세션을 모릅니다</h3>
+        <div class="card wt">
+          <span class="tag">이어서 하기</span>
+          <h3>지난주에 재고가 음수로 내려간 건 어디까지 했지?</h3>
           <ol>
-            <li><span>코드, diff, 커밋 메시지를 다시 읽습니다.</span></li>
-            <li><span>지난번에 무엇을 정했고 왜 그랬는지 거기서 짐작합니다.</span></li>
-            <li><span>이미 버린 방법을 다시 꺼내거나, 끝난 일을 또 할 수 있습니다.</span></li>
-            <li><span>사람이 지난 대화를 요약해 다시 붙여 넣습니다.</span></li>
+            <li><span>재고를 읽고 쓰는 사이에 잠금이 없었습니다.</span></li>
+            <li><span>막는 방법 세 가지를 세일 트래픽과 비교해 하나를 고르는 일이 Claude 차례로 남았습니다.</span></li>
           </ol>
-          <p class="end">세션이 바뀔 때마다 같은 해석을 처음부터 되풀이합니다.</p>
+          <p class="end"><a href="../#/threads/6">재고 스레드 보기 →</a></p>
         </div>
         <div class="card wt">
-          <span class="tag">Worktrail로 이어 갈 때</span>
-          <h3>새 세션이 지금 유효한 상태를 먼저 받습니다</h3>
+          <span class="tag">지난 조사</span>
+          <h3>주문 취소가 실패한 이유가 뭐였지?</h3>
           <ol>
-            <li><span>Claude Code는 세션을 시작할 때 이 작업폴더에서 무엇을 하던 중이었는지를 먼저 띄웁니다. 스레드의 초점, 안 풀린 것, 다음 행동.</span></li>
-            <li><span>거기서 이어 가려면 <code>resume</code> 한 번. 제약과 결정, 근거가 된 원문, 지금 git 위치까지 일곱 칸이 옵니다.</span></li>
-            <li><span>결정에는 이유와 누가 정했는지가, 결론에는 근거가 된 원문이 붙어 있습니다.</span></li>
-            <li><span>다음 행동에서 바로 시작하고, 새로 알게 된 것은 그 자리에 다시 남깁니다.</span></li>
+            <li><span>24시간 동안 시간 초과가 47건이었습니다.</span></li>
+            <li><span>에이전트가 왜 취소 API를 의심했고 우리 네트워크 문제를 어떻게 배제했는지 근거를 따라가 봅니다.</span></li>
           </ol>
-          <p class="end">해석이 끝난 상태가 넘어오므로, 새 세션은 거기서 출발합니다.</p>
+          <p class="end"><a href="../#/threads/4">주문 취소 조사 보기 →</a></p>
+        </div>
+        <div class="card wt">
+          <span class="tag">검증 확인</span>
+          <h3>테스트는 통과했는데 잘못된 입력도 막았어?</h3>
+          <ol>
+            <li><span>테스트 133개가 통과했지만 잘못된 입력도 승인됐습니다.</span></li>
+            <li><span>수정 뒤에는 두 경로 모두 거부했습니다. 테스트를 다시 실행하지 않고 저장된 두 결과를 비교합니다.</span></li>
+          </ol>
+          <p class="end"><a href="../en/workspace.html#/threads/14">수정 전후 결과 보기 →</a></p>
+        </div>
+        <div class="card wt">
+          <span class="tag">결정 확인</span>
+          <h3>연기 버튼을 뺀 것까지 내가 승인했나?</h3>
+          <ol>
+            <li><span>버튼 두 개를 승인했습니다. 첫 추천이 연기여도 고를 수 없다는 건 에이전트가 나중에 발견했습니다.</span></li>
+            <li><span>처음 물었을 때는 이 제약에 동의한 기록이 없었습니다. 29분 뒤 기능 동결을 유지하고 제약을 문서에 남기기로 했습니다.</span></li>
+          </ol>
+          <p class="end"><a href="../en/workspace.html#/find/Postpone">Postpone 검색 결과 보기 →</a></p>
         </div>
       </div>
 
@@ -415,8 +431,8 @@
     <div class="in">
       <div class="shead">
         <span class="eyebrow">무엇이 남는가</span>
-        <h2>기억이 아니라, 지금 유효한 작업 상태</h2>
-        <p class="sub">일은 <b>스레드</b> 단위로 남습니다. 한 저장소에서 하나의 질문이나 변경을 끝까지 따라가는 단위입니다. 새 세션이 <code>resume</code>으로 받는 것은 아래의 일곱 칸입니다.</p>
+        <h2>스레드 하나에 무엇이 남을까요?</h2>
+        <p class="sub">한 스레드에서 질문이나 변경 하나를 끝까지 따라갑니다. 에이전트는 <code>resume</code>으로 현재 상태를 보고, <code>inspect</code>에 기록 번호를 넣어 전문을 엽니다.</p>
       </div>
       <div class="keep">
         <div class="card">
@@ -424,22 +440,22 @@
           <div class="row"><div class="k"><i style="background:var(--k-constraint)"></i><span>제약<small>constraints</small></span></div><p>앞으로 지켜야 할 선. 저장소 전체에 걸리는 것은 그 저장소의 모든 스레드에 같이 나옵니다. <q>외부 결제 호출을 사용자 요청 안에서 기다리지 않는다</q></p></div>
           <div class="row"><div class="k"><i style="background:var(--k-decision)"></i><span>결정<small>decisions</small></span></div><p>따르기로 한 선택과 그 이유, 사람이 정했는지 에이전트가 정했는지. 옛 결정은 지워지지 않고 새 결정으로 대체됩니다. <q>결제 대행사는 페이레일로 간다 · 부분취소와 정산 주기가 갈랐다</q></p></div>
           <div class="row"><div class="k"><i style="background:var(--c-amber)"></i><span>열린 문제<small>open</small></span></div><p>아직 안 풀린 질문과 막힌 것.</p></div>
-          <div class="row"><div class="k"><i style="background:var(--c-accent)"></i><span>다음 행동<small>next</small></span></div><p>다음에 할 일과 그 차례가 누구인지. 사람, 에이전트, 또는 지켜보기만 할 때. 에이전트는 단계마다 이것을 다시 말해야 합니다.</p></div>
-          <div class="row"><div class="k"><i style="background:var(--k-verified)"></i><span>근거<small>evidence</small></span></div><p>기계나 사람이 실제로 말한 것. 시험 결과, 에러, diff를 요약하지 않고 원문 그대로 두고 번호로 답니다.</p></div>
+          <div class="row"><div class="k"><i style="background:var(--c-accent)"></i><span>다음 행동<small>next</small></span></div><p>다음에 할 일과 그 차례가 누구인지. 사람, 에이전트, 또는 지켜보기만 할 때. 다음 행동을 적을 때는 차례가 필요합니다.</p></div>
+          <div class="row"><div class="k"><i style="background:var(--k-verified)"></i><span>근거<small>evidence</small></span></div><p>시험 결과, 에러, diff 등 받은 글을 그대로 둡니다. <code>resume</code>에는 증거 번호와 첫 줄이 나옵니다. 에이전트가 옮긴 글은 실제 출력과 다를 수 있습니다.</p></div>
           <div class="row"><div class="k"><i style="background:var(--k-commit)"></i><span>현재 위치<small>anchor</small></span></div><p>이 작업폴더의 브랜치·HEAD·바뀐 파일, 그리고 스레드에 붙은 커밋.</p></div>
         </div>
         <div class="card no">
-          <h3>남기지 않는 것</h3>
+          <h3>기록을 남기는 방식</h3>
           <ul>
-            <li><b>대화 전체.</b> 기록되는 것은 에이전트가 도구로 남긴 것과, 훅이 붙이는 커밋·작업폴더 위치뿐입니다.</li>
-            <li><b>에이전트의 추측.</b> 뒤집힐 수 있는 가설은 노트에 머물고, <code>resume</code>에는 나오지 않습니다.</li>
-            <li><b>코드 자체.</b> 코드는 git에 있습니다. Worktrail은 코드 주변의 맥락을 남깁니다.</li>
+            <li><b>훅.</b> 프롬프트 훅을 켜면 입력한 말의 원문이 저장됩니다. Claude Code 플러그인은 선택 질문의 답도 훅으로 남깁니다. 작업 폴더 위치와 연결된 커밋 정보도 훅으로 남길 수 있습니다.</li>
+            <li><b>노트.</b> 에이전트가 관찰한 것과 해석을 적습니다. 노트 전문은 <code>trail</code>에서 번호를 찾아 <code>inspect</code>로 엽니다.</li>
+            <li><b>코드 주변의 맥락.</b> 코드는 Git에 두고 변경 이유를 기록합니다. 출력과 diff에는 코드가 들어갈 수 있습니다.</li>
           </ul>
           <div class="rules">
             <h3>규칙은 서버가 지킵니다</h3>
             <ul>
               <li>주제 없이는 스레드를 열 수 없습니다.</li>
-              <li>다음 행동과 그 차례를 적지 않으면 단계를 남길 수 없습니다.</li>
+              <li>노트를 남길 때는 다음 행동과 그 차례가 필요합니다.</li>
               <li>모든 글의 첫 줄은 제목이고, 120칸을 넘으면 거절됩니다.</li>
             </ul>
           </div>
@@ -496,7 +512,7 @@
           <div class="say">
             <span class="eyebrow">결제 대행사 교체 · 스레드 5</span>
             <h3>지금의 상태가 어떻게 만들어졌나</h3>
-            <p>주제마다 결론이 맨 위에 있고, 그 아래로 어떤 제약과 결정을 거쳐 여기까지 왔는지, 어떤 스레드가 닫히고 무엇이 남았는지가 보입니다. 결정을 누르면 그 이유와 근거가 된 원문으로 갑니다.</p>
+            <p>주제마다 결론이 맨 위에 있고, 그 아래로 어떤 제약과 결정을 거쳐 여기까지 왔는지, 어떤 스레드가 닫히고 무엇이 남았는지가 보입니다. 결정의 이유와 연결된 근거를 확인할 수 있습니다.</p>
             <div class="go"><a class="btn sm" href="../#/review/1">데모에서 회고 보기 <span aria-hidden="true">→</span></a></div>
           </div>
         </div>
@@ -510,17 +526,17 @@
       <div class="shead">
         <span class="eyebrow">시작하기</span>
         <h2>기록을 어디에 둘지 고르고, 쓰는 에이전트에 붙입니다</h2>
-        <p class="sub">맥·리눅스·WSL에서 동작합니다. 윈도우에서는 신청 화면이 주는 지시문을 코딩 에이전트에게 붙여 넣으면 에이전트가 설치합니다.</p>
+        <p class="sub">아래 명령은 맥·리눅스·WSL용입니다. 윈도우용 지시문에는 로컬과 서버 설치 절차가 있습니다. 윈도우에서 설치 전 과정을 검증하지는 못했습니다.</p>
       </div>
 
       <div class="stepno"><span>1</span> 기록을 어디에 둘까요</div>
       <div class="store">
         <div class="card">
           <div class="sh"><h3>이 컴퓨터에만</h3><span class="tagline">신청 없이 바로</span></div>
-          <p>기록이 이 컴퓨터의 sqlite 파일 하나(<code>~/.casebook/casebook.db</code>)에 남습니다. 설치가 끝나면 아무것도 밖으로 나가지 않습니다.</p>
+          <p>기본 기록 파일은 <code>~/.casebook/casebook.db</code>입니다. 로컬 모드에서는 작업 기록을 Worktrail 서버로 보내지 않습니다.</p>
           <ul class="yes">
-            <li>회사 코드·비밀이 섞인 작업도 그대로 기록할 수 있습니다.</li>
-            <li>네트워크나 계정 없이 동작합니다.</li>
+            <li>Claude Code 플러그인은 하루 한 번 GitHub에서 버전을 확인합니다.</li>
+            <li>로컬 기록에는 계정이 필요 없습니다. 에이전트가 모델 제공사에 보내는 내용은 별도로 확인하세요. 비밀 정보는 입력과 출력에서 미리 빼세요.</li>
           </ul>
           <ul class="no">
             <li>기계가 여러 대면 기록이 따로 놉니다. 백업은 직접 합니다.</li>
@@ -529,13 +545,13 @@
         </div>
         <div class="card">
           <div class="sh"><h3>호스팅 서버에</h3><span class="tagline">신청 필요</span></div>
-          <p>기록이 운영 서버에 남고, 설치 한 줄로 받은 URL이 열쇠가 됩니다. 구글 로그인과 데이터 안내문 동의를 거칩니다.</p>
+          <p>구글 로그인과 데이터 안내문 동의를 거칩니다. 서버에 로그인하면 내 계정의 기록을 볼 수 있습니다.</p>
           <ul class="yes">
-            <li>맥·리눅스 여러 대, 에이전트를 섞어 써도 같은 기록을 봅니다.</li>
+            <li>여러 컴퓨터에서도 같은 계정으로 연결하면 같은 기록을 봅니다.</li>
             <li>claude.ai 커넥터로 붙습니다. 고친 것이 재설치 없이 닿습니다.</li>
           </ul>
           <ul class="no">
-            <li>한 서버 한 DB라 운영자는 기록을 볼 수 있습니다.</li>
+            <li>운영자는 DB에 접근해 기록을 볼 수 있습니다.</li>
             <li>자리가 정해져 있어 승인을 기다릴 수 있습니다.</li>
           </ul>
           <div class="acts"><a class="btn sm" href="/join?from=landing" data-go="join">신청 페이지로 <span aria-hidden="true">→</span></a></div>
@@ -557,9 +573,9 @@
             <span class="where">서버에</span>
             <p>신청 화면에서 서버를 고르면 설치 한 줄을 받습니다. 그 줄이 클라이언트 설치, MCP 등록, 훅까지 한 번에 합니다.</p>
             <div class="cmd"><pre>curl -fsSL &lt;받은 URL&gt;/install.sh | sh -s -- --server</pre></div>
-            <p class="tip">URL이 곧 열쇠입니다. 화면 공유나 채팅에 올리지 않습니다.</p>
+            <p class="tip">설치 URL에는 내려받기 토큰이 있습니다. 화면 공유나 채팅에 올리지 마세요. 서버 로그인에는 <code>casebook-login</code>을 씁니다.</p>
           </div>
-          <p class="note">세션을 시작하면 이 작업폴더의 열린 스레드가 저절로 뜹니다. 커밋도 저절로 붙습니다.</p>
+          <p class="note">세션 시작 훅은 이 폴더에 연결된 스레드의 제목과 다음 할 일을 보여 줍니다. 커밋 훅은 연결된 스레드에 실행 시점의 HEAD 커밋을 붙입니다.</p>
         </div>
 
         <div class="card">
@@ -569,7 +585,7 @@
             <p>터미널에서 두 줄이면 됩니다. 신청은 필요 없고, uv가 있으면 됩니다.</p>
             <div class="cmd"><pre id="cmdSrc">uv tool install worktrail
 codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre><button type="button" data-copy="cmdSrc" aria-label="Codex 설치 명령 복사">복사</button></div>
-            <p class="tip">기록은 <code>~/.casebook/casebook.db</code>에 남습니다. 자리를 옮기려면 <code>CASEBOOK_DB</code>를 줍니다. 프롬프트 훅과 창을 쓰려면 <a href="docs/#/install">소스 설치</a>를 봅니다.</p>
+            <p class="tip">새 로컬 설치의 기본 경로는 <code>~/.casebook/casebook.db</code>입니다. 자리를 옮기려면 <code>CASEBOOK_DB</code>를 줍니다. 프롬프트 훅과 창을 쓰려면 <a href="docs/#/install">소스 설치</a>를 봅니다.</p>
           </div>
           <div class="way">
             <span class="where">서버에</span>
@@ -577,14 +593,14 @@ codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre><button type="bu
             <div class="cmd"><pre>curl -fsSL &lt;받은 URL&gt;/install.sh | sh -s -- --server</pre></div>
             <p class="tip">Claude Code와 Codex가 둘 다 있으면 한 줄로 둘 다 등록됩니다.</p>
           </div>
-          <p class="note">Codex에는 세션 훅이 없습니다. 세션을 열고 한 번 <q>casebook 열린 스레드 보여줘</q>라고 하면 그 세션 내내 알아서 기록합니다. 그 한마디도 빼려면 <code>~/.codex/AGENTS.md</code>에 적어 둡니다. 터미널 커밋을 붙이려면 저장소마다 한 번 <code>sh tools/hooks/install_git_hook.sh</code>.</p>
+          <p class="note">Codex에는 세션 시작 훅이 없습니다. <q>casebook 열린 스레드 보여줘</q>라고 물어보세요. uv 두 줄 설치에는 프롬프트 훅이 없고, 소스 설치에서는 추가할 수 있습니다.</p>
         </div>
       </div>
 
       <div class="card also">
-        <div><b>claude.ai · ChatGPT</b>설치 없이 커넥터로 같은 URL을 넣습니다. 호스팅 서버에서만 되고, git 정보(브랜치·커밋 연결)는 붙지 않습니다.</div>
-        <div><b>에이전트를 섞어 써도</b>같은 기록을 봅니다. 스레드 연결은 폴더마다 하나라, 같은 폴더에서 동시에 돌리지만 않으면 됩니다.</div>
-        <div><b>지울 때</b>로컬은 sqlite 파일 하나를 지우면 끝입니다. 서버는 신청 페이지에 적힌 대로 요청합니다.</div>
+        <div><b>claude.ai</b>호스팅 서버의 토큰 없는 MCP 주소를 커넥터에 넣고 OAuth로 로그인합니다. 브랜치와 커밋은 붙지 않습니다.</div>
+        <div><b>다른 에이전트에서 보려면</b>한 컴퓨터에서 같은 사용자로 기본 설정을 쓰면 같은 기록을 봅니다. 동시에 작업할 때는 스레드가 섞이지 않게 폴더를 나눕니다.</div>
+        <div><b>지울 때</b>등록을 해제해도 기록은 남습니다. 로컬에서는 DB와 프롬프트 임시 파일을 확인합니다. 서버는 신청 페이지에 적힌 대로 삭제를 요청합니다.</div>
       </div>
       <p class="sub">설치한 뒤 어떻게 쓰는지는 <a href="docs/">사용 문서</a>에 있습니다.</p>
     </div>
@@ -626,7 +642,7 @@ codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre><button type="bu
       ["ai", "에이전트", "재고를 읽고 빼는 사이에 잠금이 없습니다. 막는 방법이 셋인데, 세일 트래픽을 보고 골라야 합니다."],
     ],
     wt: [
-      ["hook", "세션 시작 · casebook", "#6 재고가 음수로 내려간 주문 3건의 경로를 찾는다\nopen: 막는 방법 셋 중 무엇을 쓸지 안 정했다\nnext: 세일 트래픽을 재고 방식 셋과 맞춰 보고 하나를 고른다"],
+      ["hook", "Claude Code · 세션 시작 훅", "#6 재고가 음수로 내려간 주문 3건의 경로를 찾는다\nnext: 세일 트래픽을 재고 방식 셋과 맞춰 보고 하나를 고른다"],
       ["ai", "에이전트", "지난 세션의 다음 행동부터 합니다. 세일의 초당 요청 수와 상품별 집중도를 먼저 뽑겠습니다."],
     ],
     none: [

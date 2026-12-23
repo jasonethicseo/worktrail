@@ -74,3 +74,11 @@ tests/test_backup_snapshot.py
 # 영상 재료 도구(tools/film_*)를 부르는 시험 — 도구는 공개 트리에 없다 (2026-10-30)
 tests/test_film_live.py
 tests/test_film_restore.py
+
+# 옛 소개와 광고의 원본·영상·전용 포스터. 이어받기와 실사용 영상은 공개한다.
+web/landing/film/index.html
+web/landing/film/worktrail-intro.mp4
+web/landing/film/poster.jpg
+web/landing/film/promo.html
+web/landing/film/worktrail-promo.mp4
+web/landing/film/promo-poster.jpg

@@ -233,14 +233,19 @@
   .demo-note .in{max-width:1160px;margin:0 auto;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:baseline;}
   .demo-note .what{font-size:var(--fs-small);color:var(--c-text-1);line-height:var(--lh);}
   .demo-note .what b{color:var(--c-text);font-weight:600;}
-  .demo-note .fake{flex:none;font-size:var(--fs-meta);color:var(--c-amber);background:var(--amber-tint);border-radius:var(--r-pill);padding:3px 11px;}
+  .demo-note .fake{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:var(--fs-meta);color:var(--c-amber);background:var(--amber-tint);border-radius:var(--r-pill);padding:3px 11px;}
   /* 확장 137호 — 데모를 보고 마음이 동한 사람이 그 자리에서 갈 수 있는 길 둘. 띠 안에 있으므로 스냅샷 전용이다. */
-  .demo-note .cta{flex:none;margin-left:auto;display:flex;gap:10px;align-items:center;}
+  .demo-note .cta{max-width:100%;flex-wrap:wrap;margin-left:auto;display:flex;gap:10px;align-items:center;}
   /* 확장 139호 — 눈에 띄는 것은 색으로 한다: 둘 다 강조색(고르는 것이므로 무게는 같다). 크기는 띠의 다른 글과 같다
      (140호 — 14px·굵게·큰 여백은 사용자가 "너무 부담스럽다" 고 했다). */
   .demo-note .cta a{font-size:var(--fs-small);text-decoration:none;border:1px solid var(--c-accent);border-radius:var(--r-pill);
     padding:5px 13px;color:var(--c-accent);background:var(--acc-tint);white-space:nowrap;
     transition:background var(--t-fast),border-color var(--t-fast);}
+  @media(max-width:640px){
+    .demo-note .fake{border-radius:5px;}
+    .demo-note .cta{margin-left:0;gap:6px;}
+    .demo-note .cta a{white-space:normal;}
+  }
   .demo-note .cta a:hover{background:var(--sel-2);border-color:var(--c-accent-2);color:var(--c-accent-2);}
   .demo-note .cta .lead{font-size:var(--fs-meta);color:var(--c-text-2);}
   /* 소개 페이지로 가는 길 — 데모를 처음 연 사람이 "이게 뭔지" 부터 읽을 자리. 한국어 데모에만 있다(랜딩이 한국어다). */
@@ -1863,10 +1868,12 @@
         <span style="font-size:12.5px;color:#67707b;">${tr("번호로도, 문장으로도. 누르면 그 스레드로 간다.")}</span></div>
       <input class="q" id="findQ" placeholder="${tr("D10258 · #452 · 또는 문장 일부")}" value="${esc(q || "")}" autocomplete="off" spellcheck="false">
       <div class="hint">${tr("번호는")} ${numTag("D", "결정")} · ${numTag("C", "제약")} · ${numTag("R", "배제")} · ${numTag("#", "스레드")}. ${tr("증거 원문은 앞 121자까지만 찾힌다.")}</div>
-      ${replayEdition ? `<div class="replay-links">
+      ${SNAP && CFG.LANG ? `<div class="replay-links">
         <b>${LANG === "en" ? "Try a search" : "예시 검색"}</b>
+        <a href="#/find/OrderCancelTimeout">OrderCancelTimeout</a>
+        ${replayEdition ? `<a href="#/find/assessmentValid">assessmentValid</a>
         <a href="#/find/Postpone">Postpone</a><a href="#/find/delivery%20failures">delivery failures</a>
-        <a href="#/find/approval%20rule">approval rule</a><a href="#/find/assessmentValid">assessmentValid</a>
+        <a href="#/find/approval%20rule">approval rule</a>` : `<a href="#/find/취소%20실패가%200">취소 실패가 0</a>`}
       </div>` : ""}
       ${body}</div>`;
 
@@ -2164,9 +2171,10 @@
     $("langToggle").textContent = LANG === "ko" ? "EN" : "한국어";   // 누르면 가는 곳을 보인다
     const note = document.querySelector(".demo-note .what");
     const fake = document.querySelector(".demo-note .fake");
-    if (note) note.innerHTML = LANG === "en"
-      ? '<b>Worktrail</b> — a record of what an AI coding agent did. What was decided, and what it was decided from, are kept apart, so the next session does not have to guess from the code.'
-      : '<b>Worktrail</b> — AI 코딩 에이전트가 일하며 남긴 작업 기록입니다. 무엇을 정했고(결정), 무엇을 보고 정했는지(증거)가 따로 남아, 다음 세션이 코드에서 추측하지 않습니다.';
+    const product = LANG === "en"
+      ? "Worktrail keeps a record of your work with Claude Code or Codex in threads grouped by topic."
+      : "Worktrail은 Claude Code나 Codex와 한 작업을 주제별 스레드에 기록합니다.";
+    if (note) note.textContent = product;
     // 확장 138호 — 길 둘은 고르는 것이다: 기록을 서버에 두려면 신청, 이 기계에만 두려면 플러그인.
     // 문구 자리 (사용자가 쓴다): 이끄는 말 · 서버 쪽 · 로컬 쪽. 플러그인 링크는 판마다 제 README 로 간다.
     const lead = $("demoCtaLead"), join = $("demoJoin"), src = $("demoSrc");
@@ -2185,7 +2193,9 @@
     const film = $("demoFilm");
     if (film) { film.hidden = !(SNAP && CFG.LANG === "ko" && LANG === "ko"); film.textContent = "▶ 1분 영상"; }
     if (fake) fake.textContent = LANG === "en"
-      ? "Every record here is made up · a fictional team's commerce backend, four weeks"
+      ? (CFG.LANG === "ko"
+          ? "Four weeks of fictional store records. The 실제 제작 기록 topic contains condensed records from building Worktrail."
+          : "Every record here is made up · a fictional team's commerce backend, four weeks")
       : (CFG.LANG === "ko"
           // 한국어 데모에만 실제 기록을 다시 쓴 주제가 하나 얹힌다(tools/demo_seed_data_real.py). --no-real 로 빼면 이 줄도 되돌린다.
           ? "가상 팀의 커머스 백엔드 4주치는 지어낸 기록입니다 · 주제 '실제 제작 기록' 만 이 제품을 만들며 남긴 실제 기록을 줄여 옮긴 것"
@@ -2193,7 +2203,7 @@
     if (replayEdition && note && fake) {
       const en = LANG === "en", suffix = en ? "" : "?lang=ko";
       note.innerHTML = `<a href="./${suffix}">${en ? "← Replay" : "← 데모"}</a>
-        <b>${en ? "Worktrail workspace" : "Worktrail 작업 공간"}</b>
+        <b>${product}</b>
         <a href="guide.html${suffix}">${en ? "Guide" : "가이드"}</a>
         <a href="./${suffix}#install">${en ? "Install" : "설치"}</a>`;
       fake.textContent = en

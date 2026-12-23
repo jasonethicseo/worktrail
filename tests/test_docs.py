@@ -73,3 +73,12 @@ def test_명령은_실제로_설치되는_것이다():
 def test_한_장이_혼자_선다():
     assert "<script src=" not in DOCS and DOCS.count("<script>") == 2           # 색을 먼저 정하는 것 · 본 스크립트
     assert "/Users/" not in DOCS
+
+
+def test_빠른_시작과_설치에서_같은_Codex_명령과_창의_조건을_안내한다():
+    for page in ("quickstart", "install"):
+        article = DOCS.split(f'<article data-page="{page}"')[1].split("</article>")[0]
+        assert 'uv tool install worktrail\ncodex mcp add casebook -- "$(uv tool dir --bin)/worktrail"' in article
+    quickstart = DOCS.split('<article data-page="quickstart"')[1].split("</article>")[0]
+    assert "uv 두 줄 설치에는 창이 없습니다" in quickstart
+    assert "Claude Code 안에서 <code>casebook-ui</code>" in quickstart

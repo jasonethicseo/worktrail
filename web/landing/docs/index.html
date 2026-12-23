@@ -233,6 +233,10 @@
     .cards{grid-template-columns:minmax(0,1fr);}
     .defs .row{grid-template-columns:minmax(0,1fr);gap:2px;}
     .say{max-width:100%;}
+    .tbl th,.tbl td{padding:9px 8px;}
+    .tbl td code{white-space:normal;overflow-wrap:anywhere;}
+    .tabs [role="tablist"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+    .tabs [role="tab"]{white-space:normal;padding:10px 4px;}
     .pager{grid-template-columns:minmax(0,1fr);} .pager .nx{grid-column:1;}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
@@ -285,13 +289,13 @@
 
 <!-- ════════════════ 시작하기 ════════════════ -->
 <article data-page="overview" data-group="시작하기" data-title="Worktrail 이란">
-  <p class="desc">AI 코딩 에이전트가 일하며 남기는 작업 기록입니다. 다음 세션이 코드에서 추측하지 않고, 멈춘 자리에서 이어 갑니다.</p>
+  <p class="desc">Claude Code나 Codex가 일하면서 주제별 스레드에 기록을 남깁니다. 원문과 근거, 에이전트의 해석이 따로 남아서 새 세션이나 다른 에이전트에서도 필요한 것만 찾아 근거까지 확인할 수 있습니다.</p>
   <div class="body">
-    <p>Claude Code나 Codex와 일하다 세션을 닫으면 대화는 사라집니다. 코드와 커밋은 남지만, <b>무엇을 정했고 왜 그랬는지, 무엇이 안 풀렸고 다음은 누구 차례인지</b>는 코드에 없습니다. Worktrail은 그것을 <b>스레드</b>에 남기고, 새 세션은 그 스레드에서 시작합니다.</p>
-    <p>MCP 서버 하나와 작은 로컬 창으로 되어 있습니다. 에이전트가 MCP 도구로 기록하고, 사람은 창에서 읽습니다.</p>
+    <p>질문이나 변경 하나를 <b>스레드</b> 하나에 남깁니다. 다음에 무엇을 할지, 지난 조사에서 어떤 가설을 배제했는지, 검증 결과와 결정의 근거가 무엇인지 다시 볼 수 있습니다.</p>
+    <p>에이전트가 MCP 도구로 기록합니다. 중요한 내용이 빠지면 따로 남겨 달라고 하세요. 설치 방법에 따라 로컬 창도 쓸 수 있습니다.</p>
     <h2 id="next">어디서부터 볼까요</h2>
     <div class="cards">
-      <a href="#/quickstart"><span class="ci"><svg width="16" height="16"><use href="#i-bolt"/></svg></span><b>빠른 시작</b><span>설치부터 다음 세션에서 이어받기까지 5분.</span></a>
+      <a href="#/quickstart"><span class="ci"><svg width="16" height="16"><use href="#i-bolt"/></svg></span><b>빠른 시작</b><span>설치부터 다음 세션에서 이어받기까지.</span></a>
       <a href="#/records"><span class="ci"><svg width="16" height="16"><use href="#i-box"/></svg></span><b>무엇이 남는가</b><span>초점, 결정, 증거, 노트, 다음과 차례.</span></a>
       <a href="#/daily"><span class="ci"><svg width="16" height="16"><use href="#i-chat"/></svg></span><b>평소 쓰는 법</b><span>만든 사람이 실제로 치는 말로 보는 하루.</span></a>
       <a href="#/tools"><span class="ci"><svg width="16" height="16"><use href="#i-list"/></svg></span><b>MCP 도구</b><span>에이전트가 쓰는 도구 전부.</span></a>
@@ -300,12 +304,12 @@
     <div class="tbl"><table>
       <thead><tr><th>클라이언트</th><th>붙는 방법</th><th>세션 훅</th></tr></thead>
       <tbody>
-        <tr><td>Claude Code</td><td>플러그인, 또는 설치 한 줄</td><td>있음. 열린 스레드가 저절로 뜹니다</td></tr>
-        <tr><td>Codex CLI</td><td>소스 설치, 또는 설치 한 줄</td><td>없음. 한 번 말하거나 <code>AGENTS.md</code></td></tr>
-        <tr><td>claude.ai · ChatGPT</td><td>커넥터 (호스팅 서버만)</td><td>없음. git 정보가 붙지 않습니다</td></tr>
+        <tr><td>Claude Code</td><td>플러그인, 또는 설치 한 줄</td><td>연결된 스레드의 제목과 다음 할 일</td></tr>
+        <tr><td>Codex CLI</td><td>uv 두 줄, 소스 또는 설치 한 줄</td><td>없음. 한 번 말하거나 <code>AGENTS.md</code></td></tr>
+        <tr><td>claude.ai</td><td>커넥터 (호스팅 서버만)</td><td>없음. git 정보가 붙지 않습니다</td></tr>
       </tbody>
     </table></div>
-    <div class="callout"><svg width="18" height="18"><use href="#i-info"/></svg><div>맥·리눅스·WSL에서는 두 가지 저장 방식을 다 쓸 수 있습니다. 윈도우에서는 호스팅 서버로 씁니다. 신청 화면이 주는 지시문을 코딩 에이전트에게 붙여 넣으면 에이전트가 설치합니다. <a href="#/install/windows">윈도우</a>를 봅니다.</div></div>
+    <div class="callout"><svg width="18" height="18"><use href="#i-info"/></svg><div>맥·리눅스·WSL에서는 두 가지 저장 방식을 다 쓸 수 있습니다. 윈도우에서도 두 방식의 설치 절차가 있지만 전 과정은 검증하지 못했습니다. <a href="#/install/windows">윈도우</a>를 봅니다.</div></div>
   </div>
 </article>
 
@@ -330,18 +334,17 @@ codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre></div>
         </div>
       </li>
       <li><div class="st">저장소에서 세션을 엽니다</div>
-        <p>Claude Code는 이 폴더의 열린 스레드를 세션 시작 때 받습니다. 처음이면 비어 있습니다. Codex는 한 번 말해 줍니다.</p>
+        <p>Claude Code의 세션 시작 훅은 이 폴더에 연결된 스레드의 제목과 다음 할 일을 보여 줍니다. Codex에서는 직접 물어보세요.</p>
         <div class="ex"><div class="says"><div class="say"><span class="who">사람</span>casebook 열린 스레드 보여줘</div></div></div>
       </li>
       <li><div class="st">평소처럼 일합니다</div>
-        <p>따로 시킬 것은 없습니다. 에이전트가 일을 스레드로 열고, 테스트 결과나 에러 같은 출력을 증거로, 단계마다 본 것과 결론을 노트로 남깁니다. 대화 중에 정한 것은 “사용자가 정함”으로 남습니다.</p>
+        <p>에이전트가 테스트 결과나 에러를 증거로, 단계마다 본 것과 결론을 노트로 남깁니다. 빠진 것이 있으면 “그 결과도 남겨 줘”라고 부탁하세요.</p>
       </li>
-      <li><div class="st">창에서 봅니다</div>
-        <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>casebook-ui</pre></div>
-        <p>브라우저에 현황이 열립니다. 소스 설치라면 <a href="#/commands">명령</a>을 봅니다.</p>
+      <li><div class="st">기록을 확인합니다</div>
+        <p>에이전트에게 “방금 남긴 기록을 보여 줘”라고 하세요. Claude Code 플러그인을 쓰면 Claude Code 안에서 <code>casebook-ui</code>를 실행해 창을 열 수도 있습니다. uv 두 줄 설치에는 창이 없습니다. 소스 설치는 <a href="#/commands">명령</a>을 봅니다.</p>
       </li>
       <li><div class="st">다음 세션에서 이어받습니다</div>
-        <p>새 세션을 열고 이어서 하자고만 하면 됩니다. 에이전트는 지난 대화 대신 스레드의 초점, 결정, 열린 문제, 다음에서 시작합니다.</p>
+        <p>같은 기록에 연결한 새 세션에서 스레드의 초점, 결정, 열린 문제와 다음 행동을 물어보세요.</p>
         <div class="ex"><div class="says"><div class="say"><span class="who">사람</span>이어서 뭐 해야 하지?</div></div></div>
       </li>
     </ol>
@@ -357,58 +360,58 @@ codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre></div>
       <tbody>
         <tr><td>신청</td><td>필요 없음</td><td><a href="/join?from=docs">신청 페이지</a>에서 구글 로그인</td></tr>
         <tr><td>기록 위치</td><td><code>~/.casebook/casebook.db</code> 파일 하나</td><td>운영 서버</td></tr>
-        <tr><td>여러 기계</td><td>기록이 따로 놉니다</td><td>같은 기록을 봅니다</td></tr>
+        <tr><td>여러 기계</td><td>기록이 따로 놉니다</td><td>같은 계정이면 같은 기록을 봅니다</td></tr>
         <tr><td>claude.ai 커넥터</td><td>안 됩니다</td><td>됩니다</td></tr>
         <tr><td>누가 보나</td><td>나만</td><td>나와 운영자</td></tr>
-        <tr><td>윈도우</td><td>WSL에서만</td><td>됩니다 (<a href="#/install/windows">지시문</a>)</td></tr>
+        <tr><td>윈도우</td><td>WSL 또는 지시문(미검증)</td><td><a href="#/install/windows">지시문</a>(미검증)</td></tr>
       </tbody>
     </table></div>
-    <div class="callout tip"><svg width="18" height="18"><use href="#i-tip"/></svg><div>회사 코드나 비밀이 섞인 작업이라면 이 컴퓨터에만 둡니다. 설치가 끝나면 아무것도 밖으로 나가지 않습니다.</div></div>
+    <div class="callout tip"><svg width="18" height="18"><use href="#i-tip"/></svg><div>로컬 모드에서는 작업 기록을 Worktrail 서버로 보내지 않습니다. Claude Code 플러그인은 하루 한 번 GitHub에서 버전을 확인합니다. 에이전트가 모델 제공사에 보내는 내용은 따로 확인하세요.</div></div>
 
     <h2 id="agents">에이전트에 붙이기</h2>
     <div class="tabs" data-tabs>
       <div role="tablist" aria-label="설치 방법">
-        <button role="tab" aria-selected="true">Claude Code 플러그인</button><button role="tab" aria-selected="false">Codex CLI</button><button role="tab" aria-selected="false">서버 설치 한 줄</button><button role="tab" aria-selected="false">claude.ai · ChatGPT</button>
+        <button role="tab" aria-selected="true">Claude Code 플러그인</button><button role="tab" aria-selected="false">Codex CLI</button><button role="tab" aria-selected="false">서버 설치 한 줄</button><button role="tab" aria-selected="false">claude.ai</button>
       </div>
       <div role="tabpanel">
-        <p>MCP 등록과 세션 훅까지 끝납니다. 기록은 이 컴퓨터에 남습니다. Python 3.11 이상 또는 uv가 필요합니다.</p>
+        <p>MCP 등록과 세션 훅까지 끝납니다. 새로 설치하면 기본값은 로컬입니다. 프롬프트 원문과 선택 질문의 답을 저장하는 훅도 포함합니다. Python 3.11 이상 또는 uv가 필요합니다.</p>
         <div class="code"><div class="ch"><span class="fn">Claude Code 안에서</span></div><pre>/plugin marketplace add jasonethicseo/worktrail
 /plugin install worktrail@worktrail</pre></div>
         <p>새 버전을 자동으로 받으려면 플러그인의 auto-update를 켭니다.</p>
       </div>
       <div role="tabpanel" hidden>
-        <p>Codex에는 플러그인이 없으므로 소스에서 깔고 직접 등록합니다.</p>
+        <p>새로 설치할 때는 uv로 두 줄을 실행합니다. MCP 서버만 등록되며 프롬프트 훅과 로컬 창은 포함되지 않습니다.</p>
+        <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>uv tool install worktrail
+codex mcp add casebook -- "$(uv tool dir --bin)/worktrail"</pre></div>
+        <p>프롬프트 훅이나 창이 필요하면 대신 소스에서 설치합니다. 아래 명령은 저장 위치를 로컬로 설정하므로 기존 서버 설정을 먼저 확인하세요.</p>
         <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>git clone https://github.com/jasonethicseo/worktrail.git &amp;&amp; cd worktrail
 python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e ".[mcp]"
 mkdir -p ~/.casebook &amp;&amp; echo local &gt; ~/.casebook/mode
 codex mcp add casebook -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy</pre></div>
+        <p>프롬프트 원문을 남기려면 <code>sh tools/hooks/install_codex_hooks.sh</code>를 실행하고 Codex에서 훅을 검토해 승인합니다.</p>
         <p>Claude Code에도 소스에서 붙이려면 마지막 줄 대신 <code>claude mcp add casebook -s user -- $PWD/.venv/bin/python -m casebook.adapters.mcp_proxy</code>를 쓰고, 세션 훅은 <code>sh tools/hooks/install_claude_hooks.sh</code>로 겁니다.</p>
       </div>
       <div role="tabpanel" hidden>
         <p>신청 화면에서 서버를 고르면 설치 한 줄을 받습니다. 클라이언트 설치, 찾은 에이전트(Claude Code·Codex) 등록, 훅까지 한 번에 합니다. 업데이트도 같은 줄입니다.</p>
         <div class="code"><div class="ch"><span class="fn">터미널</span></div><pre>curl -fsSL &lt;받은 URL&gt;/install.sh | sh -s -- --server</pre></div>
-        <div class="callout warn"><svg width="18" height="18"><use href="#i-warn"/></svg><div>URL이 곧 열쇠입니다. 화면 공유, 스크린샷, 채팅에 올리지 않습니다.</div></div>
+        <div class="callout warn"><svg width="18" height="18"><use href="#i-warn"/></svg><div>서버에는 <code>casebook-login</code>으로 로그인합니다. 설치 URL에는 내려받기 토큰이 있습니다. 화면 공유, 스크린샷, 채팅에 올리지 않습니다.</div></div>
       </div>
       <div role="tabpanel" hidden>
-        <p>설치 없이 같은 서버를 커넥터로 붙입니다. 호스팅 서버에서만 되고, 브랜치나 커밋 같은 git 정보는 붙지 않습니다.</p>
-        <ul>
-          <li>claude.ai: 설정 → 커넥터 → 커스텀 커넥터 추가 → URL 붙여넣기</li>
-          <li>ChatGPT: 설정 → 앱·커넥터 → 고급 → 개발자 모드 → MCP 서버 추가</li>
-        </ul>
+        <p>claude.ai의 커스텀 커넥터에는 호스팅 서버의 토큰 없는 MCP 주소를 넣고 OAuth로 로그인합니다. 설치 URL은 쓰지 않습니다. 브랜치나 커밋 같은 git 정보는 붙지 않습니다.</p>
       </div>
     </div>
     <div class="callout"><svg width="18" height="18"><use href="#i-info"/></svg><div>MCP 서버는 <code>casebook</code>이라는 이름으로 등록됩니다. 처음 이름이고, 이미 설치된 것을 깨지 않으려고 그대로 두었습니다. 에이전트에게는 “casebook”이라고 부르면 됩니다.</div></div>
 
     <h2 id="windows">윈도우</h2>
-    <p>윈도우에는 <code>sh</code>가 없어서 설치 한 줄이 돌지 않습니다. 대신 신청 화면에서 <b>Windows</b>를 고르면 지시문 주소(<code>…/windows.md</code>)를 줍니다. 그 쪽을 열어 통째로 코딩 에이전트(Claude Code, Codex)에게 붙여 넣으면, 에이전트가 파이썬 실행기, MCP 등록, 훅까지 윈도우에 맞게 설치합니다.</p>
-    <div class="callout warn"><svg width="18" height="18"><use href="#i-warn"/></svg><div>지시문 주소에도 열쇠가 들어 있습니다. 설치 한 줄과 같이 다룹니다. 이 컴퓨터에만 두는 방식(플러그인, 소스 설치)은 윈도우에서는 WSL 안에서만 됩니다.</div></div>
+    <p>윈도우에서 WSL을 쓰지 않는다면 신청 화면에서 Windows를 고릅니다. 지시문 주소(<code>…/windows.md</code>)를 열어 설치 절차를 확인합니다.</p>
+    <div class="callout warn">지시문에는 로컬과 서버 설치 방법이 모두 있습니다. 윈도우에서 설치 전 과정을 검증하지는 못했습니다. 주소에 내려받기 토큰이 있으니 공개하지 마세요.</div>
 
     <h2 id="codex-agents">Codex에서 매번 말하지 않기</h2>
-    <p>Codex에는 세션 훅이 없어서, 세션마다 한 번 “casebook 열린 스레드 보여줘”라고 합니다. 그 한마디도 빼려면 <code>~/.codex/AGENTS.md</code>에 한 줄을 둡니다. 만든 사람이 실제로 쓰는 줄입니다.</p>
+    <p>Codex에는 세션 시작 훅이 없어서, 세션마다 한 번 “casebook 열린 스레드 보여줘”라고 합니다. 그 한마디도 빼려면 <code>~/.codex/AGENTS.md</code>에 한 줄을 둡니다. 만든 사람이 실제로 쓰는 줄입니다.</p>
     <div class="code"><div class="ch"><span class="fn">~/.codex/AGENTS.md</span></div><pre>사용자의 작업에 대한 정보가 필요할 시 연결된 Worktrail MCP를 활용하여 스레드를 열거나 확인하여 조사 후 필요하다면 기록할 것. Worktrail 을 적극 활용할 것.</pre></div>
 
     <h2 id="commits">커밋 붙이기</h2>
-    <p>Claude Code는 커밋을 스레드에 저절로 붙입니다. 터미널이나 다른 에이전트의 커밋도 붙이려면 그 저장소 안에서 한 번 git 훅을 겁니다.</p>
+    <p>이 폴더에 스레드가 연결돼 있고 커밋 훅이 실행되면 그때의 HEAD 커밋이 붙습니다. 여러 커밋 중 마지막 것만 남을 수 있습니다. Claude Code 밖의 터미널에서도 쓰려면 저장소에 git 훅을 겁니다.</p>
     <div class="code"><div class="ch"><span class="fn">저장소 안에서</span></div><pre><span class="c"># 서버 설치</span>
 sh ~/.casebook/client/tools/hooks/install_git_hook.sh
 <span class="c"># 소스 설치 (worktrail 폴더의 것)</span>
@@ -422,7 +425,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
   <div class="body">
     <h2 id="thread">스레드</h2>
     <p>한 저장소에서의 <b>질문 하나 또는 변경 하나</b>를 끝까지 따라간 것입니다. 20분짜리 수정도 스레드입니다. 정하는 일과 만드는 일은 한 스레드이고, 질문이 바뀔 때만 새로 엽니다.</p>
-    <p>에이전트가 알아서 열고 닫습니다. 사람이 볼 것은 “지금 이 얘기가 아까 그 얘기와 같은 일인가” 하나뿐이고, 아니면 “이건 새 스레드로”라고 합니다.</p>
+    <p>에이전트가 스레드를 열고 닫습니다. 다른 일이 섞이면 “이건 새 스레드로”라고 말해 주세요.</p>
     <div class="callout warn"><svg width="18" height="18"><use href="#i-warn"/></svg><div>한 스레드에 하루치 주제가 쌓이면, 나중에 읽을 때 “이 결정이 무엇에 대한 것이었나”를 다시 추측해야 합니다. 기록을 남긴 이유가 사라집니다.</div></div>
     <h2 id="topic">주제</h2>
     <p>여러 날, 여러 저장소에 걸친 한 줄기 일감입니다(예: “결제 장애”, “원격 연결”). 스레드는 반드시 어느 주제 아래 열립니다. 에이전트는 기존 주제에서 고르고, 맞는 것이 없을 때만 새 이름을 묻습니다. 주제의 스레드가 다 닫히면 그 주제는 완료로 접힙니다.</p>
@@ -436,9 +439,9 @@ sh tools/hooks/install_git_hook.sh</pre></div>
   <div class="body">
     <dl class="defs">
       <div class="row"><dt><i style="background:var(--text)"></i><span>초점<small>focus</small></span></dt><dd>이 스레드가 무엇을 위한 것이고 무엇이 되면 끝나는가. 얼마나 왔는지가 아닙니다.</dd></div>
-      <div class="row"><dt><i style="background:var(--amber)"></i><span>결정<small>decision</small></span></dt><dd>앞으로 따를 선택. 이유와, 사람이 정했는지 에이전트가 정했는지가 붙습니다. 사람이 정한 것에는 그 말의 원문이 근거로 붙습니다.</dd></div>
+      <div class="row"><dt><i style="background:var(--amber)"></i><span>결정<small>decision</small></span></dt><dd>앞으로 따를 선택. 이유와, 사람이 정했는지 에이전트가 정했는지가 붙습니다. 에이전트가 사용자 결정으로 남길 때는 발언 참조 번호가 필요합니다. 원문이 아직 도착하지 않았거나 에이전트가 옮긴 글일 수 있습니다.</dd></div>
       <div class="row"><dt><i style="background:var(--red)"></i><span>제약<small>constraint</small></span></dt><dd>지켜야 할 조건. 결정처럼 누가 정했는지가 붙습니다.</dd></div>
-      <div class="row"><dt><i style="background:var(--green)"></i><span>증거<small>evidence</small></span></dt><dd>기계나 사람이 실제로 말한 것, 바이트 그대로. 테스트 출력, 에러, diff. 요약하지 않습니다.</dd></div>
+      <div class="row"><dt><i style="background:var(--green)"></i><span>증거<small>evidence</small></span></dt><dd>테스트 출력, 에러, diff 등 Worktrail이 받은 글을 그대로 둡니다. 에이전트가 옮긴 글은 원본과 다를 수 있습니다.</dd></div>
       <div class="row"><dt><i style="background:var(--violet)"></i><span>노트<small>note</small></span></dt><dd>에이전트가 단계마다 본 것과 결론. 해석이지 증거가 아닙니다. 네 종류가 있습니다.<br><span class="pill">바꿈</span><span class="pill">확인</span><span class="pill">발견</span><span class="pill">생각</span></dd></div>
       <div class="row"><dt><i style="background:var(--amber)"></i><span>열린 문제<small>open</small></span></dt><dd>아직 안 풀린 질문, 막힌 것, 불확실한 것.</dd></div>
       <div class="row"><dt><i style="background:var(--accent)"></i><span>다음<small>next · owner</small></span></dt><dd>다음에 할 구체적인 일과 그 차례. <a href="#/owner">다음과 차례</a>를 봅니다.</dd></div>
@@ -446,13 +449,13 @@ sh tools/hooks/install_git_hook.sh</pre></div>
       <div class="row"><dt><i></i><span>용어<small>term</small></span></dt><dd>작업 중에 지어 쓴 이름의 뜻. 그 자리에 없던 사람이 읽을 수 있게.</dd></div>
     </dl>
     <h2 id="note-or-decision">노트인가, 결정인가</h2>
-    <div class="callout tip"><svg width="18" height="18"><use href="#i-tip"/></svg><div><b>세상이 뒤집을 수 있으면 노트, 나만 바꿀 수 있으면 결정</b>입니다. 가설은 결정이 아닙니다. 이 선만 지키면 기록이 낡지 않습니다.</div></div>
+    <div class="callout tip">새 증거로 달라질 수 있는 가설은 노트에 적습니다. 앞으로 따르기로 한 선택은 결정으로 남깁니다.</div>
     <h2 id="supersede">고치지 않고 대체합니다</h2>
     <p>결정, 제약, 초점, 다음은 고쳐 쓰지 않습니다. 새 것이 옛 것을 대체하고, 옛 것은 “무엇이 대체했는지”와 함께 남습니다. 그래서 회고에서 방향이 바뀐 자리를 그대로 볼 수 있습니다.</p>
     <h2 id="human-only">사람만 줄 수 있는 것</h2>
     <ul>
       <li><b>판정.</b> “이거 됐다 / 아니다”. 기계는 시도한 것까지만 압니다.</li>
-      <li><b>결정.</b> 대화 중에 정하면 “사용자가 정함”으로 남고, 나중에 뒤집을 수 있는 것도 사람뿐입니다.</li>
+      <li><b>결정.</b> 에이전트가 누가 정했는지를 기록합니다. 새 결정으로 대체하면 앞뒤 결정과 각각의 결정 주체를 확인할 수 있습니다.</li>
       <li><b>주제 이름.</b> 새 일감의 이름은 사람 머릿속에만 있습니다.</li>
     </ul>
   </div>
@@ -461,7 +464,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
 <article data-page="owner" data-group="개념" data-title="다음과 차례">
   <p class="desc">멈출 때 가장 중요한 두 줄: 다음에 무엇을 하고, 그게 누구 차례인가.</p>
   <div class="body">
-    <p>에이전트는 단계를 마칠 때마다 <b>다음</b>을 남기고, 다음에는 반드시 <b>차례</b>가 붙습니다. 차례가 없으면 서버가 다음을 받지 않습니다.</p>
+    <p>노트나 결정을 남길 때는 다음 행동을 적고, 다음에는 반드시 <b>차례</b>가 붙습니다. 차례가 없으면 서버가 다음을 받지 않습니다.</p>
     <div class="tbl"><table>
       <thead><tr><th>차례</th><th>뜻</th><th>현황에서</th></tr></thead>
       <tbody>
@@ -472,7 +475,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     </table></div>
     <p>사람 차례인 다음은 사람에게 하는 말로 씁니다. “사용자가 정한다”가 아니라 “정해 주세요”.</p>
     <h2 id="why">왜 빼먹을 수 없게 했나</h2>
-    <p>차례가 없으면 내일 화면을 열었을 때 “내가 뭘 해야 하나, 아니면 기다리면 되나”를 매번 다시 판단해야 합니다. 낡은 다음도 같은 문제를 만듭니다. 다음 세션이 그걸 읽고 이미 끝난 일을 하러 갑니다. 그래서 에이전트는 바뀐 게 없어도 매 단계 다음을 다시 말합니다.</p>
+    <p>차례가 없으면 내일 화면을 열었을 때 “내가 뭘 해야 하나, 아니면 기다리면 되나”를 매번 다시 판단해야 합니다. 낡은 다음도 같은 문제를 만듭니다. 다음 세션이 그걸 읽고 이미 끝난 일을 하러 갑니다. 그래서 노트와 결정을 남길 때 다음 행동과 차례를 함께 적습니다.</p>
     <div class="callout"><svg width="18" height="18"><use href="#i-info"/></svg><div>에이전트가 차례를 틀리게 잡을 수는 있습니다. 현황에서 이상하면 “그건 내 차례야” 한마디면 됩니다.</div></div>
   </div>
 </article>
@@ -487,7 +490,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
         <tr><td>제목 바로 아래 문단에도 기록 번호를 두지 않습니다.</td><td>그 문단도 화면에서 읽힙니다. 번호는 뒤 문단이나 증거 링크로.</td></tr>
         <tr><td>스레드는 주제 없이 열 수 없습니다. “미분류”도 안 됩니다.</td><td>회고에서 일감별로 읽을 수 있어야 합니다.</td></tr>
         <tr><td>다음에는 차례가 있어야 합니다.</td><td><a href="#/owner">다음과 차례</a>.</td></tr>
-        <tr><td>사람이 정했다고 남기려면 그 말의 원문이 붙어야 합니다.</td><td>에이전트의 요약이 사람의 결정으로 둔갑하지 않게.</td></tr>
+        <tr><td>사용자 결정에는 발언 참조 번호가 필요합니다.</td><td>출처를 찾아볼 수 있습니다. 그 말이 승인인지는 직접 확인해야 합니다.</td></tr>
         <tr><td>초점을 다시 선언하지 않고 노트가 15개 쌓이면 거절됩니다.</td><td>한 스레드에 다른 일이 쌓이는 것을 막습니다.</td></tr>
         <tr><td>가설을 지울 때는 지운 증거와 범위가 있어야 합니다.</td><td>배제는 이후 조사를 멈추게 하므로 문턱이 더 높습니다.</td></tr>
       </tbody>
@@ -521,34 +524,34 @@ sh tools/hooks/install_git_hook.sh</pre></div>
       <div class="say"><span class="who">사람</span>셋다 권장으로.</div>
       <div class="say"><span class="who">사람</span>좋아. 이대로 구현 스레드 열어서 진행하자.</div>
       <div class="say"><span class="who">사람</span>스레드 열고 1번부터 가자</div>
-    </div><div class="does"><span class="flow"><b>open_thread</b> → <b>decide</b>(사용자가 정함) → <b>note_turn</b></span>“권장으로” 같은 짧은 답도 사람이 정한 결정으로 남고, 그 말의 원문이 근거로 붙습니다.</div></div>
+    </div><div class="does"><span class="flow"><b>open_thread</b> → <b>decide</b>(사용자가 정함) → <b>note_turn</b></span>“권장으로”라는 답을 사용자 결정으로 기록하면서 발언 참조 번호를 연결합니다.</div></div>
 
     <h2 id="ask-why">근거를 물을 때</h2>
     <div class="ex"><div class="says">
       <div class="say"><span class="who">사람</span>스레드 3번 보고 문제 분석 후 해결책좀 제시해줘. 쉽게 어떤 상황인지도 설명해줘.</div>
       <div class="say"><span class="who">사람</span>근데 지금 10 스레드는 왜 미분류야? 어떤 근거로 이렇게 분류했는지만 알려줘.</div>
       <div class="say"><span class="who">사람</span>이해했어. 이 얘기 casebook에 기록해줘</div>
-    </div><div class="does"><span class="flow"><b>find</b> → <b>trail</b> → <b>inspect</b></span>“왜 그랬지?”는 기록을 찾아 답합니다. 노트는 해석이라, 근거로 댈 때는 그 노트가 가리키는 증거 원문까지 엽니다.</div></div>
+    </div><div class="does"><span class="flow"><b>find</b> → <b>trail</b> → <b>inspect</b></span>“왜 그랬지?”는 기록을 찾아 답합니다. 노트는 해석이므로 연결된 증거가 있으면 받은 글까지 열어 봅니다.</div></div>
 
     <h2 id="close">끝낼 때</h2>
     <div class="ex"><div class="says">
       <div class="say"><span class="who">사람</span>좋다. 잘 보인다. 이걸로 데모는 닫아도 될듯.</div>
       <div class="say"><span class="who">사람</span>읽혔어. 3 닫고 디자인 스레드 열자</div>
-    </div><div class="does"><span class="flow"><b>close_thread</b> → <b>open_thread</b></span>충분한지는 사람의 판정이고, 그 판정이 스레드의 마지막 줄이 됩니다. 멈추기만 할 때는 닫지 않고 다음과 차례를 남깁니다.</div></div>
+    </div><div class="does"><span class="flow"><b>close_thread</b> → <b>open_thread</b></span>스레드를 닫을 때 결과를 한 줄로 남길 수 있습니다. 멈추기만 할 때는 닫지 않고 다음과 차례를 남깁니다.</div></div>
 
     <p>에이전트를 바꾸거나 새 세션에 넘기는 말은 <a href="#/agents">에이전트 섞어 쓰기</a>와 <a href="#/handover">새 세션에 넘기기</a>에 있습니다.</p>
   </div>
 </article>
 
 <article data-page="agents" data-group="가이드" data-title="에이전트 섞어 쓰기">
-  <p class="desc">Claude Code와 Codex가 같은 스레드를 읽고 씁니다. 한쪽이 남긴 다음을 다른 쪽이 이어받습니다.</p>
+  <p class="desc">한 컴퓨터에서 같은 사용자로 기본 설정을 쓰면 Claude Code와 Codex가 같은 기록을 봅니다. 설정을 바꿨다면 저장 방식과 DB, 계정을 맞춥니다. 여러 컴퓨터에서는 같은 계정으로 호스팅 서버에 연결합니다.</p>
   <div class="body">
     <h2 id="example">이렇게 씁니다</h2>
     <div class="ex"><div class="says">
       <div class="say"><span class="who">사람</span>이 작업은 코덱스한테 시키고 너한테 진행상황 물어보는 식으로.</div>
       <div class="say"><span class="who">사람</span>6번 스레드 진행중인데 codex가 뭐라고 적어놨어?</div>
       <div class="say"><span class="who">사람</span>코덱스 끝났대</div>
-    </div><div class="does"><span class="flow"><b>resume</b> · <b>trail</b></span>다른 에이전트가 남긴 결정, 노트, 증거, 커밋을 그대로 읽습니다. 누가 남겼는지도 기록에 있습니다.</div></div>
+    </div><div class="does"><span class="flow"><b>resume</b> · <b>trail</b> · <b>inspect</b></span>현재 상태와 지난 기록을 보고 필요한 노트와 증거는 번호로 엽니다.</div></div>
     <h2 id="folders">폴더를 나누는 때</h2>
     <p>스레드 연결은 폴더마다 하나입니다.</p>
     <ul>
@@ -557,7 +560,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
       <li><b>같은 폴더에서 동시에</b> 돌리면 기록이 한쪽 스레드로 붙습니다. 이때는 <code>git worktree</code>로 폴더를 나눕니다.</li>
     </ul>
     <h2 id="chat">채팅 창에서 의견 구하기</h2>
-    <p>호스팅 서버라면 claude.ai나 ChatGPT에서도 커넥터로 같은 스레드를 읽을 수 있습니다. 코드 에이전트가 정리한 스레드를 두고 다른 모델에게 의견을 물을 때 씁니다.</p>
+    <p>claude.ai에서 같은 계정으로 호스팅 서버에 연결하면 코딩 에이전트가 정리한 스레드를 읽고 의견을 구할 수 있습니다.</p>
     <div class="ex"><div class="says">
       <div class="say"><span class="who">사람</span>이거 스레드 열어서 gpt웹이나 클로드 웹에도 의견 구할 수 있게 만들어줘. 물어보고 올게.</div>
     </div></div>
@@ -565,7 +568,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
 </article>
 
 <article data-page="handover" data-group="가이드" data-title="새 세션에 넘기기">
-  <p class="desc">인계문을 따로 만들지 않습니다. 스레드가 인계문입니다.</p>
+  <p class="desc">스레드에 남은 기록으로 이어받습니다. 잘 쓰던 인계문이 있으면 함께 써도 됩니다.</p>
   <div class="body">
     <p>대화가 너무 길어졌거나 새 세션에서 깨끗하게 시작하고 싶을 때, 에이전트에게 스레드를 기준으로 한 짧은 의뢰문을 쓰게 하고 그것을 새 세션의 첫 말로 붙여 넣습니다.</p>
     <div class="ex"><div class="says">
@@ -575,7 +578,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     <h2 id="what">의뢰문에 담을 것</h2>
     <p>스레드 번호와 “무엇을 할지”만 담으면 됩니다. 결정, 제약, 열린 문제, 다음은 새 세션이 <code>resume</code>으로 직접 받습니다. 의뢰문에 옮겨 적으면 오히려 두 벌이 되어 어긋납니다.</p>
     <h2 id="compact">대화가 요약될 때</h2>
-    <p>요약에만 남은 관찰은 사라진 것이나 같습니다. Claude Code는 요약 직후 “먼저 기록하라”고 에이전트에게 알립니다. 훅이 없는 에이전트라면 긴 세션 중간에 “여기까지 기록해”라고 합니다.</p>
+    <p>요약에만 남은 관찰은 사라진 것이나 같습니다. Claude Code의 요약 훅이 켜져 있으면 요약 직후 “먼저 기록하라”고 에이전트에게 알립니다. 훅이 없는 에이전트라면 긴 세션 중간에 “여기까지 기록해”라고 합니다.</p>
     <h2 id="summary">정리가 필요할 때</h2>
     <p>어디까지 왔는지 한눈에 보고 싶으면 에이전트에게 정리를 청합니다. 에이전트는 사람이 물었을 때만 정리 도구(<code>handoff</code>)를 씁니다. 자기 기억을 되살리려고 쓰지 않습니다.</p>
   </div>
@@ -600,7 +603,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
 
 <!-- ════════════════ 화면 ════════════════ 이름은 web/worktrail/index.html 의 위 띠와 같다 -->
 <article data-page="screens" data-group="화면" data-title="현황과 회고">
-  <p class="desc">현황은 지금을, 회고는 거기까지 온 길을 보여 줍니다. 화면은 읽기 전용입니다.</p>
+  <p class="desc">현황은 지금을, 회고는 거기까지 온 길을 보여 줍니다. 로컬 창에서 스레드를 닫거나 다시 열고, 다른 주제로 옮기거나 주제를 합칠 수 있습니다. 데모는 읽기 전용입니다.</p>
   <div class="body">
     <h2 id="status">현황</h2>
     <p>“지금 뭘 해야 하나.” 열린 스레드를 차례별로 봅니다. 왼쪽에서 걸러 봅니다.</p>
@@ -618,7 +621,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     <h2 id="review">회고</h2>
     <p>“이 주제가 어떻게 여기까지 왔나.” 한 주제의 결정과 사건을 시간순으로 봅니다. 결정이 왜 그렇게 났는지 되짚을 때 씁니다. 양이 많아서, 지금 할 일을 찾을 때는 현황이 낫습니다.</p>
     <h2 id="find">찾기</h2>
-    <p>모든 스레드의 결정, 제약, 노트, 증거를 말로 찾습니다. 에이전트의 <code>find</code>와 같은 것을 사람이 봅니다.</p>
+    <p>번호나 문장 일부로 기록을 찾습니다. 증거 본문은 앞 121자까지만 검색합니다.</p>
     <h2 id="prior">과거 기록</h2>
     <p>설치 전에 한 작업에서 사람이 친 말만 가져와 둔 곳입니다(<a href="#/commands"><code>casebook-backfill</code></a>). 에이전트의 말이나 도구 결과는 가져오지 않고, 현황·회고와 섞이지 않습니다.</p>
     <div class="callout tip"><svg width="18" height="18"><use href="#i-tip"/></svg><div><a href="../../" data-go="demo">데모</a>에서 가상 팀의 4주치 기록으로 네 화면을 직접 볼 수 있습니다.</div></div>
@@ -634,7 +637,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     <dl class="defs">
       <div class="row"><dt><code data-tool>list_threads</code></dt><dd>이 저장소의 열린 스레드와 각각의 다음·차례. 세션의 첫 호출.</dd></div>
       <div class="row"><dt><code data-tool>overview</code></dt><dd>모든 저장소에 걸친 열린 일. 폴더를 고르기 전에 봅니다.</dd></div>
-      <div class="row"><dt><code data-tool>resume</code></dt><dd>한 스레드의 지금 상태: 초점, git 위치, 제약, 결정, 열린 문제, 다음, 증거 번호.</dd></div>
+      <div class="row"><dt><code data-tool>resume</code></dt><dd>현재 초점, git 위치, 제약, 결정, 열린 문제, 다음 행동과 증거 번호·첫 줄을 보여 줍니다.</dd></div>
       <div class="row"><dt><code data-tool>switch_thread</code></dt><dd>이 폴더를 다른 열린 스레드에 잇거나, 잠시 풉니다.</dd></div>
     </dl>
     <h2 id="t-thread">스레드</h2>
@@ -646,8 +649,8 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     <h2 id="t-record">남기기</h2>
     <dl class="defs">
       <div class="row"><dt><code data-tool>note_turn</code></dt><dd>한 단계에서 본 것과 결론, 다음과 차례.</dd></div>
-      <div class="row"><dt><code data-tool>add_evidence</code></dt><dd>출력 원문을 그대로 증거로.</dd></div>
-      <div class="row"><dt><code data-tool>add_evidence_file</code></dt><dd>파일 내용을 증거로. 긴 로그에 씁니다. 채팅 클라이언트에서는 안 됩니다.</dd></div>
+      <div class="row"><dt><code data-tool>add_evidence</code></dt><dd>받은 글을 그대로 증거로 남깁니다.</dd></div>
+      <div class="row"><dt><code data-tool>add_evidence_file</code></dt><dd>로컬에서 파일을 읽어 증거로 남깁니다. 기본 한도는 200,000바이트이며 초과하면 잘린 표시가 붙습니다.</dd></div>
       <div class="row"><dt><code data-tool>decide</code></dt><dd>앞으로 따를 결정. 누가 정했는지와 이유가 붙습니다.</dd></div>
       <div class="row"><dt><code data-tool>constrain</code></dt><dd>지켜야 할 제약.</dd></div>
       <div class="row"><dt><code data-tool>rule_out</code></dt><dd>가설을 지웁니다. 지운 증거와 범위가 있어야 합니다.</dd></div>
@@ -661,7 +664,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     </dl>
     <h2 id="t-recall">되짚기</h2>
     <dl class="defs">
-      <div class="row"><dt><code data-tool>find</code></dt><dd>모든 스레드의 기록을 말로 찾습니다.</dd></div>
+      <div class="row"><dt><code data-tool>find</code></dt><dd>기록에 있는 낱말로 찾습니다. 주제 이름이나 비슷한 뜻으로는 찾지 않습니다.</dd></div>
       <div class="row"><dt><code data-tool>trail</code></dt><dd>한 스레드를 시간을 거슬러 한 줄씩.</dd></div>
       <div class="row"><dt><code data-tool>inspect</code></dt><dd>번호 하나를 전문으로.</dd></div>
       <div class="row"><dt><code data-tool>search_evidence</code></dt><dd>증거 원문만 찾습니다.</dd></div>
@@ -671,7 +674,7 @@ sh tools/hooks/install_git_hook.sh</pre></div>
     <dl class="defs">
       <div class="row"><dt><code data-tool>handoff</code></dt><dd>“어디까지 왔어?”라고 물었을 때만 쓰는 정리.</dd></div>
       <div class="row"><dt><code data-tool>rate_handoff</code></dt><dd>새 세션이 잘 이어받았는지에 대한 사람의 평가.</dd></div>
-      <div class="row"><dt><code data-tool>add_utterance</code></dt><dd>채팅 클라이언트에서 사람의 말을 원문 그대로 남깁니다(훅이 없는 곳).</dd></div>
+      <div class="row"><dt><code data-tool>add_utterance</code></dt><dd>프롬프트 훅이 없을 때 에이전트가 옮겨 붙인 발언을 저장합니다.</dd></div>
     </dl>
     <h2 id="t-internal">스크립트 전용 · 옛 이름</h2>
     <dl class="defs dim">
@@ -687,12 +690,12 @@ sh tools/hooks/install_git_hook.sh</pre></div>
 <article data-page="commands" data-group="레퍼런스" data-title="명령">
   <p class="desc">사람이 터미널에서 쓰는 명령입니다.</p>
   <div class="body">
-    <p>서버 설치라면 <code>~/.casebook/client/bin/</code> 아래에 있습니다. 플러그인은 앞의 셋을 켜져 있는 동안 Claude Code의 PATH에 올립니다.</p>
+    <p>설치 한 줄을 썼다면 <code>~/.casebook/client/bin/</code> 아래에 있습니다. 플러그인은 앞의 셋을 켜져 있는 동안 Claude Code의 PATH에 올립니다.</p>
     <dl class="defs">
       <div class="row"><dt><code data-cmd>casebook-ui</code></dt><dd>기록을 보는 창을 브라우저로 엽니다. 내 컴퓨터에만 열리고 끄려면 Ctrl+C. 소스 설치라면 <code>.venv/bin/python -m casebook.adapters.ui_server</code>.</dd></div>
       <div class="row"><dt><code data-cmd>casebook-login</code></dt><dd>터미널에서 서버에 로그인합니다. 서버 모드로 옮길 때 씁니다.</dd></div>
       <div class="row"><dt><code data-cmd>casebook-backfill</code></dt><dd>깔기 전에 한 작업을 가져옵니다. 작업공간 목록에서 무엇을 올릴지 고르고, 가져오는 것은 사람이 친 말의 원문뿐입니다.</dd></div>
-      <div class="row"><dt><code data-cmd>casebook-update</code></dt><dd>새 판이 나왔는지 봅니다. (서버 설치)</dd></div>
+      <div class="row"><dt><code data-cmd>casebook-update</code></dt><dd>설치 한 줄로 받은 클라이언트의 새 판이 있는지 확인합니다.</dd></div>
       <div class="row"><dt><code data-cmd>casebook-uninstall</code></dt><dd>그만 쓸 때. 무엇을 지울지 먼저 보여 줍니다. (서버 설치)</dd></div>
       <div class="row"><dt><code>install_git_hook.sh</code></dt><dd>저장소에 post-commit 훅을 걸어 터미널 커밋도 스레드에 붙입니다. <a href="#/install/commits">커밋 붙이기</a>.</dd></div>
     </dl>
@@ -720,17 +723,17 @@ sh tools/hooks/install_git_hook.sh</pre></div>
   <p class="desc">쓰다 보면 나오는 질문들.</p>
   <div class="body">
     <h2 id="tokens">토큰이 얼마나 더 드나요?</h2>
-    <p>기록하는 만큼 더 듭니다. 도구 설명과 세션 시작 요약이 세션마다 고정으로 들고, 호출마다 조금씩 듭니다. 가장 큰 것은 <code>resume</code>이라 세션에 한 번이면 됩니다. 긴 출력은 <code>add_evidence_file</code>로 파일째 남기고, 탐색이나 잡담에는 스레드를 열지 않으면 줄어듭니다.</p>
+    <p>도구 설명과 호출에 오가는 글의 길이, 세션 훅 설정에 따라 달라집니다. 긴 기록은 <code>trail</code>에서 순서를 보고 필요한 항목만 <code>inspect</code>로 엽니다.</p>
     <h2 id="secrets">비밀이 기록되면 어떡하나요?</h2>
-    <p>증거는 원문 그대로 남습니다. 키나 비밀번호가 든 출력이 지나가면 “그건 기록하지 마”라고 합니다. 회사 코드가 섞이는 작업은 기록을 이 컴퓨터에만 둡니다.</p>
+    <p>프롬프트 훅이 켜져 있으면 입력한 말의 원문이 남습니다. 키와 비밀번호는 입력하거나 증거로 남기기 전에 빼세요.</p>
     <h2 id="who-sees">누가 내 기록을 보나요?</h2>
     <p>로컬이면 나만 봅니다. 서버면 내 기록은 나에게만 보이지만, 한 서버 한 DB라 운영자는 볼 수 있습니다. 무엇을 보관하고 어떻게 지우는지는 신청 페이지에 적혀 있습니다.</p>
     <h2 id="delete">지우려면?</h2>
-    <p>로컬은 <code>~/.casebook/casebook.db</code> 파일 하나를 지우면 끝입니다. 서버는 신청 페이지에 적힌 대로 요청합니다.</p>
+    <p>등록을 해제해도 기록은 남습니다. 로컬에서는 DB(기본 <code>~/.casebook/casebook.db</code>)와 프롬프트 임시 파일(<code>~/.casebook/capture/spool</code>)을 확인하세요. 서버는 신청 페이지에 적힌 대로 삭제를 요청합니다.</p>
     <h2 id="not-attached">세션 시작에 스레드가 안 뜹니다</h2>
     <p>세션 시작 화면에 <code>casebook hook … skipped</code>가 뜨면 서버가 잠깐 안 닿은 것이고, 작업은 그대로 됩니다. 계속 안 붙으면 설치를 다시 실행합니다.</p>
     <h2 id="on-windows">윈도우에서 되나요?</h2>
-    <p>호스팅 서버로 씁니다. 신청 화면이 주는 지시문을 코딩 에이전트에게 붙여 넣으면 됩니다(<a href="#/install/windows">윈도우</a>). 기록을 이 컴퓨터에만 두는 방식은 설치기와 실행기가 <code>sh</code>라 WSL에서만 됩니다.</p>
+    <p><a href="#/install/windows">윈도우 지시문</a>에 로컬과 서버 설치 절차가 있습니다. 윈도우에서 설치 전 과정을 검증하지는 못했습니다.</p>
     <h2 id="feedback">버그나 제안은?</h2>
     <p><a href="https://github.com/jasonethicseo/worktrail/issues" target="_blank" rel="noopener">GitHub Issues</a>에 남겨 주세요.</p>
   </div>

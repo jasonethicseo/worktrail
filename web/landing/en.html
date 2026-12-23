@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worktrail — What did we decide?</title>
-<meta name="description" content="Find a past decision by topic in Claude Code or Codex. Check who made it, see the evidence, and pick up the questions you left open.">
+<title>Worktrail · A record of your work with AI</title>
+<meta name="description" content="Claude Code or Codex keeps a record of your work in threads grouped by topic. Pick up where you left off, revisit findings, recheck results or trace a decision.">
+<meta property="og:site_name" content="Worktrail">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Worktrail · A record of your work with AI">
+<meta property="og:description" content="Claude Code or Codex keeps a record of your work in threads grouped by topic. Pick up where you left off, revisit findings, recheck results or trace a decision.">
+<meta property="og:url" content="https://casebook-api.syncflo.cloud/demo/en/">
 <meta name="theme-color" content="#f7f9f5">
 <script>
   // Keep existing links to the snapshot router working, including query strings.
@@ -157,6 +162,27 @@ nav .guideLink{color:var(--green);font-weight:650}
 .safeLinks{display:grid;gap:9px;margin:16px 0}
 @media(max-width:880px){.usage .wrap{grid-template-columns:1fr 1fr;gap:23px 10px}.usage .stat:nth-child(3){border:0;padding:0}.usage .stat{padding-left:15px}.usage .stat span{font-size:13px}}
 @media(max-width:400px){#lookup{padding-inline:10px}.usage strong{font-size:15px}.usage a,.usage small{font-size:12px}}
+.intro .condition{font-size:14px;line-height:1.5;margin-top:12px;color:var(--muted)}
+html[lang=ko] h1.ko{font-size:min(11cqw,58px)}
+#stories{justify-content:space-between;gap:8px}
+#stories button{white-space:nowrap}
+.demoFooter{flex-wrap:wrap}
+.threadLinks{display:flex;gap:12px;font-size:14px;font-weight:600}
+.threadLinks a{white-space:nowrap}
+#retry{max-width:620px;margin:32px auto 0}
+#retry .storybar{font-size:14px}
+#retry .storybar button{font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.thread{border-bottom:1px solid var(--line)}
+.thread .wrap{display:grid;grid-template-columns:.94fr 1.06fr;gap:5%;align-items:center}
+.thread dl{margin:0;padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;font-size:14px}
+.thread dl div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:14px}
+.thread dt{color:var(--fg);font-size:13px;font-weight:650}
+.thread dd{margin:3px 0 0}
+.thread .under{margin-top:16px;font-weight:600}
+dialog blockquote{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:880px){.thread .wrap{display:block}.thread .panel{margin-top:24px}}
+@media(max-width:530px){.thread dl{grid-template-columns:1fr;padding:16px}.threadLinks{font-size:13px}.demoFooter{gap:10px}.intro .condition{font-size:13px}}
+@media(max-width:370px){#stories{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
 </style>
 </head>
 <body>
@@ -199,34 +225,56 @@ nav .guideLink{color:var(--green);font-weight:650}
 <div class="wrap hero">
 <section class="intro">
 <div class="kicker">MCP · Claude Code &amp; Codex</div>
-<h1 class="en">Did I actually<em>approve that?</em></h1>
-<h1 class="ko">이것까지 내가<em>승인했었나?</em></h1>
-<p class="en">Ask your coding agent to <b>check Worktrail.</b> See what you decided, what the agent suggested, and what’s still open. Search the sample workspace by topic and open the evidence.</p>
-<p class="ko">코딩 에이전트에게 <b>“Worktrail 확인해 줘”</b>라고 해 보세요. 주제로 작업 기록을 찾아 내가 결정한 것, 에이전트가 제안한 것, 아직 정하지 않은 일을 구분해 보여 줍니다.</p>
+<h1 class="en">Keep the work<em>you do with AI.</em></h1>
+<h1 class="ko">AI와 한 작업,<em>쌓아 두고 꺼내 쓰세요.</em></h1>
+<p class="en">Claude Code or Codex keeps a record as it works, in <b>threads grouped by topic.</b> Original wording, evidence and the agent’s own reading stay separate, so a new session or another agent can find what it needs and check the source.</p>
+<p class="ko">Claude Code나 Codex가 일하면서 <b>주제별 스레드에 기록을 남깁니다.</b> 원문과 근거, 에이전트의 해석이 따로 남아서 새 세션이나 다른 에이전트에서도 필요한 것만 찾아 근거까지 확인할 수 있습니다.</p>
+<p class="condition en">The agent does the recording, so it can miss things. To use the record from another agent, connect it to the same record store.</p>
+<p class="condition ko">기록은 에이전트가 남기므로 빠지는 것이 있을 수 있습니다. 다른 에이전트에서 보려면 같은 기록에 연결해야 합니다.</p>
 <div class="actions">
-<a href="workspace.html#/find/Postpone" class="act" id="lookup"></a>
+<a href="workspace.html" class="act" id="lookup"><span class="en">Open sample workspace</span><span class="ko">샘플 작업 공간 열기</span> →</a>
 <a href="#install" class="plain"><span class="en">Install Worktrail</span><span class="ko">Worktrail 설치</span> ↓</a>
 </div>
 <p style="margin-top:18px;font-size:15px"><a class="en" href="handoff.html">“Why didn’t we use that idea?” A true story in 30 seconds →</a><a class="ko" href="handoff.html?lang=ko">“그때 그거 왜 안 썼지?” 62일 뒤의 실제 대화 보기 →</a></p>
 </section>
-<section class="demo">
+<section class="demo" id="examples">
 <div class="panel">
 <div class="storybar"><strong><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#terminal"/></svg><span class="en">New session</span><span class="ko">새 세션</span></strong><span class="tag en">Interactive replay</span><span class="tag ko">기록 다시 보기</span></div>
 <div class="switch" id="stories">
-<button data-story="0" aria-pressed="true"><span class="en">The missing button</span><span class="ko">빠진 버튼</span></button>
-<button data-story="1" aria-pressed="false"><span class="en">Retry policy</span><span class="ko">재시도 정책</span></button>
+<button data-story="pickup" aria-pressed="true"><span class="en">Pick up</span><span class="ko">이어서 하기</span></button>
+<button data-story="findings" aria-pressed="false"><span class="en">Past findings</span><span class="ko">지난 조사</span></button>
+<button data-story="recheck" aria-pressed="false"><span class="en">Recheck</span><span class="ko">검증 확인</span></button>
+<button data-story="decisions" aria-pressed="false"><span class="en">Decisions</span><span class="ko">결정 확인</span></button>
 </div>
 <div class="paper">
 <div class="ask"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#search"/></svg><span id="question"></span></div>
 <div class="meta"><span id="matches"></span><button id="trace"><span class="en">How it was found</span><span class="ko">어떻게 찾았나요?</span><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#chev"/></svg></button></div>
 <div id="records" aria-live="polite"></div>
 </div>
-<div class="demoFooter"><span class="stamp"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#pending"/></svg><span id="date"></span></span><button id="next" class="show"></button></div>
+<div class="demoFooter"><span class="stamp"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#pending"/></svg><span id="date"></span></span><span id="threadLinks" class="threadLinks"></span><button id="next" class="show"></button></div>
 </div>
 <p class="caption" id="caption"></p>
 </section>
 </div>
 </div>
+<section class="thread section"><div class="wrap">
+<div>
+<div class="kicker"><span class="en">Inside Worktrail</span><span class="ko">작업 기록</span></div>
+<h2><span class="en">What’s in a thread?</span><span class="ko">스레드 하나에 무엇이 남나</span></h2>
+<p><span class="en">A thread follows one piece of work. Here the agent found why stock went below zero. The next session can start with the three fixes still under consideration.</span><span class="ko">한 가지 일을 스레드 하나에 이어서 기록합니다. 여기서는 재고가 음수가 된 원인까지 찾았습니다. 다음 세션에서는 남아 있는 세 가지 해결책을 검토하면 됩니다.</span></p>
+<a class="under" id="stockLink" href="workspace.html#/threads/6"><span class="en">Open sample thread 6</span><span class="ko">샘플 스레드 6 열기</span> →</a>
+</div>
+<div class="panel">
+<div class="storybar"><strong><span class="en">Order and payment incidents</span><span class="ko">주문·결제 장애</span></strong><span class="tag">#6</span></div>
+<dl>
+<div class="human"><dt><span class="en">Focus</span><span class="ko">초점</span></dt><dd><span class="en">Find the path that let three orders push stock below zero</span><span class="ko">재고가 음수로 내려간 주문 3건의 경로를 찾는다</span></dd></div>
+<div class="agent"><dt><span class="en">Finding</span><span class="ko">발견</span></dt><dd><span class="en">There’s no lock between reading and updating stock.</span><span class="ko">읽고 쓰는 사이가 잠겨 있지 않다, 전형적인 경쟁 상태다</span></dd></div>
+<div class="fact"><dt><span class="en">Repository constraint</span><span class="ko">제약 · 저장소 전체</span></dt><dd><span class="en">Never wait on an external payment call inside a user request</span><span class="ko">외부 결제 호출을 사용자 요청 안에서 기다리지 않는다</span></dd></div>
+<div class="pending"><dt><span class="en">Still open</span><span class="ko">열린 문제</span></dt><dd><span class="en">Which of the three fixes should we use?</span><span class="ko">막는 방법 셋 중 무엇을 쓸지 안 정했다</span></dd></div>
+<div class="human"><dt><span class="en">Next · Claude’s turn</span><span class="ko">다음 · Claude 차례</span></dt><dd><span class="en">Compare the three options against sale traffic and pick one.</span><span class="ko">세일 트래픽을 재고 방식 셋과 맞춰 보고 하나를 고른다</span></dd></div>
+</dl>
+</div>
+</div></section>
 <section class="usage"><div class="wrap">
 <div><strong><span class="en">One maintainer’s use</span><span class="ko">제작자 한 명의 사용 기록</span></strong>
 <small><span class="en">Sep 4 – Dec 20, 2026 · KST</span><span class="ko">2026. 9. 4 – 12. 20 · 한국 시간</span></small><a class="guideLink" href="guide.html#usage"><span class="en">How I counted</span><span class="ko">집계 방법 보기</span> →</a></div>
@@ -249,7 +297,15 @@ nav .guideLink{color:var(--green);font-weight:650}
 <div class="check"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#check"/></svg><p class="en"><b>What to check</b> &nbsp;Logging failures was your call. The retry policy should still be open. Ask to see the wording behind each answer.</p><p class="ko"><b>확인할 점</b>　전송 실패를 기록하기로 한 건 내 결정입니다. 재시도 정책은 여전히 미정이어야 합니다. 각 답변의 근거가 된 문장을 확인해 보세요.</p></div>
 <div class="trialMore"><a data-workspace href="workspace.html#/find/delivery%20failures"><span class="en">Search delivery failures</span><span class="ko">전송 실패 검색</span> →</a>
 <a href="blog/two-decisions.html"><span class="en">Engineering blog · One suggestion, two decisions</span><span class="ko">영문 기술 블로그 · 한 제안에서 나온 두 결정</span> →</a>
-<button id="sample"><span class="en">Inspect the sample result</span><span class="ko">실습 결과 보기</span></button><button id="proof"><span class="en">What we verified</span><span class="ko">검증 범위 확인</span></button><a class="guideLink" href="guide.html#measure"><span class="en">Compare handoff results →</span><span class="ko">인계 실험 결과 비교 →</span></a></div>
+<button id="proof"><span class="en">What we verified</span><span class="ko">검증 범위 확인</span></button><a class="guideLink" href="guide.html#measure"><span class="en">Compare handoff results →</span><span class="ko">인계 실험 결과 비교 →</span></a></div>
+<div id="retry">
+<div class="panel">
+<div class="storybar"><strong><span class="en">Session 02 · Retry policy</span><span class="ko">세션 02 · 재시도 정책</span></strong><button id="retryTrace"><span class="en">How it was found</span><span class="ko">어떻게 찾았나요?</span></button></div>
+<div class="paper"><div class="ask" id="retryQuestion"></div><div class="meta" id="retryMatches"></div><div id="retryRecords"></div></div>
+<div class="demoFooter"><a class="show" href="#try"><span class="en">Try this test</span><span class="ko">직접 실습하기</span> ↑</a></div>
+</div>
+<p class="caption" id="retryCaption"></p>
+</div>
 </section>
 <section class="setup section" id="install">
 <div class="wrap">
@@ -292,21 +348,67 @@ nav .guideLink{color:var(--green);font-weight:650}
 const $ = id => document.getElementById(id);
 const icon = (name, size=17) => '<svg aria-hidden="true" class="'+name+'-icon" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#'+name+'"/></svg>';
 const preview = location.protocol === 'file:';
+const demoRoot=preview?'https://casebook-api.syncflo.cloud/demo/en/':'';
 if(preview){
-  for(const a of document.querySelectorAll('#full,[data-workspace]'))
-    a.href='https://casebook-api.syncflo.cloud/demo/en/workspace.html'+a.hash;
+  for(const a of document.querySelectorAll('[data-workspace]'))
+    a.href=demoRoot+'workspace.html'+a.hash;
 }
+const englishDescription=document.querySelector('meta[name="description"]').content;
 let ko = new URLSearchParams(location.search).get('lang')==='ko';
-let story = location.hash==='#retry'?1:0, later=false, client=0;
+let story='pickup', later=false, client=0;
+const threadURL=id=>demoRoot+(ko && (id===6 || id===4)?'../':'workspace.html')+'#/threads/'+id;
 const t=(en,kr)=>ko?kr:en;
 const prompt1=()=>t('Record my decision to log failed deliveries. Suggest a retry policy and record it as a proposal. Leave retries undecided.','전송 실패를 로그에 남긴다는 내 결정을 기록해 줘. 재시도 정책은 네가 제안하고 제안으로 기록해 줘. 재시도는 미정으로 남겨 둬.');
 const prompt2=()=>t('Check Worktrail. What did we decide about delivery failures? Show me the source and what’s still open.','Worktrail 확인해 줘. 전송 실패에 대해 우리 뭐 정했었지? 원문 근거랑 아직 정하지 않은 것도 보여 줘.');
 function example(){
+  const found=t('1 thread · 3 records shown','스레드 1개 · 기록 3개 표시');
+  const shop=t('Fictional online store · Sample records','가상 쇼핑몰의 샘플 기록입니다.');
+  const trace=t('How it was found','찾은 과정');
+  if(story==='pickup')return {
+    threads:[6],found,caption:shop,
+    question:t('Where did we leave off on stock going below zero?','재고가 음수로 내려간 건, 어디까지 했지?'),
+    items:[
+      ['agent',t('Finding','발견'),t('There’s no lock between reading and updating stock.','읽고 쓰는 사이가 잠겨 있지 않다, 전형적인 경쟁 상태다'),
+        t('Agent note · inventory/service.py:41','에이전트 노트 · inventory/service.py:41'),t('We read stock, compare it, subtract and save, with no lock anywhere in between.','재고를 읽어 비교한 뒤 빼서 저장하는데 그 사이에 잠금이 없다.'),t('One unit of stock plus two requests means both pass and we land at -1.','재고 1개에 요청 2개가 들어오면 둘 다 통과하고 -1 이 된다.')],
+      ['pending',t('Still open','열린 문제'),t('Which of the three fixes should we use?','막는 방법 셋 중 무엇을 쓸지 안 정했다'),
+        t('Options','후보'),t('Lock the row, use a conditional UPDATE or reserve stock in advance.','행 잠금, 조건부 UPDATE, 재고 사전 예약이 후보입니다.'),t('We decide once we see how big sale traffic actually is.','세일 트래픽 규모를 보고 정한다.')],
+      ['agent',t('Next · Claude’s turn','다음 · Claude 차례'),t('Compare the three options against sale traffic and pick one.','세일 트래픽을 재고 방식 셋과 맞춰 보고 하나를 고른다'),
+        t('Next step','다음 할 일'),t('Replay the same load against the conditional UPDATE and see whether stock still goes negative.','조건부 UPDATE 로 같은 부하를 재현해 음수가 나오는지 본다.'),t('First check requests per second and how many hit the same product.','먼저 세일의 초당 요청 수와 상품별 집중도를 뽑습니다.')]
+    ],
+    detail:[trace,t('Stock below zero','재고 음수'),t('Search for “stock” in the order records.','주문 기록에서 “재고”를 찾습니다.'),t('Open the stock reservation code behind the finding, then read the open question and the next step.','발견의 근거인 재고 차감 코드를 열고, 열린 문제와 다음 할 일을 확인합니다.')]
+  };
+  if(story==='findings')return {
+    threads:[4],found,caption:shop,
+    question:t('Why were order cancellations failing?','주문 취소가 실패했던 거, 원인이 뭐였지?'),
+    items:[
+      ['fact',t('Original output','실행 결과 원문'),t('Sentry: OrderCancelTimeout (47 in the last 24 hours)','Sentry: OrderCancelTimeout (최근 24시간 47건)'),
+        t('Sentry · Error','Sentry · 오류'),t('Read timed out. (read timeout=30)\n\nBy hour:\n11:00-12:00  14\n12:00-13:00   9\n18:00-19:00  17\n19:00-20:00   7','Read timed out. (read timeout=30)\n\n발생 분포(시각):\n11:00-12:00  14건\n12:00-13:00   9건\n18:00-19:00  17건\n19:00-20:00   7건'),t('An excerpt from the saved output.','저장된 출력의 일부입니다.')],
+      ['agent',t('Agent’s interpretation','에이전트의 해석'),t('Only the cancel API has a p99 of 41s, while payment creation is 1.4s','취소 API 만 p99 가 41초다, 결제 생성은 1.4초다'),
+        t('Response times','응답 시간'),t('Cancel API · p99=41.20\nPayment creation · p99=1.44','취소 API · p99=41.20\n결제 생성 · p99=1.44'),t('Our 30s timeout sits between their p95 and p99, so peak traffic runs straight into it.','우리 타임아웃 30초가 p99 와 p95 사이에 걸려 있어 피크 때 잘린다.')],
+      ['agent',t('Ruled out','배제한 가설'),t('Cancels are slow because of our own network or a too-small connection pool','우리 쪽 네트워크나 커넥션 풀이 좁아 취소가 느리다'),
+        t('Scope','배제 범위'),'orders.cancel_order → gateway.cancel',t('Ruled out as of the day of the investigation. It compared two calls to the same provider.','조사한 날을 기준으로 배제했습니다. 같은 결제 대행사의 취소와 결제 생성 응답 시간을 비교했습니다.')]
+    ],
+    detail:[trace,t('Order cancellations','주문 취소'),t('Search for “OrderCancelTimeout” in the saved output.','저장한 실행 결과에서 “OrderCancelTimeout”을 찾습니다.'),t('Compare the log with the agent’s note and check which explanation was ruled out for this path.','로그와 에이전트 노트를 대조하고 이 경로에서 어떤 가설을 배제했는지 확인합니다.')]
+  };
+  if(story==='recheck')return {
+    threads:[14],found,caption:t('Reconstructed example · Saved test results. No tests run here.','재구성한 사례입니다. 테스트를 다시 실행하지 않고 저장된 결과를 보여 줍니다.'),
+    question:t('The tests passed. Did the app block invalid input?','테스트 통과했다던 거, 잘못된 입력도 막은 거 맞아?'),
+    items:[
+      ['fact',t('Before the fix','수정 전'),t('133 tests passed, 5 skipped. The request was approved.','테스트 133개 통과, 5개 건너뜀. 요청은 승인됐습니다.'),
+        t('Condensed output','실행 결과 요약'),'133 tests passed, 5 skipped\nassessmentValid = false\nPENDING_APPROVAL → APPROVED'],
+      ['agent',t('Finding','발견'),t('The state changed even with assessmentValid set to false.','assessmentValid가 false인데도 상태가 바뀌었습니다.'),
+        t('Agent note','에이전트 노트'),t('133 tests passed but a state change still succeeded with assessmentValid false','테스트 133개가 통과했지만 assessmentValid가 false인 상태에서 변경이 가능했습니다.')],
+      ['fact',t('Retest','재검증'),t('After the fix, both actions were rejected.','수정 후에는 두 경로 모두 거부됐습니다.'),
+        t('Saved output','저장된 실행 결과'),'assessmentValid = false\nReplan: rejected\nApproval reply: rejected',t('Retest with assessmentValid false blocked both actions','재검증에서 재계획과 승인 응답이 모두 거부됐습니다.')]
+    ],
+    detail:[trace,t('Two checks with assessmentValid set to false','assessmentValid가 false일 때의 두 결과'),t('Look up “assessmentValid” in the saved test output.','저장된 실행 결과에서 “assessmentValid”를 찾습니다.'),t('Compare the state change before the fix with the two rejections in the retest.','수정 전의 상태 변경과 재검증에서 거부된 두 경로를 대조합니다.')]
+  };
   const choice=['human',t('Your decision','내 결정'),t('Show Confirm and Cancel on the first screen.','첫 화면에는 확정과 취소를 둔다.'),t('Nov 10 · Screen design','11월 10일 · 화면 설계'),t('The approved flow put schedule changes in a later review, triggered by a change to the delivery date.','승인한 화면 설계에서는 입고일이 바뀌어 재검토할 때 일정 변경을 선택할 수 있었다.'),t('The approval covered the layout. It did not explicitly address a recommendation to postpone on the very first screen.','이 배치에 동의했다. 첫 화면부터 연기가 추천되는 상황을 명시적으로 다루지는 않았다.')];
   const observation=['agent',t('Agent observation','에이전트의 관찰'),t('The app can recommend postponing a campaign, but there’s no Postpone button.','앱이 연기를 추천해도 첫 화면에서는 연기를 고를 수 없다.'),t('Nov 13 · Review notes','11월 13일 · 검토 메모'),t('If a delay is known early, the first recommendation can change while the buttons stay the same.','공급 확인 전에 지연이 확정되면 처음부터 다른 안이 추천돼도 버튼은 그대로다.'),t('This was an edge case the agent identified. The standard demo still recommended going ahead.','에이전트가 찾아낸 예외다. 기본 시연 데이터에서는 계획대로 진행하는 안이 1순위였다.')];
   const unresolved=['pending',t('Still open','미결 사항'),t('No record found of you accepting that limitation.','이 한계까지 받아들이겠다고 한 기록은 찾지 못했다.'),t('Nov 13 · 16:45 · Decision check','11월 13일 16:45 · 결정 대조'),t('The design, approval rules and review notes back up different claims.','화면 설계와 승인 규칙, 발견 메모는 각각 다른 사실을 뒷받침한다.'),t('The agent could verify the flow. Whether to fix the gap or document it was still your call.','승인된 절차는 확인됐다. 이 예외를 고칠지 한계로 남길지는 사용자가 결정할 일이었다.')];
   const result=['human',t('Your follow-up decision','내가 나중에 내린 결정'),t('Keep the feature freeze. Document the missing option.','기능은 동결하고, 이 한계와 이유를 문서에 남긴다.'),t('Nov 13 · 17:14 · Follow-up','11월 13일 17:14 · 후속 결정'),t('Keep the feature freeze. I need to understand why, so put the limitation in the design explanation.','기능은 동결한다. 이유는 알고 있어야 하니 한계를 설계 설명에 적는다.'),t('Paraphrased from the maintainer’s decision. The limitation appears in the design draft. The screen itself stayed the same.','제작자의 결정을 요약한 문장이다. 설계 설명 초안에 한계가 들어갔다. 화면은 그대로였다.')];
-  if(!story) return {
+  return {
+    threads:[10,11],
     question:t('Check Worktrail. Did I approve leaving out the Postpone button?','Worktrail 확인해 줘. 연기 버튼을 뺀 것까지 내가 승인했었나?'),
     found:t('2 threads · 3 records shown','스레드 2개 · 기록 3개 표시'),
     items:[choice,observation,later?result:unresolved],
@@ -315,56 +417,67 @@ function example(){
     detail:[t('How it was found','찾은 과정'),t('One topic, two threads','한 주제에 얽힌 두 스레드'),t('Three days after approving the flow, the maintainer asked the agent to check for a decision. It compared the screen design with a later review and related approval rules.','화면 흐름을 승인한 사흘 뒤, 제작자가 결정 기록을 확인해 달라고 했다. 에이전트가 설계와 후속 검토, 관련 승인 규칙을 대조했다.'),t('When we checked again, a search for “when the delivery date changes” in Korean surfaced both the original design and the later decision. The timestamps show which came first.','다시 확인할 때는 “입고가 바뀌어”라고 검색해 최초 설계와 후속 결정을 모두 찾았다. 기록 시각을 보면 어떤 결정이 먼저였는지 알 수 있다.'),t('This is an edited reconstruction of real development work on a simulated business case. The wording is paraphrased. No live model is running here.','가상 업무 앱을 실제로 개발하며 남긴 기록을 요약해 재구성했다. 이 화면에서는 모델을 실시간으로 호출하지 않는다.')],
     caption:later?t('Same screen. Now there’s a decision to keep it that way.','화면은 그대로입니다. 이제 그 상태를 유지하기로 한 결정이 남았습니다.'):t('Edited reconstruction · KST. Search Postpone to check the evidence.','실제 기록 재구성 · 한국 시간. Postpone을 검색해 근거를 확인하세요.')
   };
+}
+function retryExample(){
   return {question:prompt2(),found:t('1 thread · 3 records shown','스레드 1개 · 기록 3개 표시'),
     items:[
       ['human',t('Your decision','내 결정'),t('Log failed deliveries.','전송 실패를 로그에 남긴다.'),t('Source · Sample instruction','출처 · 실습 지시문'),prompt1(),t('Only logging was approved.','실패 기록만 확정됐다.')],
       ['agent',t('Agent proposal','에이전트의 제안'),t('Retry once after a minute.','1분 뒤 한 번 재시도한다.'),t('Sample note · Proposal','실습 메모 · 제안'),t('Proposal for delivery failures: retry once after a minute','전송 실패에 대한 제안은 1분 뒤 한 번 재시도하는 것이다.'),t('This is a sample agent note. Another agent could suggest a different policy.','예시에 넣은 메모다. 실제 에이전트는 다른 정책을 제안할 수 있다.')],
       ['pending',t('Still open · Your turn','미결 · 내 차례'),t('Decide whether to retry at all.','재시도 자체를 할지 아직 정하지 않았다.'),t('Next step · Human review','다음 단계 · 사용자 검토'),t('Retry policy is undecided.','재시도 정책은 미정이다.'),t('A proposal is recorded. No approval follows it.','제안은 있지만 그 제안에 대한 승인은 없다.')]
-    ],date:t('Session 02','세션 02'),action:t('Try this test','직접 실습하기'),caption:t('Synthetic exercise. Search delivery failures to inspect the source.','가상 실습입니다. delivery failures를 검색해 근거를 확인하세요.'),detail:proof()};
+    ],caption:t('Synthetic exercise. Search delivery failures to inspect the source.','가상 실습입니다. delivery failures를 검색해 근거를 확인하세요.'),detail:proof()};
 }
 function proof(){return [t('Local verification','로컬 검증'),t('What the second process found','두 번째 프로세스가 찾은 것'),t('We wrote a sample user instruction, decision, proposal and open question to a temporary SQLite database through Worktrail’s MCP tools. We also created an unrelated topic.','MCP 도구로 임시 SQLite에 가상의 사용자 지시문과 결정, 제안, 미결 질문을 저장했다. 관련 없는 다른 주제도 만들었다.'),t('A second MCP process searched for “delivery failures” without a thread ID. It found one thread. The decision still linked to the instruction, the proposal was a note, and the policy was open.','새 MCP 프로세스가 번호 없이 “delivery failures”로 검색해 스레드 하나를 찾았다. 결정에는 지시문이 연결됐고 제안은 메모, 재시도 정책은 미정으로 남았다.'),t('This checks storage and retrieval. The script supplied the sample text and selected the tools. Your agent’s choices and wording may vary.','저장과 조회 동작을 확인했다. 실습 문장과 도구 호출 순서는 스크립트가 지정했다. 실제 에이전트의 도구 선택과 답변은 달라질 수 있다.')]}
-function details([category,title,...paragraphs]){
+function details([category,title,...paragraphs],path){
   $('category').textContent=category;
   $('heading').textContent=title;
   $('detailText').replaceChildren(...paragraphs.map((text,i)=>{
     const el=document.createElement(i===0?'blockquote':'p'); el.textContent=text;return el;
   }));
-  $('inspectLink').hidden=title===proof()[1] && !story;
+  $('inspectLink').hidden=!path;
+  if(path)$('inspectLink').href=path;
   $('details').showModal();
 }
-function renderStory(){
-  const data=example();
-  const query=story?'delivery failures':'Postpone';
-  const searchPath='workspace.html#/find/'+encodeURIComponent(query);
-  const searchText=t('Search “'+query+'”','“'+query+'” 검색');
-  $('lookup').innerHTML=icon('search')+searchText;
-  $('lookup').href=$('inspectLink').href=(preview?'https://casebook-api.syncflo.cloud/demo/en/':'')+searchPath;
-  $('inspectLink').textContent=t('Open matching records in Worktrail →','Worktrail에서 관련 기록 열기 →');
-  document.querySelector('h1.en').innerHTML=story?'Did we agree<em>to retry?</em>':'Did I actually<em>approve that?</em>';
-  document.querySelector('h1.ko').innerHTML=story?'우리 재시도<em>하기로 했었나?</em>':'이것까지 내가<em>승인했었나?</em>';
-  for(const b of $('stories').children)b.setAttribute('aria-pressed',Number(b.dataset.story)===story);
-  for(const [id,key] of Object.entries({question:'question',date:'date',caption:'caption',matches:'found'})) $(id).textContent=data[key];
-  $('trace').onclick=()=>details(data.detail);
-  $('records').replaceChildren(...data.items.map(([kind,label,desc,src,excerpt,note],i)=>{
+function rows(data,path){
+  return data.items.map(([kind,label,desc,src,excerpt,note],i)=>{
     const el=document.createElement('button');
     el.className='row '+kind+(i===2?' flash':'');
     el.innerHTML='<span class="node">'+icon(kind,18)+'</span><span><b>'+label+'</b><span class="description">'+desc+'</span></span><span class="chev">'+icon('chev',15)+'</span>';
     el.setAttribute('aria-haspopup','dialog');
-    el.onclick=()=>details([src,label,excerpt,note]);
+    el.onclick=()=>details([src,label,excerpt,note].filter(Boolean),path);
     return el;
+  });
+}
+function renderStory(){
+  const data=example();
+  const decision=story==='decisions';
+  const path=decision?demoRoot+'workspace.html#/find/Postpone':threadURL(data.threads[0]);
+  for(const b of $('stories').children)b.setAttribute('aria-pressed',b.dataset.story===story);
+  for(const key of ['question','caption'])$(key).textContent=data[key];
+  $('matches').textContent=data.found;
+  $('trace').onclick=()=>details(data.detail,path);
+  $('records').replaceChildren(...rows(data,path));
+  $('date').parentElement.hidden=$('next').hidden=!decision;
+  $('date').textContent=data.date||'';
+  $('threadLinks').replaceChildren(...data.threads.map(id=>{
+    const a=document.createElement('a');
+    a.href=threadURL(id);
+    a.textContent=t('Thread '+id,(id>9?'영문 ':'')+'스레드 '+id)+' →';
+    return a;
   }));
-  $('next').innerHTML=data.action+icon(later?'back':story?'down':'arrow');
+  if(decision)$('next').innerHTML=data.action+icon(later?'back':'arrow');
 }
-function selectStory(n){
-  story=n;later=false;renderStory();
+function selectStory(name){
+  story=name;later=false;renderStory();
 }
-addEventListener('hashchange',()=>{
-  if(location.hash==='#retry'){selectStory(1);document.querySelector('.demo').scrollIntoView({block:'center'})}
-  if(location.hash==='#home'||!location.hash)selectStory(0);
-});
-for(const b of $('stories').children)b.onclick=()=>selectStory(Number(b.dataset.story));
-$('next').onclick=()=>{if(story){location.hash='try';return}later=!later;renderStory()};
-$('sample').onclick=()=>{selectStory(1);$('stories').children[1].focus({preventScroll:true});document.querySelector('.demo').scrollIntoView({block:'center'})};
+function followAnchor(){
+  if(location.hash==='#decisions'){
+    selectStory('decisions');
+    $('examples').scrollIntoView({block:'center'});
+  }else if(location.hash==='#home'||!location.hash)selectStory('pickup');
+}
+addEventListener('hashchange',followAnchor);
+for(const b of $('stories').children)b.onclick=()=>selectStory(b.dataset.story);
+$('next').onclick=()=>{later=!later;renderStory()};
 $('proof').onclick=()=>details(proof());
 $('details').addEventListener('click',e=>{const r=$('details').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('details').close()});
 const cmds=[
@@ -400,13 +513,32 @@ function render(){
     const guide=preview?t('Worktrail-Guide.html','Worktrail-Guide-KO.html'):'guide.html';
     link.href=guide+t('','?lang=ko')+link.hash;
   }
-  document.title=t('Worktrail — What did we decide?','Worktrail — 우리 뭐 정했었지?');
+  document.title=t('Worktrail · A record of your work with AI','Worktrail · AI와 한 작업의 기록');
+  document.querySelector('meta[property="og:title"]').content=document.title;
+  const description=t(englishDescription,'Claude Code나 Codex가 주제별 스레드에 작업 기록을 남깁니다. 하던 일을 이어 가고 지난 조사와 검증 결과, 결정의 근거를 확인하세요.');
+  document.querySelector('meta[name="description"]').content=description;
+  document.querySelector('meta[property="og:description"]').content=description;
+  $('lookup').href=$('full').href=demoRoot+(ko?'../':'workspace.html');
+  $('stockLink').href=threadURL(6);
+  $('inspectLink').textContent=t('Open matching records in Worktrail →','Worktrail에서 관련 기록 열기 →');
+  const retry=retryExample(),path=demoRoot+'workspace.html#/find/delivery%20failures';
+  $('retryQuestion').textContent=retry.question;
+  $('retryMatches').textContent=retry.found;
+  $('retryRecords').replaceChildren(...rows(retry,path));
+  $('retryCaption').textContent=retry.caption;
+  $('retryTrace').onclick=()=>details(retry.detail,path);
   $('p1').textContent=prompt1();$('p2').textContent=prompt2();
   $('details').querySelector('button').setAttribute('aria-label',t('Close','닫기'));
   document.querySelectorAll('.copy').forEach(clearButton);
   setup();renderStory();
 }
-$('language').onclick=()=>{ko=!ko;render()};
+$('language').onclick=()=>{
+  ko=!ko;
+  const url=new URL(location.href);
+  if(ko)url.searchParams.set('lang','ko');else url.searchParams.delete('lang');
+  if(!preview)history.replaceState(null,'',url);
+  render();
+};
 for(let n=0;n<21;n++){
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');
   const y=59+n*8;
@@ -414,6 +546,7 @@ for(let n=0;n<21;n++){
   $('contours').append(p);
 }
 render();
+if(location.hash==='#decisions')followAnchor();
 </script>
 </body>
 </html>

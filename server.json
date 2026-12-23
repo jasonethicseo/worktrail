@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jasonethicseo/worktrail",
   "title": "Worktrail",
-  "description": "Trace decisions and their sources across Claude Code and Codex sessions.",
-  "version": "0.1.4",
+  "description": "Keep your work with coding agents on record, and look it up from a later session or another agent.",
+  "version": "0.1.5",
   "repository": {
     "url": "https://github.com/jasonethicseo/worktrail",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "worktrail",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
