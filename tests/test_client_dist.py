@@ -688,10 +688,25 @@ def test_윈도우_지시문이_훅_명세를_베끼지_않는다():
     assert client_dist.hook_spec() == spec
 
     out = client_dist.windows_prompt("https://h.test/mcp/TOK")
-    for h in spec:                                   # 다섯이 전부 지시문에 들어 있다
-        assert f'casebook_hook.py {h["arg"]}' in out, f'훅 {h["arg"]} 가 빠졌다'
-        if h.get("status"):
-            assert h["status"] in out
+    got = [h for e in _windows_hooks(out) for h in e["entry"]["hooks"]]
+    assert [h["args"][1:] for h in got] == [h["arg"].split() for h in spec]     # 전부, 같은 차례로 들어 있다
+    assert [h.get("statusMessage") for h in got] == [h.get("status") or None for h in spec]
+
+
+def _windows_hooks(out):
+    import json
+    return json.loads(out.split("### Step 6", 1)[1].split("```json\n", 1)[1].split("```", 1)[0])
+
+
+def test_윈도우_훅은_셸을_거치지_않는다():
+    """Claude Code 는 Windows 에서 한 줄 명령을 Git Bash 로 돌린다. 따옴표 없는 C:\\Users\\me 는 C:Usersme 가 되어 훅이
+    시작도 못 하고, 원문도 스레드 목록도 없다(#788). args 가 있으면 셸 없이 그대로 넘어간다."""
+    out = client_dist.windows_prompt("https://h.test/mcp/TOK")
+    for e in _windows_hooks(out):
+        for h in e["entry"]["hooks"]:
+            assert h["command"] == "<PY>"
+            assert h["args"][0] == "<DIR>\\tools\\hooks\\casebook_hook.py"
+    assert "2.1.139" in out                             # args 를 모르는 판이면 파이썬만 인자 없이 뜬다
 
 
 def test_윈도우_지시문이_로컬과_서버를_가른다():

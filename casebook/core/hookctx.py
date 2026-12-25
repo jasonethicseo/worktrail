@@ -19,7 +19,9 @@ RULES = (
     "you would do next: add_evidence (verbatim, sparse; long output → file → add_evidence_file) + note_turn(kind=change|verified|finding|thought). "
     "Every statement's FIRST LINE is its title (≤120 columns, CJK counts as 2, no ' — ' joiner, no record numbers such as #517 · D15635 · turn 80 · commit hash); "
     "the paragraph under it is read on the screen too, so no record numbers there either; "
-    "numbers and details go in a later paragraph or into evidence_ids — the server refuses otherwise. A next owned by the user is written TO the engineer ('Decide X'), never about them. "
+    "numbers and details go in a later paragraph or into evidence_ids — the server refuses otherwise. A next owned by the user is written TO the engineer, as an instruction to them, never as a report about them. "
+    "Match records to the prompt's language: an English prompt gets English records, a Spanish prompt gets Spanish records, even in an English repo; "
+    "quotes and evidence stay verbatim. "
     "Nothing is saved for you at compaction — record as you go."
 )
 CONTEXT_CAP = 10_000

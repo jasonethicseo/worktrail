@@ -281,3 +281,29 @@ def test_고른_언어가_없으면_시스템_언어를_따른다(home, tmp_path
     fresh(); assert clientmode.say("한", "en") == "en"                   # 아무 신호도 없으면 영어
     (home / "lang").write_text("ko\n")
     fresh(); assert clientmode.say("한", "en") == "한"                   # 고른 값이 이긴다
+
+
+def test_Windows_는_화면_언어를_읽는다(home, tmp_path, monkeypatch):
+    """Windows 를 흉내 낸 시험이다 — platform 과 kernel32 가 가짜다. Windows 에는 LANG 도 defaults 도 없어
+    한국어 Windows 의 안내가 늘 영어였고, 설치 지시문(windows.md)은 lang 파일을 만들지 않는다."""
+    import ctypes
+    import types
+    for k in ("CASEBOOK_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(clientmode.sys, "platform", "win32")
+
+    def pick(langid=None):
+        kernel32 = types.SimpleNamespace(**({} if langid is None else {"GetUserDefaultUILanguage": lambda: langid}))
+        monkeypatch.setattr(ctypes, "windll", types.SimpleNamespace(kernel32=kernel32), raising=False)
+        monkeypatch.setattr(clientmode, "_SYSTEM_LANG", [])
+        return clientmode.say("한", "en")
+
+    assert pick(0x0412) == "한"                      # ko-KR
+    assert pick(0x0409) == pick(0x0411) == "en"      # en-US · ja-JP
+    assert pick() == "en"                            # 못 읽으면 영어
+    monkeypatch.setenv("LANG", "en_US.UTF-8")
+    assert pick(0x0412) == "en"                      # 환경변수가 먼저다
+    monkeypatch.setenv("LC_ALL", "ko_KR.UTF-8")
+    assert pick(0x0409) == "한"
+    (home / "lang").write_text("en\n")
+    assert pick(0x0412) == "en"                      # 고른 값이 이긴다

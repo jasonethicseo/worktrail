@@ -164,21 +164,23 @@ def _lock_path() -> pathlib.Path:
 
 
 @contextlib.contextmanager
-def _file_lock(path: pathlib.Path | None = None, nt: bool | None = None):
+def _file_lock(path: pathlib.Path | None = None, nt: bool | None = None, wait: float | None = None):
     """프로세스를 넘는 자물쇠. 잠금 파일은 내용이 없고 지우지 않는다 — 지우면 그 틈에 셋째가 새로 만든다.
 
     윈도우에는 fcntl 이 없어 msvcrt 로 첫 바이트를 잠근다(확장 122~125호로 윈도우도 이 모듈을 쓴다).
     둘 다 import 는 여기서만 한다 — 맨 위에 두면 없는 쪽 기계에서 모듈 자체가 안 뜬다.
 
     기다림에는 끝이 있다. 한도를 넘으면 자물쇠 없이 지나간다 — 매달린 프로세스 하나 때문에 훅과
-    프록시가 같이 서는 것(#519)이 찢어질 위험보다 나쁘고, 쓰기는 _write 가 따로 원자적으로 한다."""
+    프록시가 같이 서는 것(#519)이 찢어질 위험보다 나쁘고, 쓰기는 _write 가 따로 원자적으로 한다. 잡았는지는 yield 한 값(held)이 말한다.
+
+    원문 업로더(capture.upload_once)는 wait=0 으로 부른다 — 한 번만 잡아 보고, 못 잡았으면 스스로 물러난다."""
     path = path or _lock_path()
     nt = (os.name == "nt") if nt is None else nt
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
     held = False
     try:
-        deadline = time.monotonic() + _LOCK_WAIT
+        deadline = time.monotonic() + (_LOCK_WAIT if wait is None else wait)
         while True:
             try:
                 if nt:

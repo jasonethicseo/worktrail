@@ -293,3 +293,25 @@ def test_셸_알림도_파이썬과_같은_순서로_언어를_고른다(tmp_pat
     (tmp_path / ".casebook").mkdir()
     (tmp_path / ".casebook/lang").write_text("ko\n")
     assert pick(LANG="en_US.UTF-8") == "ko"
+
+
+def test_셸_알림이_Git_Bash_에서_Windows_화면_언어를_읽는다(tmp_path):
+    """Windows 를 흉내 낸 시험이다 — uname 과 powershell.exe 가 가짜고 defaults 는 없다."""
+    fake = tmp_path / "fakebin"
+    fake.mkdir()
+    def tool(name: str, line: str):
+        (fake / name).write_text(f"#!/bin/sh\nprintf '%s\\r\\n' '{line}'\n")
+        (fake / name).chmod(0o755)
+    (fake / "cat").symlink_to("/bin/cat")
+    def pick(**env):
+        return subprocess.run(["/bin/sh", str(ROOT / "bin/worktrail-lang")], capture_output=True, text=True, check=True,
+                              env={"HOME": str(tmp_path), "PATH": str(fake), **env}).stdout.strip()
+    tool("uname", "MINGW64_NT-10.0-26100")
+    tool("powershell.exe", "ko-KR")
+    assert pick() == "ko"
+    assert pick(LANG="en_US.UTF-8") == "en"             # 환경변수가 먼저다
+    assert pick(CASEBOOK_LANG="en") == "en"             # 고른 값이 이긴다
+    tool("powershell.exe", "en-US")
+    assert pick() == "en"
+    (fake / "powershell.exe").unlink()
+    assert pick() == "en"                               # 못 읽으면 영어

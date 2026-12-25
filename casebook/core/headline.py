@@ -128,7 +128,7 @@ def check(text: str | None, what: str) -> str:
             f"{what}: the first line is a title. At most {WIDTH_LIMIT} columns "
             f"(CJK characters count as 2), do not join clauses with ' — ', and no record numbers. "
             f"Now: {', '.join(problems)}.{hint} Write one title line, then a blank line, "
-            f"then the rest as the body. Example:\n"
+            f"then the rest as the body, in the language you were writing in. Example:\n"
             f"The API door still accepted the old token\n\n"
             f"The same token was refused by the tool door but still opened the status page.\n\n"
             f"MCP door 401, /app/status 200. Evidence #2234, commit 7ce092d.")
@@ -149,7 +149,7 @@ def check_addressed(text: str | None, owner: str | None, what: str = "next") -> 
         _record_refusal(what, first, width(first), ["subject"])
         raise InputError(
             f"{what} (owner: user): the engineer reads this line, so write it to them, not about them. "
-            f"Start with the action, not with '사용자가' / 'The user'. Example:\n"
+            f"Start with the action, not with '사용자가' / 'The user', in the language you were writing in. Example:\n"
             f"소개글에 로컬 모드 한 단락을 넣고 레딧에 올린다\n\n"
             f"README 가 아직 한국어라 영어권 사람은 설치 전에 막힐 수 있다. 그것을 먼저 할지 정한다.")
     return s

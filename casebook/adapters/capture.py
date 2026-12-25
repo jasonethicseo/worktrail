@@ -329,7 +329,7 @@ def _batches(paths: list[pathlib.Path]):
     size = 0
     for p in paths:
         try:
-            item = json.loads(p.read_text())
+            item = json.loads(p.read_text(encoding="utf-8"))   # 한국어 Windows 의 기본은 cp949 다. 쓰는 쪽은 UTF-8
         except (OSError, ValueError):
             continue                     # 쓰다 만 파일은 원자적 쓰기라 없다 — 읽을 수 없으면 건너뛰고 남긴다
         n = len(json.dumps(item, ensure_ascii=False).encode())
@@ -344,13 +344,9 @@ def _batches(paths: list[pathlib.Path]):
 
 def upload_once(send: Callable[[list[dict]], Any]) -> dict[str, int]:
     """spool 을 한 번 비운다. 다른 업로더가 돌고 있으면 아무것도 안 한다. 보내다 실패하면 거기서 멈추고 남긴다."""
-    import fcntl
-    spool = spool_dir()
-    spool.mkdir(parents=True, exist_ok=True)
-    with open(spool / ".lock", "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+    from casebook.adapters.device_login import _file_lock   # Windows 에는 fcntl 이 없다 — 두 쪽을 다 아는 자물쇠를 쓴다
+    with _file_lock(spool_dir() / ".lock", wait=0) as held:
+        if not held:
             return {"sent": 0, "left": len(pending()), "busy": 1}
         sent = 0
         for batch in _batches(pending()):

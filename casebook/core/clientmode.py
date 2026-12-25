@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import sys
 
 LOCAL = "local"
 SERVER = "server"
@@ -100,12 +101,22 @@ def lang() -> str:
 _SYSTEM_LANG: list[str] = []
 
 
+def _windows_lang() -> str:
+    """Windows 의 화면 언어 — 한국어면 "ko", 아니거나 못 읽으면 빈 문자열. LANGID 의 아래 10비트가 언어다(0x12 = 한국어)."""
+    try:
+        import ctypes
+        langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+    except (AttributeError, OSError):
+        return ""
+    return "ko" if langid & 0x3FF == 0x12 else ""
+
+
 def system_lang() -> str:
-    """시스템 언어 — "ko" 또는 "en" (#541, D16531). 로케일 환경변수가 먼저고, 없으면 macOS 의 시스템 언어 설정을 읽는다.
+    """시스템 언어 — "ko" 또는 "en" (#541, D16531). 로케일 환경변수가 먼저고, 없으면 macOS·Windows 의 시스템 언어 설정을 읽는다.
 
     macOS 는 LANG 이 비어 있는 일이 흔하다(이 제품을 만든 맥이 그렇다: LANG="", AppleLanguages ("ko-KR")).
-    그래서 환경변수만 보면 한국어 맥도 영어로 떨어진다. C·POSIX 는 고른 언어가 아니므로 신호로 보지 않는다.
-    한 프로세스 안에서는 한 번만 읽는다."""
+    그래서 환경변수만 보면 한국어 맥도 영어로 떨어진다. Windows 에는 LANG 이 원래 없다. C·POSIX 는 고른 언어가
+    아니므로 신호로 보지 않는다. 한 프로세스 안에서는 한 번만 읽는다."""
     if _SYSTEM_LANG:
         return _SYSTEM_LANG[0]
     found = ""
@@ -114,7 +125,9 @@ def system_lang() -> str:
         if v and v not in ("c", "posix") and not v.startswith(("c.", "posix.")):
             found = v
             break
-    if not found:
+    if not found and sys.platform == "win32":
+        found = _windows_lang()
+    elif not found:
         import shutil
         import subprocess
         defaults = shutil.which("defaults")

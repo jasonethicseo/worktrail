@@ -157,11 +157,23 @@ def _log_session_start(reason: str) -> None:
 
 
 def _lang() -> str:
+    """사람에게 하는 말의 언어 — clientmode.say 와 같은 순서다: 고른 언어가 먼저, 없으면 시스템 언어."""
     try:
-        from casebook.core.clientmode import LANG_FILE, _read_file
-        return "ko" if _read_file(LANG_FILE).lower().startswith("ko") else "en"
+        from casebook.core.clientmode import lang, system_lang
+        return lang() or system_lang()
     except Exception:  # noqa: BLE001
         return "en"
+
+
+def _utf8_stdio() -> None:
+    """호스트는 훅과 UTF-8 로 주고받는다. 한국어 Windows 의 파이프는 기본이 cp949 라, 두면 한국어 프롬프트를 못 읽고
+    한국어 안내는 깨진 채 나간다. errors 를 함께 넘기지 않으면 strict 로 돌아가, LANG 이 빈 맥에서 깨진 바이트가 든
+    입력을 통째로 놓친다."""
+    for stream in (sys.stdin, sys.stdout):
+        try:
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
+        except (AttributeError, ValueError, OSError):   # 시험이 바꿔 끼운 스트림 — 그대로 쓴다
+            pass
 
 
 def _host() -> str:
@@ -253,6 +265,7 @@ def _upload() -> dict:
 
 def main() -> None:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    _utf8_stdio()
     try:
         raw = sys.stdin.read()
         HOOK_INPUT.update(json.loads(raw) if raw.strip() else {})

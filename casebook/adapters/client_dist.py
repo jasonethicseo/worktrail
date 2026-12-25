@@ -360,9 +360,13 @@ and the default wait is too short.
 ### Step 6 — Claude Code hooks (skip this whole step if Claude Code was not found in step 5)
 
 Merge these into `%USERPROFILE%\.claude\settings.json` under `"hooks"`. Keep every hook that is
-already there; replace only entries whose command mentions `casebook_hook.py`. **Back the file up
-first.** In every `command`, replace `<PY>` with the python path from step 2 and `<DIR>` with the
+already there; replace only entries that mention `casebook_hook.py`, in `command` or in `args`. **Back
+the file up first.** Replace every `<PY>` with the python path from step 2 and every `<DIR>` with the
 client folder, and double the backslashes (JSON requires it).
+
+Keep `command` and `args` apart, as written. A single command line goes through Git Bash, which drops the
+backslashes, and the hook never starts. `args` needs Claude Code 2.1.139 or newer: check
+`claude --version` and run `claude update` first if it is older.
 
 ```json
 <HOOKS>
@@ -470,7 +474,10 @@ def windows_prompt(url: str) -> str:
     """윈도우 사용자가 제 코딩 에이전트에게 붙여넣는 설치 지시문. 토큰은 이미 주소에 박혀 있다."""
     hooks = []
     for h in hook_spec():
-        one: dict[str, Any] = {"type": "command", "command": "<PY> <DIR>\\tools\\hooks\\casebook_hook.py " + h["arg"],
+        # args 를 주면 셸을 거치지 않는다. 한 줄 명령은 Git Bash 로 돌아 따옴표 없는 역슬래시가 사라지고
+        # (C:\Users\me → C:Usersme) 훅이 뜨지 않는다. 빈칸 있는 경로도 args 라야 산다(#788).
+        one: dict[str, Any] = {"type": "command", "command": "<PY>",
+                               "args": ["<DIR>\\tools\\hooks\\casebook_hook.py", *h["arg"].split()],
                                "timeout": h.get("timeout") or 15}
         if h.get("status"):
             one["statusMessage"] = h["status"]

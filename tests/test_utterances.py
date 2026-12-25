@@ -111,6 +111,29 @@ def test_프롬프트_훅은_원문을_남기고_같은_턴에_ref_를_알리고
     assert _hook(["prompt"], {"prompt": "   "}, env) == {}           # 빈 입력은 남길 것이 없다
 
 
+@pytest.mark.parametrize("env_lang,want", [({"CASEBOOK_LANG": "ko"}, "ko"), ({"LANG": "ko_KR"}, "ko"), ({"LANG": "en_US"}, "en")])
+def test_파이프가_cp949_여도_원문과_안내가_UTF8_로_오간다(tmp_path, cap_dir, env_lang, want):
+    """한국어 Windows 를 흉내 낸 시험이다. 전에는 한국어 프롬프트를 못 읽어 원문도 안내도 없었고, 안내의 언어는
+    lang 파일만 봐서 파일이 없으면 시스템이 한국어여도 영어였다."""
+    env = {k: v for k, v in _env(tmp_path, cap_dir).items() if k not in ("CASEBOOK_LANG", "LC_ALL", "LC_MESSAGES", "LANG")}
+    env.update(env_lang, PYTHONIOENCODING="cp949", CASEBOOK_DB=str(tmp_path))      # DB 열기 실패 → spool 에 남는다
+    said = "주문 합계가 왜 틀리는지 찾아줘 — 뷁"
+    p = subprocess.run([sys.executable, str(SCRIPT), "prompt"], capture_output=True, env=env, cwd=ROOT, timeout=30,
+                       input=json.dumps({"prompt": said, "prompt_id": PID}, ensure_ascii=False).encode("utf-8"))
+    assert json.loads(p.stdout.decode("utf-8"))["systemMessage"] == capture.NOTICE[want]
+    path, = capture.pending()
+    assert json.loads(path.read_text(encoding="utf-8"))["content"] == said
+
+
+def test_깨진_바이트가_섞인_입력도_로케일이_없으면_예전처럼_읽는다(tmp_path, cap_dir):
+    """LANG 이 빈 맥의 stdin 은 surrogateescape 다. UTF-8 로 맞추면서 strict 로 바뀌면 입력 전체가 빈 것이 된다."""
+    env = {k: v for k, v in _env(tmp_path, cap_dir).items() if k not in ("LC_ALL", "LC_MESSAGES", "LC_CTYPE", "LANG", "PYTHONIOENCODING", "PYTHONUTF8")}
+    env.update(CASEBOOK_DB=str(tmp_path), CASEBOOK_LANG="en")
+    raw = json.dumps({"prompt": "hi there", "prompt_id": PID}).encode()[:-1] + b', "extra": "\xff"}'
+    p = subprocess.run([sys.executable, str(SCRIPT), "prompt"], capture_output=True, env=env, cwd=ROOT, timeout=30, input=raw)
+    assert PID in json.loads(p.stdout)["hookSpecificOutput"]["additionalContext"]
+
+
 def _choice():
     questions = [{"question": "저장 위치?", "options": [{"label": "로컬", "description": "설명"}, {"label": "서버"}]},
                  {"question": "대상?", "options": [{"label": "문서"}, {"label": "코드"}]}]
@@ -210,6 +233,89 @@ def test_보내기가_실패하면_남기고_다시_보내도_한_번만_저장�
     assert capture.upload_once(send) == {"sent": 2, "left": 0}
     assert utterances.record(wt.db, 1, got) == {"stored": 0, "known": 2}     # 재전송은 무시된다
     assert [s["content"] for s in utterances.lookup(wt.db, 1, [PID, "b" * 32])] == ["첫째", "둘째"]
+
+
+# 네이티브 Windows 흉내(sitecustomize): fcntl·fork 없음, msvcrt 있음, 글 파일의 기본 인코딩은 cp949. 훅이 띄우는 업로더에도
+# 걸린다. 가짜 msvcrt 는 실제 flock 으로 잠가 프로세스를 넘는다. 실제 Windows 에서 돌린 것은 아니다.
+_WINDOWS = """
+import builtins, io, os, subprocess, sys, types       # subprocess 는 msvcrt 유무로 Windows 를 판정한다 - 끼우기 전에 읽는다
+import fcntl as real
+from casebook.adapters import device_login
+
+def locking(fd, mode, n):
+    try:
+        real.flock(fd, real.LOCK_UN if mode == 0 else real.LOCK_EX | real.LOCK_NB)
+    except BlockingIOError:
+        raise PermissionError(13, "Permission denied") from None
+
+class NT:
+    name = "nt"
+    def __getattr__(self, k):
+        return getattr(os, k)
+
+real_open = io.open
+def cp949_open(file, mode="r", buffering=-1, encoding=None, *a, **k):
+    if "b" not in mode and encoding in (None, "locale"):
+        encoding = "cp949"
+    return real_open(file, mode, buffering, encoding, *a, **k)
+
+sys.modules["fcntl"] = None
+sys.modules["msvcrt"] = types.SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0, locking=locking)
+del os.fork, os.setsid
+device_login.os = NT()
+io.open = builtins.open = cp949_open
+"""
+
+
+@pytest.fixture(params=["mac", "windows"])
+def host_env(request, tmp_path, cap_dir):
+    env = _env(tmp_path, cap_dir)
+    if request.param == "windows":
+        (tmp_path / "win").mkdir()
+        (tmp_path / "win" / "sitecustomize.py").write_text(_WINDOWS, encoding="utf-8")
+        env["PYTHONPATH"] = os.pathsep.join([str(tmp_path / "win"), str(ROOT)])
+        probe = "import sys, pathlib; assert sys.modules['fcntl'] is None; print(pathlib.Path(sys.argv[1]).open().encoding)"
+        out = subprocess.run([sys.executable, "-c", probe, str(SCRIPT)], env=env, capture_output=True, text=True, timeout=30)
+        assert out.stdout.strip() == "cp949", out.stderr           # 흉내가 안 걸렸으면 아래가 공허하게 통과한다
+    return env
+
+
+def test_Windows_에서도_새_원문과_밀려_있던_원문이_글자_그대로_올라간다(host_env, tmp_path, cap_dir):
+    """전에는 import fcntl 에서 업로더가 죽어 원문이 spool 에만 쌓였다. "좋아 진행" 은 UTF-8 바이트가 cp949 로도 읽히는
+    말이라, 인코딩을 안 밝히면 깨진 글자가 저장되고 원본은 지워진다."""
+    capture.capture_prompt({"prompt": "좋아 진행", "prompt_id": "b" * 32})       # 업로더 없이 밀려 있던 파일
+    said = "주문 합계가 왜 틀리는지 찾아줘 — 뷁\n둘째 줄"
+    _hook(["prompt"], {"prompt": said, "prompt_id": PID}, host_env)
+    rows = _drained(tmp_path, cap_dir, 2)
+    assert {r["prompt_id"]: r["content"] for r in rows} == {"b" * 32: "좋아 진행", PID: said}
+    assert not capture.pending()
+
+
+def test_다른_업로더가_돌면_바로_물러나고_풀리면_올린다(host_env, tmp_path, cap_dir):
+    import fcntl
+    capture.capture_prompt({"prompt": "기다리는 원문", "prompt_id": PID})
+    with open(cap_dir / "spool" / ".lock", "w") as other:
+        fcntl.flock(other, fcntl.LOCK_EX)
+        code = ("import json, time; from casebook.adapters import capture; t = time.monotonic(); "
+                "out = capture.upload_once(lambda items: print('SENT')); print(json.dumps([out, time.monotonic() - t]))")
+        p = subprocess.run([sys.executable, "-c", code], env=host_env, cwd=ROOT, capture_output=True, text=True, timeout=60)
+        out, took = json.loads(p.stdout)                            # 보냈으면 SENT 가 섞여 여기서 깨진다
+        assert out == {"sent": 0, "left": 1, "busy": 1} and took < 5     # 토큰 자물쇠처럼 30초를 기다리지 않는다
+        assert len(capture.pending()) == 1
+    _hook(["upload"], {}, host_env)
+    assert [r["content"] for r in _stored(tmp_path / "local.db")] == ["기다리는 원문"] and not capture.pending()
+
+
+def test_보내다_실패하면_남기고_자물쇠를_풀어_다음에_올린다(host_env, tmp_path, cap_dir):
+    capture.capture_prompt({"prompt": "첫 시도는 실패한다", "prompt_id": PID})
+    code = ("import json; from casebook.adapters import capture\n"
+            "def down(items): raise ConnectionError('server down')\n"
+            "got = []\n"
+            "print(json.dumps([capture.upload_once(down), len(capture.pending()), capture.upload_once(got.extend), "
+            "[i['content'] for i in got]]))")
+    p = subprocess.run([sys.executable, "-c", code], env=host_env, cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == [{"sent": 0, "left": 1}, 1, {"sent": 1, "left": 0}, ["첫 시도는 실패한다"]]
 
 
 def test_큰_붙여넣기는_잘라_남기고_원래_크기를_적는다(wt):
